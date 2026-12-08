@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getInterview } from '../api'
 import { SKILL_LABELS } from '../meta'
-import { rememberProgress } from '../setupStore'
+import { rememberOpenInterview, rememberProgress } from '../setupStore'
 
 export default function Report({ interviewId, onHome, onRepeat }) {
   const [interview, setInterview] = useState(null)
@@ -14,6 +14,7 @@ export default function Report({ interviewId, onHome, onRepeat }) {
       .then((data) => {
         setInterview(data)
         rememberProgress(data)
+        if (data.status === 'completed') rememberOpenInterview('')
       })
       .catch((err) => setError(err.message))
   }, [interviewId])
@@ -29,6 +30,9 @@ export default function Report({ interviewId, onHome, onRepeat }) {
   const score = Math.round(interview.overallScore || 0)
   const pending = interview.questions.some((question) => !question.answer)
   const weak = interview.questions.filter((question) => question.score != null && question.score < 5)
+  const weakest = interview.questions
+    .filter((question) => question.score != null)
+    .sort((a, b) => a.score - b.score)[0]
 
   async function repeat(kind) {
     setBusy(kind)
@@ -52,6 +56,12 @@ export default function Report({ interviewId, onHome, onRepeat }) {
             {interview.role} · {interview.round || 'technical'} · {interview.level} · {interview.experienceYears} years · {interview.goal}
             {interview.company ? ` · ${interview.company}` : ''} · {interview.domain}
           </p>
+          {weakest && (
+            <p className="next-step">
+              Next: {SKILL_LABELS[weakest.skill] || weakest.skill}
+              {weakest.topic ? ` · ${weakest.topic}` : ''}, you scored {weakest.score}.
+            </p>
+          )}
           <div className="actions">
             <button className="btn primary" type="button" onClick={() => repeat('same')} disabled={!!busy}>
               {busy === 'same' ? 'Building questions…' : 'Same profile, new questions'}
@@ -93,7 +103,9 @@ export default function Report({ interviewId, onHome, onRepeat }) {
             {question.answer ? (
               <>
                 <p className="answer-label">Your answer</p>
-                <p className="answer">{question.answer}</p>
+                <p className={interview.round === 'coding' && !question.isFollowUp ? 'answer code' : 'answer'}>
+                  {question.answer}
+                </p>
                 {question.feedback && (
                   <div className="feedback">
                     <p>{question.feedback.note}</p>
@@ -122,8 +134,14 @@ export default function Report({ interviewId, onHome, onRepeat }) {
                     )}
                     {question.feedback.modelAnswer && (
                       <>
-                        <p className="answer-label">Next time, say it like this</p>
-                        <p className="answer">{question.feedback.modelAnswer}</p>
+                        <p className="answer-label">
+                          {interview.round === 'coding' && !question.isFollowUp
+                            ? 'A version that covers the points'
+                            : 'Next time, say it like this'}
+                        </p>
+                        <p className={interview.round === 'coding' && !question.isFollowUp ? 'answer code' : 'answer'}>
+                          {question.feedback.modelAnswer}
+                        </p>
                       </>
                     )}
                     {question.feedback.nextStep && (

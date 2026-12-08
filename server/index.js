@@ -11,7 +11,8 @@ import {
 } from './questions.js'
 import { aiEnabled, followUpWithGroq, generateWithGroq, reviewWithGroq } from './ai.js'
 import { EXPERIENCE, GOALS } from './profile.js'
-import { buildModelAnswer, evaluateAnswer, summarize } from './evaluate.js'
+import { buildModelAnswer, evaluateAnswer, summarize, unknownAnswer } from './evaluate.js'
+import { buildCodingQuestions } from './coding.js'
 import { buildRoundQuestions, localFollowUp, ROUNDS } from './rounds.js'
 import {
   checkPassword,
@@ -32,8 +33,12 @@ import {
   getInterview,
   insertFollowUp,
   insertInterview,
+  adminTotals,
   listInterviews,
+  listRecentInterviewsForAdmin,
+  listUsersForAdmin,
   recentTemplateIds,
+  ready,
   saveAnswer,
   skillProgress,
   updateUserProfile,
@@ -85,20 +90,30 @@ function publicUser(row) {
     jobDescription: row.job_description || '',
     roundId: row.round_id || 'technical',
     profileReady: Boolean(row.role_title && row.experience_id && row.goal_id && skills.length),
+    admin: adminEmails().has(String(row.email || '').trim().toLowerCase()),
   }
 }
 
-function currentUser(req) {
+function adminEmails() {
+  return new Set(
+    String(process.env.ADMIN_EMAILS || '')
+      .split(',')
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean)
+  )
+}
+
+async function currentUser(req) {
   const token = readToken(req)
   if (!token) return null
-  const session = findSession(hashToken(token))
+  const session = await findSession(hashToken(token))
   if (!session || new Date(session.expires_at).getTime() < Date.now()) return null
-  const user = findUserById(session.user_id)
+  const user = await findUserById(session.user_id)
   return user ? { row: user, token } : null
 }
 
-function requireUser(req, res) {
-  const session = currentUser(req)
+async function requireUser(req, res) {
+  const session = await currentUser(req)
   if (!session) {
     res.status(401).json({ error: 'Log in to continue.' })
     return null
@@ -152,7 +167,7 @@ app.post('/api/cv', async (req, res) => {
   }
 })
 
-app.post('/api/auth/signup', (req, res) => {
+app.post('/api/auth/signup', async (req, res) => {
   const name = String(req.body.name || '').trim()
   const email = String(req.body.email || '').trim().toLowerCase()
   const password = String(req.body.password || '')
@@ -165,12 +180,12 @@ app.post('/api/auth/signup', (req, res) => {
   if (password.length < 8) {
     return res.status(400).json({ error: 'Password must be at least 8 characters.' })
   }
-  if (findUserByEmail(email)) {
+  if (await findUserByEmail(email)) {
     return res.status(409).json({ error: 'An account with this email already exists. Log in instead.' })
   }
   const { salt, hash } = hashPassword(password)
   const id = crypto.randomUUID()
-  createUser({
+  await createUser({
     id,
     email,
     name,
@@ -179,39 +194,39 @@ app.post('/api/auth/signup', (req, res) => {
     createdAt: new Date().toISOString(),
   })
   const token = sessionToken()
-  createSession(hashToken(token), id, new Date(Date.now() + SESSION_MS).toISOString())
+  await createSession(hashToken(token), id, new Date(Date.now() + SESSION_MS).toISOString())
   writeSession(res, token)
-  res.status(201).json({ user: publicUser(findUserById(id)) })
+  res.status(201).json({ user: publicUser(await findUserById(id)) })
 })
 
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase()
   const password = String(req.body.password || '')
-  const user = findUserByEmail(email)
+  const user = await findUserByEmail(email)
   if (!user || !checkPassword(password, user.password_salt, user.password_hash)) {
     return res.status(401).json({ error: 'Email or password is incorrect.' })
   }
   const token = sessionToken()
-  createSession(hashToken(token), user.id, new Date(Date.now() + SESSION_MS).toISOString())
+  await createSession(hashToken(token), user.id, new Date(Date.now() + SESSION_MS).toISOString())
   writeSession(res, token)
   res.json({ user: publicUser(user) })
 })
 
-app.post('/api/auth/logout', (req, res) => {
+app.post('/api/auth/logout', async (req, res) => {
   const token = readToken(req)
-  if (token) deleteSession(hashToken(token))
+  if (token) await deleteSession(hashToken(token))
   clearSession(res)
   res.json({ ok: true })
 })
 
-app.get('/api/auth/me', (req, res) => {
-  const session = currentUser(req)
+app.get('/api/auth/me', async (req, res) => {
+  const session = await currentUser(req)
   if (!session) return res.status(401).json({ error: 'Log in to continue.' })
   res.json({ user: publicUser(session.row) })
 })
 
-app.put('/api/profile', (req, res) => {
-  const session = requireUser(req, res)
+app.put('/api/profile', async (req, res) => {
+  const session = await requireUser(req, res)
   if (!session) return
   const name = String(req.body.name || '').trim()
   const roleId = String(req.body.roleId || '')
@@ -240,7 +255,7 @@ app.put('/api/profile', (req, res) => {
   if (!goal) return res.status(400).json({ error: 'Choose a goal.' })
   if (!cleanSkills.length) return res.status(400).json({ error: 'Choose at least one skill.' })
 
-  updateUserProfile(session.row.id, {
+  await updateUserProfile(session.row.id, {
     name,
     roleId: role ? roleId : 'other',
     roleTitle,
@@ -252,23 +267,58 @@ app.put('/api/profile', (req, res) => {
     jobDescription,
     roundId,
   })
-  res.json({ user: publicUser(findUserById(session.row.id)) })
+  res.json({ user: publicUser(await findUserById(session.row.id)) })
 })
 
-app.get('/api/interviews', (req, res) => {
-  const session = requireUser(req, res)
+app.get('/api/interviews', async (req, res) => {
+  const session = await requireUser(req, res)
   if (!session) return
-  res.json({ interviews: listInterviews(session.row.id) })
+  res.json({ interviews: await listInterviews(session.row.id) })
 })
 
-app.get('/api/progress', (req, res) => {
-  const session = requireUser(req, res)
+app.get('/api/progress', async (req, res) => {
+  const session = await requireUser(req, res)
   if (!session) return
-  res.json(skillProgress(session.row.id))
+  res.json(await skillProgress(session.row.id))
+})
+
+app.get('/api/admin/users', async (req, res) => {
+  const session = await requireUser(req, res)
+  if (!session) return
+  if (!publicUser(session.row).admin) {
+    return res.status(403).json({ error: 'Only an admin can see accounts.' })
+  }
+  const experience = new Map(EXPERIENCE.map((item) => [item.id, item.label]))
+  const goals = new Map(GOALS.map((item) => [item.id, item.label]))
+  const totals = await adminTotals()
+  const recent = (await listRecentInterviewsForAdmin()).map((row) => ({
+    id: row.id,
+    name: row.account_name || row.candidate_name,
+    email: row.email || '',
+    role: row.role,
+    level: row.level,
+    round: row.round_type || 'technical',
+    status: row.status,
+    score: row.overall_score,
+    createdAt: row.created_at,
+  }))
+  const users = (await listUsersForAdmin()).map((row) => ({
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role_title || '',
+    experience: experience.get(row.experience_id) || '',
+    goal: goals.get(row.goal_id) || '',
+    company: row.company || '',
+    createdAt: row.created_at,
+    interviews: row.interviews,
+    completed: row.completed,
+  }))
+  res.json({ totals, recent, users })
 })
 
 app.post('/api/interviews', async (req, res) => {
-  const session = currentUser(req)
+  const session = await currentUser(req)
   const profile = session ? publicUser(session.row) : null
   const level = String(req.body.level || '')
   const round = ROUNDS.some((item) => item.id === req.body.round) ? req.body.round : ''
@@ -343,9 +393,11 @@ app.post('/api/interviews', async (req, res) => {
         level,
         experienceYears,
         cvText: contextText,
-        avoidIds: userId ? recentTemplateIds(userId) : [],
+        avoidIds: userId ? await recentTemplateIds(userId) : [],
       })
-    : buildRoundQuestions({ round: roundId, role, level, company, cvText: contextText })
+    : roundId === 'coding'
+      ? buildCodingQuestions({ skills: cleanSkills, level, company })
+      : buildRoundQuestions({ round: roundId, role, level, company, cvText: contextText })
   let questions = local.questions
   let questionSource = 'built-in'
   if (aiEnabled()) {
@@ -354,7 +406,9 @@ app.post('/api/interviews', async (req, res) => {
         role,
         level,
         experienceYears,
-        skills: roundId === 'technical' ? cleanSkills : [roundId === 'behavioral' ? 'behavioral' : 'screen'],
+        skills: roundId === 'technical' || roundId === 'coding'
+          ? cleanSkills
+          : [roundId === 'behavioral' ? 'behavioral' : 'screen'],
         cvText,
         goal: goal.label,
         domain: company || local.domain,
@@ -380,7 +434,7 @@ app.post('/api/interviews', async (req, res) => {
     role,
     level,
     experienceYears,
-    skills: roundId === 'technical' ? local.skills : cleanSkills,
+    skills: roundId === 'technical' || roundId === 'coding' ? local.skills : cleanSkills,
     cvText,
     domain: detectDomain(contextText) || (company ? company.toLowerCase() : local.domain),
     goal: goal.label,
@@ -398,32 +452,32 @@ app.post('/api/interviews', async (req, res) => {
   }))
 
   try {
-    insertInterview(interview, storedQuestions)
-    res.status(201).json(publicInterview(getInterview(interview.id)))
+    await insertInterview(interview, storedQuestions)
+    res.status(201).json(publicInterview(await getInterview(interview.id)))
   } catch (error) {
     console.error(error)
     res.status(500).json({ error: 'Could not start the interview.' })
   }
 })
 
-function canReadInterview(req, interview) {
+async function canReadInterview(req, interview) {
   if (!interview) return false
   if (!interview.userId) return true
-  const session = currentUser(req)
+  const session = await currentUser(req)
   return Boolean(session && session.row.id === interview.userId)
 }
 
-app.get('/api/interviews/:id', (req, res) => {
-  const interview = getInterview(req.params.id)
-  if (!canReadInterview(req, interview)) {
+app.get('/api/interviews/:id', async (req, res) => {
+  const interview = await getInterview(req.params.id)
+  if (!(await canReadInterview(req, interview))) {
     return res.status(404).json({ error: 'Interview not found.' })
   }
   res.json(publicInterview(interview))
 })
 
 app.post('/api/interviews/:id/answers', async (req, res) => {
-  const interview = getInterview(req.params.id)
-  if (!canReadInterview(req, interview)) {
+  const interview = await getInterview(req.params.id)
+  if (!(await canReadInterview(req, interview))) {
     return res.status(404).json({ error: 'Interview not found.' })
   }
 
@@ -433,17 +487,23 @@ app.post('/api/interviews/:id/answers', async (req, res) => {
     return res.status(409).json({ error: 'This question already has an answer.' })
   }
 
-  const answer = String(req.body.answer || '').trim().slice(0, 8000)
-  if (answer.length < 2) {
+  const unknown = req.body.unknown === true
+  const answer = unknown
+    ? "I don't know."
+    : String(req.body.answer || '').trim().slice(0, 8000)
+  if (!unknown && answer.length < 2) {
     return res.status(400).json({ error: 'Say or type an answer, then submit.' })
   }
 
   const context = {
     round: interview.round,
+    coding: interview.round === 'coding' && !question.isFollowUp,
     cvText: `${interview.cvText || ''}\n${interview.jobDescription || ''}`,
   }
   let feedback
-  if (aiEnabled()) {
+  if (unknown) {
+    feedback = unknownAnswer(question, context)
+  } else if (aiEnabled()) {
     try {
       feedback = await reviewWithGroq({
         question,
@@ -463,9 +523,9 @@ app.post('/api/interviews/:id/answers', async (req, res) => {
   } else {
     feedback = { ...evaluateAnswer(question, answer, interview.level, context), source: 'Expected points' }
   }
-  saveAnswer(question.id, answer, feedback.score, feedback)
+  await saveAnswer(question.id, answer, feedback.score, feedback)
 
-  if (!question.isFollowUp) {
+  if (!unknown && !question.isFollowUp) {
     const mode = feedback.score < 5 ? 'narrow' : feedback.score < 8 ? 'probe' : 'tradeoff'
     let follow = localFollowUp({ question, feedback, mode })
     if (aiEnabled()) {
@@ -484,7 +544,7 @@ app.post('/api/interviews/:id/answers', async (req, res) => {
       }
     }
     try {
-      insertFollowUp(interview.id, question.position, {
+      await insertFollowUp(interview.id, question.position, {
         ...follow,
         id: crypto.randomUUID(),
       })
@@ -493,20 +553,27 @@ app.post('/api/interviews/:id/answers', async (req, res) => {
     }
   }
 
-  const updated = getInterview(interview.id)
+  const updated = await getInterview(interview.id)
   const answered = updated.questions.filter((item) => item.answer)
   if (answered.length === updated.questions.length) {
     const overall = averageScore(updated.questions)
-    completeInterview(updated.id, overall, summarize(overall))
+    await completeInterview(updated.id, overall, summarize(overall))
   }
 
-  res.json(publicInterview(getInterview(interview.id)))
+  res.json(publicInterview(await getInterview(interview.id)))
 })
 
 function averageScore(questions) {
   const scores = questions.map((question) => question.score || 0)
   const mean = scores.reduce((sum, score) => sum + score, 0) / scores.length
   return Math.round(mean * 10)
+}
+
+function hintLine(concepts) {
+  const labels = (concepts || []).map((concept) => String(concept.label || '').trim()).filter(Boolean).slice(0, 3)
+  if (!labels.length) return ''
+  if (labels.length === 1) return `Cover ${labels[0]}.`
+  return `Cover ${labels.slice(0, -1).join(', ')}, and ${labels[labels.length - 1]}.`
 }
 
 function publicInterview(interview) {
@@ -534,6 +601,7 @@ function publicInterview(interview) {
       skill: question.skill,
       topic: question.topic,
       prompt: question.prompt,
+      hint: hintLine(question.concepts),
       isFollowUp: question.isFollowUp,
       refs: question.refs,
       answer: question.answer,
@@ -544,6 +612,8 @@ function publicInterview(interview) {
 }
 
 export default app
+
+await ready
 
 if (!process.env.VERCEL) {
   const port = process.env.PORT || 4000

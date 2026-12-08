@@ -10,6 +10,11 @@ export const ROUNDS = [
     hint: 'Skills, tradeoffs, and how you build',
   },
   {
+    id: 'coding',
+    label: 'Coding',
+    hint: 'Write a short function. It is scored, not run',
+  },
+  {
     id: 'behavioral',
     label: 'Behavioral',
     hint: 'Stories with situation, action, and result',

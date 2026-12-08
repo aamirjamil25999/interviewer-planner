@@ -15,6 +15,7 @@ export default function Live({ interviewId, onDone, onQuit }) {
   const [busy, setBusy] = useState(false)
   const [review, setReview] = useState(null)
   const [seconds, setSeconds] = useState(0)
+  const [speaking, setSpeaking] = useState(false)
   const listenRef = useRef(false)
   const recRef = useRef(null)
   const answerRef = useRef('')
@@ -56,7 +57,31 @@ export default function Live({ interviewId, onDone, onQuit }) {
     return () => clearInterval(timer)
   }, [question?.id, review])
 
-  useEffect(() => () => stopMic(), [])
+  useEffect(() => () => {
+    stopMic()
+    window.speechSynthesis?.cancel()
+  }, [])
+
+  function hearQuestion(prompt) {
+    const synth = window.speechSynthesis
+    if (!synth || !prompt) {
+      setError('This browser cannot read the question aloud. Read it on the page.')
+      return
+    }
+    if (speaking) {
+      synth.cancel()
+      setSpeaking(false)
+      return
+    }
+    stopMic()
+    synth.cancel()
+    const utterance = new SpeechSynthesisUtterance(prompt)
+    utterance.lang = 'en-US'
+    utterance.onend = () => setSpeaking(false)
+    utterance.onerror = () => setSpeaking(false)
+    setSpeaking(true)
+    synth.speak(utterance)
+  }
 
   function stopMic() {
     listenRef.current = false
@@ -129,8 +154,30 @@ export default function Live({ interviewId, onDone, onQuit }) {
     setBusy(true)
     setError('')
     stopMic()
+    window.speechSynthesis?.cancel()
+    setSpeaking(false)
     try {
       const next = await submitAnswer(interview.id, question.id, spoken)
+      setInterview(next)
+      setReview(next.questions.find((item) => item.id === question.id) || null)
+      setAnswer('')
+      setInterim('')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function markUnknown() {
+    if (!question || busy) return
+    setBusy(true)
+    setError('')
+    stopMic()
+    window.speechSynthesis?.cancel()
+    setSpeaking(false)
+    try {
+      const next = await submitAnswer(interview.id, question.id, '', { unknown: true })
       setInterview(next)
       setReview(next.questions.find((item) => item.id === question.id) || null)
       setAnswer('')
@@ -162,7 +209,18 @@ export default function Live({ interviewId, onDone, onQuit }) {
     )
   }
 
-  const aimSeconds = interview.level === 'beginner' ? 90 : interview.level === 'advanced' ? 180 : 120
+  const coding = interview.round === 'coding' && !shown.isFollowUp
+  const aimSeconds = coding
+    ? interview.level === 'beginner'
+      ? 240
+      : interview.level === 'advanced'
+        ? 480
+        : 360
+    : interview.level === 'beginner'
+      ? 90
+      : interview.level === 'advanced'
+        ? 180
+        : 120
   const aimLabel = `${String(Math.floor(aimSeconds / 60)).padStart(2, '0')}:${String(aimSeconds % 60).padStart(2, '0')}`
   const clock = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
   const answeredCount = interview.questions.filter((item) => item.answer).length
@@ -188,7 +246,15 @@ export default function Live({ interviewId, onDone, onQuit }) {
         {interview.company ? ` · ${interview.company}` : ''} · {interview.domain}
       </p>
       <article className="prompt">
-        <h1>{shown.prompt}</h1>
+        <div className="prompt-head">
+          <h1>{shown.prompt}</h1>
+          {!review && (
+            <button className="btn" type="button" onClick={() => hearQuestion(shown.prompt)}>
+              {speaking ? 'Stop' : 'Hear this'}
+            </button>
+          )}
+        </div>
+        {!review && shown.hint && <p className="hint">{shown.hint}</p>}
       </article>
       {review?.feedback ? (
         <section className="review">
@@ -227,8 +293,14 @@ export default function Live({ interviewId, onDone, onQuit }) {
           )}
           {review.feedback.modelAnswer && (
             <div>
-              <p className="answer-label">Next time, say it like this</p>
-              <p className="answer">{review.feedback.modelAnswer}</p>
+              <p className="answer-label">
+                {interview.round === 'coding' && !review.isFollowUp
+                  ? 'A version that covers the points'
+                  : 'Next time, say it like this'}
+              </p>
+              <p className={interview.round === 'coding' && !review.isFollowUp ? 'answer code' : 'answer'}>
+                {review.feedback.modelAnswer}
+              </p>
             </div>
           )}
           {review.feedback.nextStep && (
@@ -267,23 +339,43 @@ export default function Live({ interviewId, onDone, onQuit }) {
           <p>
             {listening
               ? 'Listening. Speak in English, then edit the text and submit.'
-              : 'Chrome will ask for microphone permission. You can also type the answer.'}
+              : coding
+                ? 'Type the function. It is scored from the code you write. It is not run. Tab inserts two spaces.'
+                : 'Chrome will ask for microphone permission. You can also type the answer.'}
           </p>
         </div>
         <textarea
-          rows={8}
+          className={coding ? 'code' : undefined}
+          rows={coding ? 12 : 8}
+          spellCheck={coding ? false : undefined}
           value={interim ? `${answer} ${interim}`.trim() : answer}
+          onKeyDown={(event) => {
+            if (!coding || event.key !== 'Tab') return
+            event.preventDefault()
+            const el = event.target
+            const start = el.selectionStart
+            const end = el.selectionEnd
+            const next = `${answer.slice(0, start)}  ${answer.slice(end)}`
+            setAnswer(next)
+            requestAnimationFrame(() => {
+              el.selectionStart = start + 2
+              el.selectionEnd = start + 2
+            })
+          }}
           onChange={(event) => {
             stopMic()
             setInterim('')
             setAnswer(event.target.value)
           }}
-          placeholder="The transcript appears here. You can also type."
+          placeholder={coding ? 'Write the function here.' : 'The transcript appears here. You can also type.'}
         />
         {error && <p className="error">{error}</p>}
         <div className="actions">
           <button className="btn primary" type="submit" disabled={busy}>
             {busy ? 'Scoring…' : 'Submit answer'}
+          </button>
+          <button className="btn" type="button" onClick={markUnknown} disabled={busy}>
+            I don't know
           </button>
           <button className="text-btn" type="button" onClick={onQuit}>
             Exit

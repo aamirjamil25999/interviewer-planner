@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createInterview, currentUser, logout } from './api'
-import { loadSetup } from './setupStore'
+import { loadSetup, rememberOpenInterview } from './setupStore'
+import Admin from './screens/Admin'
 import Auth from './screens/Auth'
 import Home from './screens/Home'
 import Live from './screens/Live'
@@ -39,7 +40,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!interviewId || screen === 'home' || screen === 'profile' || screen === 'setup' || screen === 'auth') {
+    if (!interviewId || screen === 'home' || screen === 'profile' || screen === 'setup' || screen === 'auth' || screen === 'admin') {
       sessionStorage.removeItem(STORAGE_KEY)
       return
     }
@@ -68,7 +69,14 @@ export default function App() {
   }
 
   function begin(interview) {
+    rememberOpenInterview(interview.id)
     setInterviewId(interview.id)
+    setScreen('live')
+  }
+
+  function resume(id) {
+    rememberOpenInterview(id)
+    setInterviewId(id)
     setScreen('live')
   }
 
@@ -115,6 +123,9 @@ export default function App() {
         {user ? (
           <div className="account">
             <span>{user.name}</span>
+            {user.admin && (
+              <button className="text-btn" type="button" onClick={() => setScreen('admin')}>Users</button>
+            )}
             <button className="text-btn" type="button" onClick={() => setScreen('profile')}>Profile</button>
             <button className="text-btn" type="button" onClick={signOut}>Log out</button>
           </div>
@@ -143,6 +154,9 @@ export default function App() {
       {!booting && screen === 'setup' && (
         <Setup onBack={goHome} onCreated={begin} onSignUp={user ? undefined : () => openAuth('signup')} />
       )}
+      {!booting && screen === 'admin' && user?.admin && (
+        <Admin onBack={goHome} />
+      )}
       {!booting && screen === 'home' && (
         <Home
           user={user}
@@ -151,6 +165,7 @@ export default function App() {
           onSignUp={() => openAuth('signup')}
           onLogin={() => openAuth('login')}
           onStart={begin}
+          onContinue={resume}
           onOpen={(id) => {
             setInterviewId(id)
             setScreen('report')

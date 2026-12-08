@@ -1,5 +1,6 @@
 const KEY = 'interviewer-planner-setup'
 const PROGRESS_KEY = 'interviewer-planner-progress'
+const OPEN_KEY = 'interviewer-planner-open'
 
 export function loadSetup() {
   try {
@@ -16,6 +17,15 @@ export function loadSetup() {
 
 export function saveSetup(setup) {
   localStorage.setItem(KEY, JSON.stringify(setup))
+}
+
+export function loadOpenInterview() {
+  return localStorage.getItem(OPEN_KEY) || ''
+}
+
+export function rememberOpenInterview(id) {
+  if (!id) localStorage.removeItem(OPEN_KEY)
+  else localStorage.setItem(OPEN_KEY, id)
 }
 
 export function loadProgress() {

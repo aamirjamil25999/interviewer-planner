@@ -39,5 +39,6 @@ export const SKILL_LABELS = {
 export const ROUNDS = [
   { id: 'screen', label: 'Recruiter screen', hint: 'Intro, a project, and why this role' },
   { id: 'technical', label: 'Technical', hint: 'Skills, tradeoffs, and how you build' },
+  { id: 'coding', label: 'Coding', hint: 'Write a short function. It is scored, not run' },
   { id: 'behavioral', label: 'Behavioral', hint: 'Stories with situation, action, and result' },
 ]

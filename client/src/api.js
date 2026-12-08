@@ -39,6 +39,10 @@ export function listInterviews() {
   return request('/api/interviews')
 }
 
+export function listUsers() {
+  return request('/api/admin/users')
+}
+
 export function getProgress() {
   return request('/api/progress')
 }
@@ -61,9 +65,9 @@ export function getInterview(id) {
   return request(`/api/interviews/${id}`)
 }
 
-export function submitAnswer(interviewId, questionId, answer) {
+export function submitAnswer(interviewId, questionId, answer, extra = {}) {
   return request(`/api/interviews/${interviewId}/answers`, {
     method: 'POST',
-    body: JSON.stringify({ questionId, answer }),
+    body: JSON.stringify({ questionId, answer, ...extra }),
   })
 }

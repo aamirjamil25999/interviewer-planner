@@ -1,80 +1,59 @@
-import fs from 'node:fs'
-import path from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import pg from 'pg'
+import { loadEnv } from './env.js'
 
-const dataDir = process.env.VERCEL
-  ? path.join('/tmp', 'interviewer-planner')
-  : path.join(import.meta.dirname, 'data')
-fs.mkdirSync(dataDir, { recursive: true })
+loadEnv()
 
-const db = new DatabaseSync(path.join(dataDir, 'interview.db'))
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA foreign_keys = ON;
+const { Pool } = pg
 
-  CREATE TABLE IF NOT EXISTS interviews (
-    id TEXT PRIMARY KEY,
-    created_at TEXT NOT NULL,
-    candidate_name TEXT NOT NULL,
-    role TEXT NOT NULL,
-    level TEXT NOT NULL,
-    experience_years REAL NOT NULL,
-    skills TEXT NOT NULL,
-    cv_text TEXT NOT NULL DEFAULT '',
-    domain TEXT NOT NULL DEFAULT '',
-    status TEXT NOT NULL,
-    overall_score REAL,
-    summary TEXT
-  );
-
-  CREATE TABLE IF NOT EXISTS questions (
-    id TEXT PRIMARY KEY,
-    interview_id TEXT NOT NULL,
-    position INTEGER NOT NULL,
-    template_id TEXT NOT NULL,
-    skill TEXT NOT NULL,
-    topic TEXT NOT NULL,
-    prompt TEXT NOT NULL,
-    concepts TEXT NOT NULL,
-    refs TEXT NOT NULL,
-    stretch TEXT NOT NULL DEFAULT '',
-    answer TEXT,
-    score REAL,
-    feedback TEXT,
-    FOREIGN KEY (interview_id) REFERENCES interviews(id)
-  );
-`)
-
-const interviewColumns = new Set(
-  db.prepare('PRAGMA table_info(interviews)').all().map((column) => column.name)
-)
-if (!interviewColumns.has('goal')) {
-  db.exec(`ALTER TABLE interviews ADD COLUMN goal TEXT NOT NULL DEFAULT ''`)
-}
-if (!interviewColumns.has('question_source')) {
-  db.exec(`ALTER TABLE interviews ADD COLUMN question_source TEXT NOT NULL DEFAULT 'built-in'`)
-}
-if (!interviewColumns.has('user_id')) {
-  db.exec(`ALTER TABLE interviews ADD COLUMN user_id TEXT`)
-}
-if (!interviewColumns.has('company')) {
-  db.exec(`ALTER TABLE interviews ADD COLUMN company TEXT NOT NULL DEFAULT ''`)
-}
-if (!interviewColumns.has('job_description')) {
-  db.exec(`ALTER TABLE interviews ADD COLUMN job_description TEXT NOT NULL DEFAULT ''`)
-}
-if (!interviewColumns.has('round_type')) {
-  db.exec(`ALTER TABLE interviews ADD COLUMN round_type TEXT NOT NULL DEFAULT 'technical'`)
+if (!process.env.DATABASE_URL) {
+  throw new Error(
+    'DATABASE_URL is required. Use a local PostgreSQL database, for example postgresql://localhost:5432/interviewer_planner'
+  )
 }
 
-const questionColumns = new Set(
-  db.prepare('PRAGMA table_info(questions)').all().map((column) => column.name)
-)
-if (!questionColumns.has('is_followup')) {
-  db.exec(`ALTER TABLE questions ADD COLUMN is_followup INTEGER NOT NULL DEFAULT 0`)
+const connectionString = process.env.DATABASE_URL
+const localDatabase = /\/\/(?:[^@/]+@)?(localhost|127\.0\.0\.1)(?::|\/|$)/.test(connectionString)
+const pool = new Pool({
+  connectionString,
+  ssl: localDatabase ? false : { rejectUnauthorized: false },
+})
+
+function sql(text) {
+  let index = 0
+  return text.replace(/\?/g, () => `$${++index}`)
 }
 
-db.exec(`
+function q(text, params = []) {
+  return pool.query(sql(text), params)
+}
+
+async function one(text, params) {
+  const result = await q(text, params)
+  return result.rows[0] || null
+}
+
+async function many(text, params) {
+  const result = await q(text, params)
+  return result.rows
+}
+
+async function withTx(run) {
+  const client = await pool.connect()
+  const query = (text, params = []) => client.query(sql(text), params)
+  try {
+    await client.query('BEGIN')
+    const result = await run(query)
+    await client.query('COMMIT')
+    return result
+  } catch (error) {
+    await client.query('ROLLBACK')
+    throw error
+  } finally {
+    client.release()
+  }
+}
+
+export const ready = q(`
   CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
     email TEXT NOT NULL UNIQUE,
@@ -95,89 +74,119 @@ db.exec(`
 
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
-    user_id TEXT NOT NULL,
-    expires_at TEXT NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    user_id TEXT NOT NULL REFERENCES users(id),
+    expires_at TEXT NOT NULL
   );
-`)
 
-const userColumns = new Set(
-  db.prepare('PRAGMA table_info(users)').all().map((column) => column.name)
+  CREATE TABLE IF NOT EXISTS interviews (
+    id TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    candidate_name TEXT NOT NULL,
+    role TEXT NOT NULL,
+    level TEXT NOT NULL,
+    experience_years DOUBLE PRECISION NOT NULL,
+    skills TEXT NOT NULL,
+    cv_text TEXT NOT NULL DEFAULT '',
+    domain TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL,
+    overall_score DOUBLE PRECISION,
+    summary TEXT,
+    goal TEXT NOT NULL DEFAULT '',
+    question_source TEXT NOT NULL DEFAULT 'built-in',
+    user_id TEXT,
+    company TEXT NOT NULL DEFAULT '',
+    job_description TEXT NOT NULL DEFAULT '',
+    round_type TEXT NOT NULL DEFAULT 'technical'
+  );
+
+  CREATE TABLE IF NOT EXISTS questions (
+    id TEXT PRIMARY KEY,
+    interview_id TEXT NOT NULL REFERENCES interviews(id),
+    position INTEGER NOT NULL,
+    template_id TEXT NOT NULL,
+    skill TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    prompt TEXT NOT NULL,
+    concepts TEXT NOT NULL,
+    refs TEXT NOT NULL,
+    stretch TEXT NOT NULL DEFAULT '',
+    answer TEXT,
+    score DOUBLE PRECISION,
+    feedback TEXT,
+    is_followup BOOLEAN NOT NULL DEFAULT FALSE
+  );
+`).then(() =>
+  q(`
+    ALTER TABLE interviews ADD COLUMN IF NOT EXISTS goal TEXT NOT NULL DEFAULT '';
+    ALTER TABLE interviews ADD COLUMN IF NOT EXISTS question_source TEXT NOT NULL DEFAULT 'built-in';
+    ALTER TABLE interviews ADD COLUMN IF NOT EXISTS user_id TEXT;
+    ALTER TABLE interviews ADD COLUMN IF NOT EXISTS company TEXT NOT NULL DEFAULT '';
+    ALTER TABLE interviews ADD COLUMN IF NOT EXISTS job_description TEXT NOT NULL DEFAULT '';
+    ALTER TABLE interviews ADD COLUMN IF NOT EXISTS round_type TEXT NOT NULL DEFAULT 'technical';
+    ALTER TABLE questions ADD COLUMN IF NOT EXISTS is_followup BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS company TEXT NOT NULL DEFAULT '';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS job_description TEXT NOT NULL DEFAULT '';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS round_id TEXT NOT NULL DEFAULT 'technical';
+  `)
 )
-if (!userColumns.has('company')) {
-  db.exec(`ALTER TABLE users ADD COLUMN company TEXT NOT NULL DEFAULT ''`)
-}
-if (!userColumns.has('job_description')) {
-  db.exec(`ALTER TABLE users ADD COLUMN job_description TEXT NOT NULL DEFAULT ''`)
-}
-if (!userColumns.has('round_id')) {
-  db.exec(`ALTER TABLE users ADD COLUMN round_id TEXT NOT NULL DEFAULT 'technical'`)
-}
 
-export function recentTemplateIds(userId) {
-  const latest = db
-    .prepare('SELECT id FROM interviews WHERE user_id = ? ORDER BY created_at DESC LIMIT 1')
-    .get(userId)
+export async function recentTemplateIds(userId) {
+  const latest = await one(
+    'SELECT id FROM interviews WHERE user_id = ? ORDER BY created_at DESC LIMIT 1',
+    [userId]
+  )
   if (!latest) return []
-  return db
-    .prepare('SELECT template_id FROM questions WHERE interview_id = ?')
-    .all(latest.id)
-    .map((row) => row.template_id)
+  const rows = await many('SELECT template_id FROM questions WHERE interview_id = ?', [latest.id])
+  return rows.map((row) => row.template_id)
 }
 
-export function insertInterview(interview, questions) {
-  db.exec('BEGIN')
-  try {
-    db.prepare(
+export async function insertInterview(interview, questions) {
+  await withTx(async (query) => {
+    await query(
       `INSERT INTO interviews (
         id, created_at, candidate_name, role, level, experience_years,
         skills, cv_text, domain, status, goal, question_source, user_id,
         company, job_description, round_type
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'in_progress', ?, ?, ?, ?, ?, ?)`
-    ).run(
-      interview.id,
-      interview.createdAt,
-      interview.candidateName,
-      interview.role,
-      interview.level,
-      interview.experienceYears,
-      JSON.stringify(interview.skills),
-      interview.cvText,
-      interview.domain,
-      interview.goal,
-      interview.questionSource,
-      interview.userId,
-      interview.company || '',
-      interview.jobDescription || '',
-      interview.round || 'technical'
-    )
-
-    const insertQuestion = db.prepare(
-      `INSERT INTO questions (
-        id, interview_id, position, template_id, skill, topic, prompt,
-        concepts, refs, stretch
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-
-    for (const question of questions) {
-      insertQuestion.run(
-        question.id,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'in_progress', ?, ?, ?, ?, ?, ?)`,
+      [
         interview.id,
-        question.position,
-        question.templateId,
-        question.skill,
-        question.topic,
-        question.prompt,
-        JSON.stringify(question.concepts),
-        JSON.stringify(question.refs),
-        question.stretch || ''
+        interview.createdAt,
+        interview.candidateName,
+        interview.role,
+        interview.level,
+        interview.experienceYears,
+        JSON.stringify(interview.skills),
+        interview.cvText,
+        interview.domain,
+        interview.goal,
+        interview.questionSource,
+        interview.userId,
+        interview.company || '',
+        interview.jobDescription || '',
+        interview.round || 'technical',
+      ]
+    )
+    for (const question of questions) {
+      await query(
+        `INSERT INTO questions (
+          id, interview_id, position, template_id, skill, topic, prompt,
+          concepts, refs, stretch
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          question.id,
+          interview.id,
+          question.position,
+          question.templateId,
+          question.skill,
+          question.topic,
+          question.prompt,
+          JSON.stringify(question.concepts),
+          JSON.stringify(question.refs),
+          question.stretch || '',
+        ]
       )
     }
-    db.exec('COMMIT')
-  } catch (error) {
-    db.exec('ROLLBACK')
-    throw error
-  }
+  })
 }
 
 function parseQuestion(row) {
@@ -199,15 +208,13 @@ function parseQuestion(row) {
   }
 }
 
-export function getInterview(id) {
-  const row = db.prepare('SELECT * FROM interviews WHERE id = ?').get(id)
+export async function getInterview(id) {
+  const row = await one('SELECT * FROM interviews WHERE id = ?', [id])
   if (!row) return null
-  const questions = db
-    .prepare(
-      'SELECT * FROM questions WHERE interview_id = ? ORDER BY position ASC'
-    )
-    .all(id)
-    .map(parseQuestion)
+  const questions = (await many(
+    'SELECT * FROM questions WHERE interview_id = ? ORDER BY position ASC',
+    [id]
+  )).map(parseQuestion)
 
   return {
     id: row.id,
@@ -232,118 +239,148 @@ export function getInterview(id) {
   }
 }
 
-export function listInterviews(userId) {
-  return db
-    .prepare(
-      `SELECT id, created_at, candidate_name, role, level, status, overall_score
-       FROM interviews WHERE user_id = ? ORDER BY created_at DESC LIMIT 20`
-    )
-    .all(userId)
-    .map((row) => ({
-      id: row.id,
-      createdAt: row.created_at,
-      candidateName: row.candidate_name,
-      role: row.role,
-      level: row.level,
-      status: row.status,
-      overallScore: row.overall_score,
-    }))
+export async function listInterviews(userId) {
+  const rows = await many(
+    `SELECT id, created_at, candidate_name, role, level, status, overall_score
+     FROM interviews WHERE user_id = ? ORDER BY created_at DESC LIMIT 20`,
+    [userId]
+  )
+  return rows.map((row) => ({
+    id: row.id,
+    createdAt: row.created_at,
+    candidateName: row.candidate_name,
+    role: row.role,
+    level: row.level,
+    status: row.status,
+    overallScore: row.overall_score,
+  }))
 }
 
-export function saveAnswer(questionId, answer, score, feedback) {
-  db.prepare(
-    `UPDATE questions SET answer = ?, score = ?, feedback = ? WHERE id = ?`
-  ).run(answer, score, JSON.stringify(feedback), questionId)
+export async function listRecentInterviewsForAdmin() {
+  return many(
+    `SELECT i.id, i.created_at, i.candidate_name, i.role, i.level, i.round_type,
+            i.status, i.overall_score, u.email, u.name AS account_name
+     FROM interviews i
+     LEFT JOIN users u ON u.id = i.user_id
+     ORDER BY i.created_at DESC
+     LIMIT 12`
+  )
 }
 
-export function createUser(user) {
-  db.prepare(
+export async function adminTotals() {
+  const row = await one(
+    `SELECT
+       (SELECT COUNT(*)::int FROM users) AS accounts,
+       (SELECT COUNT(*)::int FROM interviews) AS mocks,
+       (SELECT COUNT(*)::int FROM interviews WHERE status = 'completed') AS finished`
+  )
+  return row || { accounts: 0, mocks: 0, finished: 0 }
+}
+
+export async function listUsersForAdmin() {
+  return many(
+    `SELECT u.id, u.email, u.name, u.role_title, u.experience_id, u.goal_id,
+            u.company, u.created_at,
+            COUNT(i.id)::int AS interviews,
+            COUNT(i.id) FILTER (WHERE i.status = 'completed')::int AS completed
+     FROM users u
+     LEFT JOIN interviews i ON i.user_id = u.id
+     GROUP BY u.id
+     ORDER BY u.created_at DESC`
+  )
+}
+
+export async function saveAnswer(questionId, answer, score, feedback) {
+  await q(
+    'UPDATE questions SET answer = ?, score = ?, feedback = ? WHERE id = ?',
+    [answer, score, JSON.stringify(feedback), questionId]
+  )
+}
+
+export async function createUser(user) {
+  await q(
     `INSERT INTO users (
       id, email, name, password_hash, password_salt, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?)`
-  ).run(user.id, user.email, user.name, user.passwordHash, user.passwordSalt, user.createdAt)
+    ) VALUES (?, ?, ?, ?, ?, ?)`,
+    [user.id, user.email, user.name, user.passwordHash, user.passwordSalt, user.createdAt]
+  )
 }
 
-export function findUserByEmail(email) {
-  return db.prepare('SELECT * FROM users WHERE email = ?').get(email) || null
+export async function findUserByEmail(email) {
+  return one('SELECT * FROM users WHERE email = ?', [email])
 }
 
-export function findUserById(id) {
-  return db.prepare('SELECT * FROM users WHERE id = ?').get(id) || null
+export async function findUserById(id) {
+  return one('SELECT * FROM users WHERE id = ?', [id])
 }
 
-export function updateUserProfile(id, profile) {
-  db.prepare(
+export async function updateUserProfile(id, profile) {
+  await q(
     `UPDATE users SET
       name = ?, role_id = ?, role_title = ?, experience_id = ?,
       goal_id = ?, skills = ?, cv_text = ?,
       company = ?, job_description = ?, round_id = ?
-     WHERE id = ?`
-  ).run(
-    profile.name,
-    profile.roleId,
-    profile.roleTitle,
-    profile.experienceId,
-    profile.goalId,
-    JSON.stringify(profile.skills),
-    profile.cvText,
-    profile.company || '',
-    profile.jobDescription || '',
-    profile.roundId || 'technical',
-    id
+     WHERE id = ?`,
+    [
+      profile.name,
+      profile.roleId,
+      profile.roleTitle,
+      profile.experienceId,
+      profile.goalId,
+      JSON.stringify(profile.skills),
+      profile.cvText,
+      profile.company || '',
+      profile.jobDescription || '',
+      profile.roundId || 'technical',
+      id,
+    ]
   )
 }
 
-export function insertFollowUp(interviewId, afterPosition, question) {
-  db.exec('BEGIN')
-  try {
-    db.prepare(
+export async function insertFollowUp(interviewId, afterPosition, question) {
+  await withTx(async (query) => {
+    await query(
       `UPDATE questions SET position = position + 1
-       WHERE interview_id = ? AND position > ?`
-    ).run(interviewId, afterPosition)
-    db.prepare(
+       WHERE interview_id = ? AND position > ?`,
+      [interviewId, afterPosition]
+    )
+    await query(
       `INSERT INTO questions (
         id, interview_id, position, template_id, skill, topic, prompt,
         concepts, refs, stretch, is_followup
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`
-    ).run(
-      question.id,
-      interviewId,
-      afterPosition + 1,
-      question.templateId,
-      question.skill,
-      question.topic,
-      question.prompt,
-      JSON.stringify(question.concepts || []),
-      JSON.stringify(question.refs || []),
-      question.stretch || ''
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE)`,
+      [
+        question.id,
+        interviewId,
+        afterPosition + 1,
+        question.templateId,
+        question.skill,
+        question.topic,
+        question.prompt,
+        JSON.stringify(question.concepts || []),
+        JSON.stringify(question.refs || []),
+        question.stretch || '',
+      ]
     )
-    db.exec('COMMIT')
-  } catch (error) {
-    db.exec('ROLLBACK')
-    throw error
-  }
+  })
 }
 
-export function skillProgress(userId) {
-  const interviews = db
-    .prepare(
-      `SELECT id, created_at, overall_score
-       FROM interviews
-       WHERE user_id = ? AND status = 'completed' AND overall_score IS NOT NULL
-       ORDER BY created_at DESC LIMIT 5`
-    )
-    .all(userId)
-    .reverse()
-  const scores = db
-    .prepare(
-      `SELECT q.skill, q.score, i.created_at
-       FROM questions q
-       JOIN interviews i ON i.id = q.interview_id
-       WHERE i.user_id = ? AND i.status = 'completed' AND q.score IS NOT NULL
-       ORDER BY i.created_at ASC, q.position ASC`
-    )
-    .all(userId)
+export async function skillProgress(userId) {
+  const interviews = (await many(
+    `SELECT id, created_at, overall_score
+     FROM interviews
+     WHERE user_id = ? AND status = 'completed' AND overall_score IS NOT NULL
+     ORDER BY created_at DESC LIMIT 5`,
+    [userId]
+  )).reverse()
+  const scores = await many(
+    `SELECT q.skill, q.score, i.created_at
+     FROM questions q
+     JOIN interviews i ON i.id = q.interview_id
+     WHERE i.user_id = ? AND i.status = 'completed' AND q.score IS NOT NULL
+     ORDER BY i.created_at ASC, q.position ASC`,
+    [userId]
+  )
   const bySkill = new Map()
   for (const row of scores) {
     const list = bySkill.get(row.skill) || []
@@ -363,24 +400,26 @@ export function skillProgress(userId) {
   }
 }
 
-export function createSession(tokenHash, userId, expiresAt) {
-  db.prepare(
-    `INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)`
-  ).run(tokenHash, userId, expiresAt)
+export async function createSession(tokenHash, userId, expiresAt) {
+  await q(
+    'INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)',
+    [tokenHash, userId, expiresAt]
+  )
 }
 
-export function findSession(tokenHash) {
-  return db.prepare('SELECT * FROM sessions WHERE token_hash = ?').get(tokenHash) || null
+export async function findSession(tokenHash) {
+  return one('SELECT * FROM sessions WHERE token_hash = ?', [tokenHash])
 }
 
-export function deleteSession(tokenHash) {
-  db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash)
+export async function deleteSession(tokenHash) {
+  await q('DELETE FROM sessions WHERE token_hash = ?', [tokenHash])
 }
 
-export function completeInterview(id, overallScore, summary) {
-  db.prepare(
+export async function completeInterview(id, overallScore, summary) {
+  await q(
     `UPDATE interviews
      SET status = 'completed', overall_score = ?, summary = ?
-     WHERE id = ?`
-  ).run(overallScore, summary, id)
+     WHERE id = ?`,
+    [overallScore, summary, id]
+  )
 }

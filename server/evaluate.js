@@ -68,19 +68,36 @@ export function buildModelAnswer(question, cvText) {
   return `${opener}${body} I would close with the tradeoff or the result.`.replace(/\s+/g, ' ').trim()
 }
 
+export function unknownAnswer(question, context = {}) {
+  return {
+    score: 2,
+    band: 'Gap',
+    strengths: [],
+    gaps: (question.concepts || []).slice(0, 3).map(toGap),
+    note: 'You marked this as unknown. The points below are what to say next time.',
+    nextStep: question.stretch || 'Name one point, then one example.',
+    star: context.round === 'behavioral' ? starCheck('') : null,
+    modelAnswer: buildModelAnswer(question, context.cvText),
+    source: 'Expected points',
+  }
+}
+
 export function evaluateAnswer(question, answer, level, context = {}) {
   const raw = String(answer || '').trim()
   const text = fold(raw)
   const words = text ? text.split(' ') : []
+  const coding = Boolean(context.coding)
   const safeLevel = WORD_FLOOR[level] ? level : 'intermediate'
 
-  if (words.length < 8) {
+  if (words.length < (coding ? 4 : 8)) {
     return {
       score: words.length === 0 ? 0 : 1,
       band: 'Weak',
       strengths: [],
       gaps: question.concepts.slice(0, 3).map(toGap),
-      note: 'The answer is too short. Give a definition, then an example, then one real use.',
+      note: coding
+        ? 'The code is too short. Write the function, including what it returns.'
+        : 'The answer is too short. Give a definition, then an example, then one real use.',
       nextStep: question.stretch,
       star: context.round === 'behavioral' ? starCheck(raw) : null,
       modelAnswer: buildModelAnswer(question, context.cvText),
@@ -105,15 +122,17 @@ export function evaluateAnswer(question, answer, level, context = {}) {
   }
 
   const coverage = total ? earned / total : 0
-  const lengthScore = Math.min(1, words.length / WORD_FLOOR[safeLevel])
-  let score10 = (coverage * 0.72 + cueScore(text) * 0.16 + lengthScore * 0.12) * 10
+  const lengthScore = Math.min(1, words.length / (coding ? Math.max(12, WORD_FLOOR[safeLevel] / 2) : WORD_FLOOR[safeLevel]))
+  let score10 = coding
+    ? (coverage * 0.88 + lengthScore * 0.12) * 10
+    : (coverage * 0.72 + cueScore(text) * 0.16 + lengthScore * 0.12) * 10
 
-  if (words.length < 15) score10 = Math.min(score10, 3.4)
-  else if (lengthScore < 0.45) score10 = Math.min(score10, 6.2)
+  if (!coding && words.length < 15) score10 = Math.min(score10, 3.4)
+  else if (!coding && lengthScore < 0.45) score10 = Math.min(score10, 6.2)
 
   const promptWords = new Set(fold(question.prompt).split(' ').filter((w) => w.length > 3))
-  const overlap = words.filter((word) => promptWords.has(word)).length / words.length
-  if (overlap > 0.72 && coverage < 0.5) {
+  const overlap = words.filter((word) => promptWords.has(word)).length / (words.length || 1)
+  if (!coding && overlap > 0.72 && coverage < 0.5) {
     score10 = Math.min(score10, 3)
   }
 
