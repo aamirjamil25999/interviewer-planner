@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createInterview, getInterview, getMeta, getProgress, listInterviews } from '../api'
 import { LEVELS, ROUNDS, SKILL_LABELS } from '../meta'
+import AdSlot from '../AdSlot'
 import { guestTrend, loadOpenInterview, loadSetup, rememberOpenInterview, saveSetup } from '../setupStore'
 
 const STEPS = [
@@ -347,6 +348,8 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onContinue,
         )}
         {error && <p className="error">{error}</p>}
       </section>
+
+      <AdSlot />
 
       {!!trend.overall?.length && (
         <section className="panel">
