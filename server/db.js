@@ -2,7 +2,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
-const dataDir = path.join(import.meta.dirname, 'data')
+const dataDir = process.env.VERCEL
+  ? path.join('/tmp', 'interviewer-planner')
+  : path.join(import.meta.dirname, 'data')
 fs.mkdirSync(dataDir, { recursive: true })
 
 const db = new DatabaseSync(path.join(dataDir, 'interview.db'))

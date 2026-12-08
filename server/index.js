@@ -54,9 +54,10 @@ function readToken(req) {
 }
 
 function writeSession(res, token) {
+  const secure = process.env.VERCEL ? '; Secure' : ''
   res.setHeader(
     'Set-Cookie',
-    `${COOKIE}=${token}; HttpOnly; Path=/; Max-Age=${SESSION_MS / 1000}; SameSite=Lax`
+    `${COOKIE}=${token}; HttpOnly; Path=/; Max-Age=${SESSION_MS / 1000}; SameSite=Lax${secure}`
   )
 }
 
@@ -542,7 +543,11 @@ function publicInterview(interview) {
   }
 }
 
-const port = process.env.PORT || 4000
-app.listen(port, () => {
-  console.log(`interview api on http://localhost:${port}`)
-})
+export default app
+
+if (!process.env.VERCEL) {
+  const port = process.env.PORT || 4000
+  app.listen(port, () => {
+    console.log(`interview api on http://localhost:${port}`)
+  })
+}
