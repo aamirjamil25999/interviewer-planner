@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { createInterview, getMeta, getProgress, listInterviews } from '../api'
+import { createInterview, getInterview, getMeta, getProgress, listInterviews } from '../api'
 import { LEVELS, ROUNDS, SKILL_LABELS } from '../meta'
-import { guestTrend, loadSetup, saveSetup } from '../setupStore'
+import { guestTrend, loadOpenInterview, loadSetup, rememberOpenInterview, saveSetup } from '../setupStore'
 
 const STEPS = [
   {
@@ -96,7 +96,7 @@ function when(iso) {
   }
 }
 
-export default function Home({ user, onStart, onEditProfile, onOpen, onPractice, onSignUp, onLogin }) {
+export default function Home({ user, onStart, onEditProfile, onOpen, onContinue, onPractice, onSignUp, onLogin }) {
   const ready = Boolean(user?.profileReady)
   const saved = loadSetup()
   const [meta, setMeta] = useState({ roles: [] })
@@ -118,6 +118,7 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
     cvText: saved?.cvText || '',
   }))
   const [busy, setBusy] = useState(false)
+  const [openMock, setOpenMock] = useState(null)
 
   useEffect(() => {
     if (ready) return
@@ -138,6 +139,24 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
       .then((data) => setItems(data.interviews))
       .catch((err) => setError(err.message))
   }, [ready, user?.id])
+
+  useEffect(() => {
+    const id = loadOpenInterview()
+    if (!id) return
+    getInterview(id)
+      .then((data) => {
+        if (data.status === 'completed') {
+          rememberOpenInterview('')
+          setOpenMock(null)
+        } else {
+          setOpenMock(data)
+        }
+      })
+      .catch(() => {
+        rememberOpenInterview('')
+        setOpenMock(null)
+      })
+  }, [user?.id])
 
   async function start() {
     setBusy(true)
@@ -206,8 +225,31 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
     }
   }
 
+  const unfinished = ready
+    ? items.find((item) => item.status && item.status !== 'completed')
+    : openMock
+  const answered = openMock && unfinished && openMock.id === unfinished.id
+    ? openMock.questions.filter((item) => item.answer).length
+    : null
+
   return (
     <main className="wrap home">
+      {unfinished && (
+        <section className="continue-card">
+          <div>
+            <p className="eyebrow">Still open</p>
+            <h2>Continue this mock</h2>
+            <p>
+              {unfinished.role} · {unfinished.level}
+              {unfinished.company ? ` · ${unfinished.company}` : ''}
+              {Number.isInteger(answered) ? ` · ${answered} answered` : ''}
+            </p>
+          </div>
+          <button className="btn primary" type="button" onClick={() => onContinue(unfinished.id)}>
+            Continue
+          </button>
+        </section>
+      )}
       <section className="start-card" id="practice">
         <p className="eyebrow">Start here</p>
         <h1>{ready ? `${user.name}, pick a level and start.` : 'Pick a role and start a mock.'}</h1>
@@ -255,7 +297,7 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
             placeholder="Optional. For example, Razorpay"
           />
         </label>
-        <div className="level-grid">
+        <div className="level-grid round-grid">
           {ROUNDS.map((item) => (
             <button
               key={item.id}
@@ -343,7 +385,7 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
           <ul className="history">
             {items.map((item) => (
               <li key={item.id}>
-                <button type="button" onClick={() => onOpen(item.id)}>
+                <button type="button" onClick={() => (item.status === 'completed' ? onOpen(item.id) : onContinue(item.id))}>
                   <strong>{item.candidateName}</strong>
                   <span>
                     {item.role} · {item.level}

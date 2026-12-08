@@ -259,7 +259,7 @@ export default function Setup({ onBack, onCreated, onSignUp }) {
 
         <fieldset>
           <legend>Round</legend>
-          <div className="level-grid">
+          <div className="level-grid round-grid">
             {ROUNDS.map((item) => (
               <button
                 key={item.id}

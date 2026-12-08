@@ -99,6 +99,7 @@ Rules:
 - Mix the selected skills. Match the level.
 - If the round is recruiter screen, ask about the introduction, one project, why this role, and working with people. Use skill id "screen".
 - If the round is behavioral, ask for a real story with situation, action, and result. Use skill id "behavioral".
+- If the round is coding, every prompt must ask them to write a short function. State the input, the output, and one example. Do not ask only for a definition. Aliases must be tokens a correct solution would contain, such as return, for, if, select, or def. Do not copy a published coding problem.
 - If a company or job description is present, use that context. Do not copy a published interview question.
 - No Hindi and no Devanagari.`,
       },
@@ -206,7 +207,7 @@ export async function reviewWithGroq({ question, answer, level, role, goal, roun
       {
         role: 'system',
         content:
-          'You score a spoken interview answer in English only. Compare it with the expected points. Do not give a high score for a short or off-topic answer. Return JSON only.',
+          'You score an interview answer in English only. Compare it with the expected points. For a coding round, score the code they wrote, not a speech. Do not give a high score for a short or off-topic answer. Return JSON only.',
       },
       {
         role: 'user',
@@ -226,6 +227,7 @@ JSON shape:
 score is an integer from 0 to 10.
 For a behavioral round, score the story on situation, task, action, and result. A missing result cannot score above 6.
 modelAnswer must sound like the candidate and may use only facts from the CV excerpt or the answer. Do not invent an employer, a metric, or a result that is not written there. If a number is missing, tell them to add the real one.
+If the round is coding, modelAnswer must be a short correct function for this question. Do not turn it into a story.
 No Hindi and no Devanagari.`,
       },
     ],
