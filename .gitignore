@@ -5,3 +5,4 @@ server/.env
 .vercel
 .DS_Store
 *.log
+.env*
