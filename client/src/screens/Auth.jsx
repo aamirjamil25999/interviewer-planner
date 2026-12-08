@@ -3,7 +3,7 @@ import { login, signup } from '../api'
 
 const EMPTY = { name: '', email: '', password: '' }
 
-export default function Auth({ initialMode = 'signup', onDone, onBack }) {
+export default function Auth({ initialMode = 'signup', purpose = '', onDone, onBack }) {
   const [mode, setMode] = useState(initialMode)
   const [form, setForm] = useState(EMPTY)
   const [error, setError] = useState('')
@@ -35,11 +35,13 @@ export default function Auth({ initialMode = 'signup', onDone, onBack }) {
       <button className="text-btn" type="button" onClick={onBack}>
         ← Practice without an account
       </button>
-      <p className="eyebrow">{mode === 'signup' ? 'Optional' : 'Welcome back'}</p>
+      <p className="eyebrow">{purpose === 'admin' ? 'Admin' : mode === 'signup' ? 'Optional' : 'Welcome back'}</p>
       <h1 className="auth-title">
-        {mode === 'signup'
-          ? 'Sign up to save your profile and practice with the same context.'
-          : 'Log in to use the profile and scores saved on this account.'}
+        {purpose === 'admin'
+          ? 'Log in with an admin account to open the user list.'
+          : mode === 'signup'
+            ? 'Sign up to save your profile and practice with the same context.'
+            : 'Log in to use the profile and scores saved on this account.'}
       </h1>
       <form className="sheet" onSubmit={submit}>
         {mode === 'signup' && (

@@ -139,6 +139,14 @@ a { color: var(--green-deep); }
   border-radius: 22px;
   box-shadow: var(--shadow);
 }
+.ad-slot { margin: 22px 0; }
+.ad-label {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 .panel { margin-top: 36px; padding: 22px; }
 .panel-head, .setup-head, .actions, .live-meta, .mic-row, .report-card header {
   display: flex;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getInterview } from '../api'
 import { SKILL_LABELS } from '../meta'
+import AdSlot from '../AdSlot'
 import { rememberOpenInterview, rememberProgress } from '../setupStore'
 
 export default function Report({ interviewId, onHome, onRepeat }) {
@@ -85,6 +86,7 @@ export default function Report({ interviewId, onHome, onRepeat }) {
         </div>
       </section>
 
+      <AdSlot />
       {error && <p className="error">{error}</p>}
       {pending && (
         <p className="error">This mock is still in progress. Scores below are only for the answers you gave.</p>

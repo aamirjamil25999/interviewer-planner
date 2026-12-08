@@ -10,11 +10,16 @@ import Report from './screens/Report'
 import Setup from './screens/Setup'
 
 const STORAGE_KEY = 'interviewer-planner-session'
+const ADMIN_PATH = '/admin'
+
+function isAdminPath() {
+  return window.location.pathname === ADMIN_PATH
+}
 
 export default function App() {
   const [user, setUser] = useState(null)
   const [booting, setBooting] = useState(true)
-  const [screen, setScreen] = useState('home')
+  const [screen, setScreen] = useState(() => (isAdminPath() ? 'admin' : 'home'))
   const [authMode, setAuthMode] = useState('signup')
   const [interviewId, setInterviewId] = useState(null)
 
@@ -26,6 +31,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    if (isAdminPath()) return
     const raw = sessionStorage.getItem(STORAGE_KEY)
     if (!raw) return
     try {
@@ -47,9 +53,24 @@ export default function App() {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ screen, interviewId }))
   }, [screen, interviewId])
 
+  useEffect(() => {
+    function onPop() {
+      setInterviewId(null)
+      setScreen(isAdminPath() ? 'admin' : 'home')
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
   function goHome() {
+    if (isAdminPath()) window.history.pushState({}, '', '/')
     setScreen('home')
     setInterviewId(null)
+  }
+
+  function openAdmin() {
+    if (!isAdminPath()) window.history.pushState({}, '', ADMIN_PATH)
+    setScreen('admin')
   }
 
   function openAuth(mode) {
@@ -59,6 +80,10 @@ export default function App() {
 
   function signedIn(next) {
     setUser(next)
+    if (isAdminPath()) {
+      setScreen('admin')
+      return
+    }
     setScreen(next.profileReady ? 'home' : 'profile')
   }
 
@@ -124,7 +149,7 @@ export default function App() {
           <div className="account">
             <span>{user.name}</span>
             {user.admin && (
-              <button className="text-btn" type="button" onClick={() => setScreen('admin')}>Users</button>
+              <button className="text-btn" type="button" onClick={openAdmin}>Users</button>
             )}
             <button className="text-btn" type="button" onClick={() => setScreen('profile')}>Profile</button>
             <button className="text-btn" type="button" onClick={signOut}>Log out</button>
@@ -153,6 +178,20 @@ export default function App() {
       )}
       {!booting && screen === 'setup' && (
         <Setup onBack={goHome} onCreated={begin} onSignUp={user ? undefined : () => openAuth('signup')} />
+      )}
+      {!booting && screen === 'admin' && !user && (
+        <Auth initialMode="login" purpose="admin" onDone={signedIn} onBack={goHome} />
+      )}
+      {!booting && screen === 'admin' && user && !user.admin && (
+        <main className="wrap narrow">
+          <p className="eyebrow">Admin</p>
+          <h1 className="auth-title">Only an admin can open this page.</h1>
+          <p className="lede">This account can practice. It cannot open the user list.</p>
+          <div className="actions">
+            <button className="btn primary" type="button" onClick={goHome}>Back home</button>
+            <button className="text-btn" type="button" onClick={signOut}>Log out</button>
+          </div>
+        </main>
       )}
       {!booting && screen === 'admin' && user?.admin && (
         <Admin onBack={goHome} />
