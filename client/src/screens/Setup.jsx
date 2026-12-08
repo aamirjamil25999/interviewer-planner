@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createInterview, getMeta, uploadCv } from '../api'
-import { LEVELS } from '../meta'
+import { LEVELS, ROUNDS } from '../meta'
 import { loadSetup, saveSetup } from '../setupStore'
 
 function initialForm() {
@@ -13,6 +13,9 @@ function initialForm() {
     experienceId: saved.experienceId || '1',
     goalId: saved.goal || 'job',
     level: saved.level || 'intermediate',
+    round: saved.round || 'technical',
+    company: saved.company || '',
+    jobDescription: saved.jobDescription || '',
     skills: saved.skills,
     cvText: saved.cvText || '',
     cvName: saved.cvText ? 'Saved from your last mock' : '',
@@ -26,6 +29,9 @@ const EMPTY = {
   experienceId: '1',
   goalId: 'job',
   level: 'intermediate',
+  round: 'technical',
+  company: '',
+  jobDescription: '',
   skills: ['htmlcss', 'javascript', 'react'],
   cvText: '',
   cvName: '',
@@ -85,6 +91,9 @@ export default function Setup({ onBack, onCreated, onSignUp }) {
         level: form.level,
         experienceId: form.experienceId,
         goal: form.goalId,
+        round: form.round,
+        company: form.company.trim(),
+        jobDescription: form.jobDescription,
         skills: form.skills,
         cvText: form.cvText,
       }
@@ -248,6 +257,39 @@ export default function Setup({ onBack, onCreated, onSignUp }) {
           </div>
         </fieldset>
 
+        <fieldset>
+          <legend>Round</legend>
+          <div className="level-grid">
+            {ROUNDS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={form.round === item.id ? 'choice on' : 'choice'}
+                onClick={() => setForm({ ...form, round: item.id })}
+              >
+                <strong>{item.label}</strong>
+                <span>{item.hint}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <label>
+          Company
+          <input
+            value={form.company}
+            onChange={(event) => setForm({ ...form, company: event.target.value })}
+            placeholder="Optional. For example, Razorpay"
+          />
+        </label>
+        <label>
+          Job description
+          <textarea
+            rows={4}
+            value={form.jobDescription}
+            onChange={(event) => setForm({ ...form, jobDescription: event.target.value })}
+            placeholder="Optional. Paste the role you are practicing for."
+          />
+        </label>
         <fieldset>
           <legend>Level</legend>
           <div className="level-grid">

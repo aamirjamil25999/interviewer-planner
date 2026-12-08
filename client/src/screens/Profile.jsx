@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getMeta, saveProfile, uploadCv } from '../api'
+import { ROUNDS } from '../meta'
 
 export default function Profile({ user, onSaved, onCancel, onSkip }) {
   const [meta, setMeta] = useState({ roles: [], skills: [], goals: [], experience: [] })
@@ -9,6 +10,9 @@ export default function Profile({ user, onSaved, onCancel, onSkip }) {
     customRole: user.roleId === 'other' ? user.role : '',
     experienceId: user.experienceId || '1',
     goalId: user.goalId || 'job',
+    roundId: user.roundId || 'technical',
+    company: user.company || '',
+    jobDescription: user.jobDescription || '',
     skills: user.skills?.length ? user.skills : ['htmlcss', 'javascript', 'react'],
     cvText: user.cvText || '',
     cvName: '',
@@ -85,6 +89,9 @@ export default function Profile({ user, onSaved, onCancel, onSkip }) {
         customRole: form.customRole.trim(),
         experienceId: form.experienceId,
         goalId: form.goalId,
+        roundId: form.roundId,
+        company: form.company.trim(),
+        jobDescription: form.jobDescription,
         skills: form.skills,
         cvText: form.cvText,
       })
@@ -164,6 +171,38 @@ export default function Profile({ user, onSaved, onCancel, onSkip }) {
             ))}
           </div>
         </fieldset>
+        <fieldset>
+          <legend>Default round</legend>
+          <div className="chips">
+            {ROUNDS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={form.roundId === item.id ? 'chip on' : 'chip'}
+                onClick={() => setForm({ ...form, roundId: item.id })}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <label>
+          Company
+          <input
+            value={form.company}
+            onChange={(event) => setForm({ ...form, company: event.target.value })}
+            placeholder="Optional. For example, Razorpay"
+          />
+        </label>
+        <label>
+          Job description
+          <textarea
+            rows={4}
+            value={form.jobDescription}
+            onChange={(event) => setForm({ ...form, jobDescription: event.target.value })}
+            placeholder="Optional. Paste the role you are practicing for."
+          />
+        </label>
         <fieldset>
           <legend>Skills</legend>
           <p className="fine">Choosing a role fills these. Turn extra skills on or off.</p>

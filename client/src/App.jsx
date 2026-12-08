@@ -85,7 +85,13 @@ export default function App() {
       : {}
     const saved = loadSetup()
     const body = user?.profileReady
-      ? { level: interview.level, ...focus }
+      ? {
+          level: interview.level,
+          round: interview.round || 'technical',
+          company: user.company || '',
+          jobDescription: user.jobDescription || '',
+          ...focus,
+        }
       : saved
         ? { ...saved, level: interview.level, ...focus }
         : null

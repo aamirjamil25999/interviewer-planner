@@ -1,4 +1,5 @@
 const KEY = 'interviewer-planner-setup'
+const PROGRESS_KEY = 'interviewer-planner-progress'
 
 export function loadSetup() {
   try {
@@ -15,4 +16,53 @@ export function loadSetup() {
 
 export function saveSetup(setup) {
   localStorage.setItem(KEY, JSON.stringify(setup))
+}
+
+export function loadProgress() {
+  try {
+    const data = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]')
+    return Array.isArray(data) ? data : []
+  } catch {
+    return []
+  }
+}
+
+export function rememberProgress(interview) {
+  if (!interview?.id || interview.status !== 'completed') return
+  const sessions = loadProgress().filter((item) => item.id !== interview.id)
+  const bySkill = {}
+  for (const question of interview.questions || []) {
+    if (question.score == null) continue
+    const list = bySkill[question.skill] || []
+    list.push(Math.round(question.score))
+    bySkill[question.skill] = list
+  }
+  sessions.push({
+    id: interview.id,
+    at: interview.createdAt,
+    score: Math.round(interview.overallScore || 0),
+    skills: bySkill,
+  })
+  localStorage.setItem(PROGRESS_KEY, JSON.stringify(sessions.slice(-8)))
+}
+
+export function guestTrend() {
+  const sessions = loadProgress()
+  const bySkill = {}
+  for (const session of sessions) {
+    for (const [skill, scores] of Object.entries(session.skills || {})) {
+      bySkill[skill] = [...(bySkill[skill] || []), ...scores]
+    }
+  }
+  return {
+    overall: sessions.slice(-5).map((session) => ({
+      id: session.id,
+      at: session.at,
+      score: session.score,
+    })),
+    skills: Object.entries(bySkill).map(([skill, scores]) => ({
+      skill,
+      scores: scores.slice(-5),
+    })),
+  }
 }

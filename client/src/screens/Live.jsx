@@ -184,7 +184,8 @@ export default function Live({ interviewId, onDone, onQuit }) {
         <div className="progress-fill" style={{ width: `${progress}%` }} />
       </div>
       <p className="context">
-        {interview.candidateName} · {interview.role} · {interview.experienceYears} yr · {interview.goal} · {interview.domain}
+        {interview.candidateName} · {interview.role} · {interview.round || 'technical'} · {interview.experienceYears} yr · {interview.goal}
+        {interview.company ? ` · ${interview.company}` : ''} · {interview.domain}
       </p>
       <article className="prompt">
         <h1>{shown.prompt}</h1>
@@ -215,6 +216,21 @@ export default function Live({ interviewId, onDone, onQuit }) {
               {review.feedback.strengths.join(' · ')}
             </p>
           )}
+          {review.feedback.star && (
+            <p>
+              <strong>STAR: </strong>
+              {['situation', 'task', 'action', 'result']
+                .filter((part) => review.feedback.star[part])
+                .join(', ') || 'none yet'}
+              {review.feedback.star.hasNumber ? '' : '. Add a number to the result.'}
+            </p>
+          )}
+          {review.feedback.modelAnswer && (
+            <div>
+              <p className="answer-label">Next time, say it like this</p>
+              <p className="answer">{review.feedback.modelAnswer}</p>
+            </div>
+          )}
           {review.feedback.nextStep && (
             <p>
               <strong>Next time: </strong>
@@ -227,7 +243,11 @@ export default function Live({ interviewId, onDone, onQuit }) {
               type="button"
               onClick={() => (interview.status === 'completed' ? onDone() : setReview(null))}
             >
-              {interview.status === 'completed' ? 'Open the report' : 'Next question'}
+              {interview.status === 'completed'
+                ? 'Open the report'
+                : interview.questions.find((item) => !item.answer)?.isFollowUp
+                  ? 'Follow-up on this answer'
+                  : 'Next question'}
             </button>
             <button className="text-btn" type="button" onClick={onQuit}>
               Exit

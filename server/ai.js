@@ -59,6 +59,9 @@ export async function generateWithGroq({
   domain,
   count,
   focusTopics = [],
+  round = 'technical',
+  company = '',
+  jobDescription = '',
 }) {
   const labels = SKILL_LIST.filter((skill) => skills.includes(skill.id))
     .map((skill) => `${skill.id}: ${skill.label}`)
@@ -75,12 +78,16 @@ export async function generateWithGroq({
         content: `Create ${count} interview questions.
 Role: ${role}
 Level: ${level}
+Round: ${round}
+Company: ${company || 'Not specified'}
 Experience: ${experienceYears} years
 Goal: ${goal}
 Product context: ${domain}
 Skills: ${labels}
 CV excerpt:
-${String(cvText || '').slice(0, 5000) || 'No CV text.'}
+${String(cvText || '').slice(0, 4000) || 'No CV text.'}
+Job description:
+${String(jobDescription || '').slice(0, 2500) || 'None.'}
 ${focusTopics.length ? `Weak topics from the last mock. Ask new questions about these, with new wording:\n${focusTopics.map((topic) => `- ${topic}`).join('\n')}` : ''}
 
 JSON shape:
@@ -90,6 +97,9 @@ Rules:
 - Use only the skill ids given above.
 - 3 concepts per question. Aliases are words a correct spoken answer would include.
 - Mix the selected skills. Match the level.
+- If the round is recruiter screen, ask about the introduction, one project, why this role, and working with people. Use skill id "screen".
+- If the round is behavioral, ask for a real story with situation, action, and result. Use skill id "behavioral".
+- If a company or job description is present, use that context. Do not copy a published interview question.
 - No Hindi and no Devanagari.`,
       },
     ],
@@ -132,7 +142,62 @@ Rules:
   return clean
 }
 
-export async function reviewWithGroq({ question, answer, level, role, goal }) {
+export async function followUpWithGroq({ question, answer, feedback, mode, role, round, company }) {
+  const gap = feedback?.gaps?.[0]
+  const intent = mode === 'narrow'
+    ? 'The answer was thin. Ask a smaller question on the same topic, asking for one example.'
+    : mode === 'probe'
+      ? 'The answer missed a point. Ask a follow-up about that missing point.'
+      : 'The answer was strong. Ask one follow-up about a tradeoff or edge case.'
+  const content = await complete(
+    [
+      {
+        role: 'system',
+        content: 'You ask one original English follow-up interview question. Return JSON only.',
+      },
+      {
+        role: 'user',
+        content: `Role: ${role}
+Round: ${round}
+Company: ${company || 'Not specified'}
+Original question: ${question.prompt}
+Candidate answer: ${String(answer || '').slice(0, 2000)}
+Missing point: ${gap ? `${gap.topic}: ${gap.fix}` : 'none'}
+${intent}
+
+JSON shape:
+{"topic":"short topic","prompt":"one follow-up question","concepts":[{"label":"point","aliases":["word"],"fix":"what to say","weight":1}]}
+No Hindi and no Devanagari.`,
+      },
+    ],
+    0.4
+  )
+  const parsed = parseJson(content)
+  const concepts = (Array.isArray(parsed.concepts) ? parsed.concepts : [])
+    .slice(0, 3)
+    .map((concept) => ({
+      label: english(concept.label, 'concept'),
+      aliases: (Array.isArray(concept.aliases) ? concept.aliases : [])
+        .map((alias) => String(alias))
+        .filter((alias) => alias && !DEVANAGARI.test(alias))
+        .slice(0, 6),
+      fix: english(concept.fix, 'expected point'),
+      weight: 1,
+    }))
+    .filter((concept) => concept.aliases.length)
+  return {
+    templateId: `follow-${String(question.id).slice(0, 8)}`,
+    skill: question.skill,
+    topic: `Follow-up: ${english(parsed.topic || question.topic, 'topic').slice(0, 70)}`,
+    prompt: english(parsed.prompt, 'question'),
+    concepts: concepts.length ? concepts : question.concepts,
+    stretch: 'Add one concrete detail from your own work.',
+    refs: question.refs || [],
+    isFollowUp: true,
+  }
+}
+
+export async function reviewWithGroq({ question, answer, level, role, goal, round, company, cvText }) {
   const points = question.concepts
     .map((concept, index) => `${index + 1}. ${concept.label}: ${concept.fix}`)
     .join('\n')
@@ -147,7 +212,9 @@ export async function reviewWithGroq({ question, answer, level, role, goal }) {
         role: 'user',
         content: `Role: ${role}
 Level: ${level}
-Goal: ${goal}
+Round: ${round || 'technical'}
+Company: ${company || 'Not specified'}
+CV excerpt: ${String(cvText || '').slice(0, 800) || 'None.'}
 Question: ${question.prompt}
 Expected points:
 ${points}
@@ -155,8 +222,10 @@ Candidate answer:
 ${answer}
 
 JSON shape:
-{"score":7,"strengths":["point names that were covered"],"gaps":[{"topic":"missing point","fix":"what to say next time"}],"note":"one English sentence","nextStep":"one English sentence"}
+{"score":7,"strengths":["point names that were covered"],"gaps":[{"topic":"missing point","fix":"what to say next time"}],"note":"one English sentence","nextStep":"one English sentence","modelAnswer":"four short sentences using the candidate CV if present","star":{"situation":true,"task":true,"action":true,"result":false,"hasNumber":false}}
 score is an integer from 0 to 10.
+For a behavioral round, score the story on situation, task, action, and result. A missing result cannot score above 6.
+modelAnswer must sound like the candidate and may use only facts from the CV excerpt or the answer. Do not invent an employer, a metric, or a result that is not written there. If a number is missing, tell them to add the real one.
 No Hindi and no Devanagari.`,
       },
     ],
@@ -174,6 +243,21 @@ No Hindi and no Devanagari.`,
       topic: english(gap.topic, 'gap'),
       fix: english(gap.fix, 'fix'),
     }))
+  const star = parsed.star && typeof parsed.star === 'object'
+  ? {
+      situation: Boolean(parsed.star.situation),
+      task: Boolean(parsed.star.task),
+      action: Boolean(parsed.star.action),
+      result: Boolean(parsed.star.result),
+      hasNumber: Boolean(parsed.star.hasNumber),
+    }
+  : null
+  let modelAnswer = ''
+  try {
+    modelAnswer = english(parsed.modelAnswer, 'model answer')
+  } catch {
+    modelAnswer = ''
+  }
   return {
     score,
     band: score >= 8 ? 'Strong' : score >= 6 ? 'Decent' : score >= 4 ? 'Shaky' : 'Weak',
@@ -181,6 +265,8 @@ No Hindi and no Devanagari.`,
     gaps,
     note: english(parsed.note, 'note'),
     nextStep: english(parsed.nextStep || question.stretch, 'next step'),
-    source: 'Groq',
+    star: round === 'behavioral' ? star : null,
+    modelAnswer,
+    source: 'Expected points',
   }
 }

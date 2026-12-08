@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { createInterview, getMeta, listInterviews } from '../api'
-import { LEVELS, SKILL_LABELS } from '../meta'
-import { loadSetup, saveSetup } from '../setupStore'
+import { createInterview, getMeta, getProgress, listInterviews } from '../api'
+import { LEVELS, ROUNDS, SKILL_LABELS } from '../meta'
+import { guestTrend, loadSetup, saveSetup } from '../setupStore'
 
 const STEPS = [
   {
@@ -103,6 +103,9 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
   const [items, setItems] = useState([])
   const [error, setError] = useState('')
   const [level, setLevel] = useState(saved?.level || 'intermediate')
+  const [round, setRound] = useState(saved?.round || user?.roundId || 'technical')
+  const [company, setCompany] = useState(saved?.company || user?.company || '')
+  const [trend, setTrend] = useState(ready ? { overall: [], skills: [] } : guestTrend())
   const [draft, setDraft] = useState(() => ({
     candidateName: saved?.candidateName || '',
     roleId: saved?.roleId || 'frontend',
@@ -110,6 +113,7 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
     customRole: saved?.customRole || '',
     experienceId: saved?.experienceId || '1',
     goal: saved?.goal || 'job',
+    jobDescription: saved?.jobDescription || user?.jobDescription || '',
     skills: saved?.skills || ['htmlcss', 'javascript', 'react'],
     cvText: saved?.cvText || '',
   }))
@@ -119,6 +123,14 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
     if (ready) return
     getMeta().then(setMeta).catch((err) => setError(err.message))
   }, [ready])
+
+  useEffect(() => {
+    if (!ready) {
+      setTrend(guestTrend())
+      return
+    }
+    getProgress().then(setTrend).catch(() => {})
+  }, [ready, user?.id])
 
   useEffect(() => {
     if (!ready) return
@@ -131,7 +143,12 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
     setBusy(true)
     setError('')
     try {
-      const interview = await createInterview({ level })
+      const interview = await createInterview({
+        level,
+        round,
+        company: company.trim(),
+        jobDescription: user.jobDescription || '',
+      })
       onStart(interview)
     } catch (err) {
       setError(err.message)
@@ -163,6 +180,9 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
       experienceId: draft.experienceId,
       goal: draft.goal,
       level,
+      round,
+      company: company.trim(),
+      jobDescription: draft.jobDescription,
       skills: draft.skills,
       cvText: draft.cvText,
     }
@@ -193,8 +213,8 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
         <h1>{ready ? `${user.name}, pick a level and start.` : 'Pick a role and start a mock.'}</h1>
         <p className="lede">
           {ready
-            ? `${user.role} · ${user.experience} · ${user.goal} · ${user.skills.map((skill) => SKILL_LABELS[skill] || skill).join(', ')}`
-            : 'Questions follow this role. After the first mock, the same setup is remembered on this browser.'}
+            ? `${user.role} · ${user.experience} · ${user.goal}${user.company ? ` · ${user.company}` : ''} · ${user.skills.map((skill) => SKILL_LABELS[skill] || skill).join(', ')}`
+            : 'Pick the round, and add a company if you are practicing for one. The last setup stays on this browser.'}
         </p>
         {!ready && (
           <div className="start-fields">
@@ -227,6 +247,27 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
             )}
           </div>
         )}
+        <label>
+          Company
+          <input
+            value={company}
+            onChange={(event) => setCompany(event.target.value)}
+            placeholder="Optional. For example, Razorpay"
+          />
+        </label>
+        <div className="level-grid">
+          {ROUNDS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={round === item.id ? 'choice on' : 'choice'}
+              onClick={() => setRound(item.id)}
+            >
+              <strong>{item.label}</strong>
+              <span>{item.hint}</span>
+            </button>
+          ))}
+        </div>
         <div className="level-grid">
           {LEVELS.map((item) => (
             <button
@@ -264,6 +305,31 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onPractice,
         )}
         {error && <p className="error">{error}</p>}
       </section>
+
+      {!!trend.overall?.length && (
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Score trend</h2>
+            <span>Last {trend.overall.length}</span>
+          </div>
+          <div className="trend" aria-label="Overall scores">
+            {trend.overall.map((item) => (
+              <div key={item.id}>
+                <i style={{ height: `${Math.max(8, item.score)}%` }} />
+                <b>{item.score}</b>
+              </div>
+            ))}
+          </div>
+          <ul className="skill-trend">
+            {trend.skills.map((item) => (
+              <li key={item.skill}>
+                <strong>{SKILL_LABELS[item.skill] || item.skill}</strong>
+                <span>{item.scores.join(' → ')}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {ready && (
         <section className="panel">
