@@ -182,13 +182,13 @@ input, select, textarea {
   padding: 12px 14px;
 }
 textarea { resize: vertical; line-height: 1.5; }
-.level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .choice, .chip {
   border: 1px solid var(--line);
   background: #fff;
   border-radius: 16px;
 }
-.choice { padding: 12px; text-align: left; display: grid; gap: 4px; }
+.choice { padding: 14px 16px; text-align: left; display: grid; gap: 6px; min-height: 92px; align-content: start; }
 .choice span, .context, .mic-row p { color: var(--muted); font-size: 14px; }
 .choice.on, .chip.on { border-color: var(--green); background: #e8f5f0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -197,6 +197,8 @@ textarea { resize: vertical; line-height: 1.5; }
 .chip { border-radius: 999px; padding: 8px 12px; }
 
 .start-card {
+  display: grid;
+  gap: 20px;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -208,11 +210,14 @@ textarea { resize: vertical; line-height: 1.5; }
   font-weight: 560;
   letter-spacing: -0.03em;
   font-size: clamp(32px, 4vw, 52px);
-  margin: 0 0 12px;
+  margin: 0;
   max-width: 16ch;
   line-height: 1.08;
 }
-.start-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.start-card .lede,
+.start-card .fine { margin: 0; }
+.start-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0; }
+.start-card .actions { margin-top: 0; }
 .how-block { margin-top: 28px; }
 .how-block summary {
   cursor: pointer;
