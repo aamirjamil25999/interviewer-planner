@@ -55,6 +55,22 @@ if (!interviewColumns.has('question_source')) {
 if (!interviewColumns.has('user_id')) {
   db.exec(`ALTER TABLE interviews ADD COLUMN user_id TEXT`)
 }
+if (!interviewColumns.has('company')) {
+  db.exec(`ALTER TABLE interviews ADD COLUMN company TEXT NOT NULL DEFAULT ''`)
+}
+if (!interviewColumns.has('job_description')) {
+  db.exec(`ALTER TABLE interviews ADD COLUMN job_description TEXT NOT NULL DEFAULT ''`)
+}
+if (!interviewColumns.has('round_type')) {
+  db.exec(`ALTER TABLE interviews ADD COLUMN round_type TEXT NOT NULL DEFAULT 'technical'`)
+}
+
+const questionColumns = new Set(
+  db.prepare('PRAGMA table_info(questions)').all().map((column) => column.name)
+)
+if (!questionColumns.has('is_followup')) {
+  db.exec(`ALTER TABLE questions ADD COLUMN is_followup INTEGER NOT NULL DEFAULT 0`)
+}
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
@@ -69,6 +85,9 @@ db.exec(`
     goal_id TEXT NOT NULL DEFAULT '',
     skills TEXT NOT NULL DEFAULT '[]',
     cv_text TEXT NOT NULL DEFAULT '',
+    company TEXT NOT NULL DEFAULT '',
+    job_description TEXT NOT NULL DEFAULT '',
+    round_id TEXT NOT NULL DEFAULT 'technical',
     created_at TEXT NOT NULL
   );
 
@@ -79,6 +98,19 @@ db.exec(`
     FOREIGN KEY (user_id) REFERENCES users(id)
   );
 `)
+
+const userColumns = new Set(
+  db.prepare('PRAGMA table_info(users)').all().map((column) => column.name)
+)
+if (!userColumns.has('company')) {
+  db.exec(`ALTER TABLE users ADD COLUMN company TEXT NOT NULL DEFAULT ''`)
+}
+if (!userColumns.has('job_description')) {
+  db.exec(`ALTER TABLE users ADD COLUMN job_description TEXT NOT NULL DEFAULT ''`)
+}
+if (!userColumns.has('round_id')) {
+  db.exec(`ALTER TABLE users ADD COLUMN round_id TEXT NOT NULL DEFAULT 'technical'`)
+}
 
 export function recentTemplateIds(userId) {
   const latest = db
@@ -97,8 +129,9 @@ export function insertInterview(interview, questions) {
     db.prepare(
       `INSERT INTO interviews (
         id, created_at, candidate_name, role, level, experience_years,
-        skills, cv_text, domain, status, goal, question_source, user_id
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'in_progress', ?, ?, ?)`
+        skills, cv_text, domain, status, goal, question_source, user_id,
+        company, job_description, round_type
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'in_progress', ?, ?, ?, ?, ?, ?)`
     ).run(
       interview.id,
       interview.createdAt,
@@ -111,7 +144,10 @@ export function insertInterview(interview, questions) {
       interview.domain,
       interview.goal,
       interview.questionSource,
-      interview.userId
+      interview.userId,
+      interview.company || '',
+      interview.jobDescription || '',
+      interview.round || 'technical'
     )
 
     const insertQuestion = db.prepare(
@@ -154,6 +190,7 @@ function parseQuestion(row) {
     concepts: JSON.parse(row.concepts),
     refs: JSON.parse(row.refs),
     stretch: row.stretch,
+    isFollowUp: Boolean(row.is_followup),
     answer: row.answer,
     score: row.score,
     feedback: row.feedback ? JSON.parse(row.feedback) : null,
@@ -181,6 +218,9 @@ export function getInterview(id) {
     cvText: row.cv_text,
     domain: row.domain,
     goal: row.goal || '',
+    company: row.company || '',
+    jobDescription: row.job_description || '',
+    round: row.round_type || 'technical',
     questionSource: row.question_source || 'built-in',
     userId: row.user_id || '',
     status: row.status,
@@ -234,7 +274,8 @@ export function updateUserProfile(id, profile) {
   db.prepare(
     `UPDATE users SET
       name = ?, role_id = ?, role_title = ?, experience_id = ?,
-      goal_id = ?, skills = ?, cv_text = ?
+      goal_id = ?, skills = ?, cv_text = ?,
+      company = ?, job_description = ?, round_id = ?
      WHERE id = ?`
   ).run(
     profile.name,
@@ -244,8 +285,80 @@ export function updateUserProfile(id, profile) {
     profile.goalId,
     JSON.stringify(profile.skills),
     profile.cvText,
+    profile.company || '',
+    profile.jobDescription || '',
+    profile.roundId || 'technical',
     id
   )
+}
+
+export function insertFollowUp(interviewId, afterPosition, question) {
+  db.exec('BEGIN')
+  try {
+    db.prepare(
+      `UPDATE questions SET position = position + 1
+       WHERE interview_id = ? AND position > ?`
+    ).run(interviewId, afterPosition)
+    db.prepare(
+      `INSERT INTO questions (
+        id, interview_id, position, template_id, skill, topic, prompt,
+        concepts, refs, stretch, is_followup
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`
+    ).run(
+      question.id,
+      interviewId,
+      afterPosition + 1,
+      question.templateId,
+      question.skill,
+      question.topic,
+      question.prompt,
+      JSON.stringify(question.concepts || []),
+      JSON.stringify(question.refs || []),
+      question.stretch || ''
+    )
+    db.exec('COMMIT')
+  } catch (error) {
+    db.exec('ROLLBACK')
+    throw error
+  }
+}
+
+export function skillProgress(userId) {
+  const interviews = db
+    .prepare(
+      `SELECT id, created_at, overall_score
+       FROM interviews
+       WHERE user_id = ? AND status = 'completed' AND overall_score IS NOT NULL
+       ORDER BY created_at DESC LIMIT 5`
+    )
+    .all(userId)
+    .reverse()
+  const scores = db
+    .prepare(
+      `SELECT q.skill, q.score, i.created_at
+       FROM questions q
+       JOIN interviews i ON i.id = q.interview_id
+       WHERE i.user_id = ? AND i.status = 'completed' AND q.score IS NOT NULL
+       ORDER BY i.created_at ASC, q.position ASC`
+    )
+    .all(userId)
+  const bySkill = new Map()
+  for (const row of scores) {
+    const list = bySkill.get(row.skill) || []
+    list.push(Math.round(row.score))
+    bySkill.set(row.skill, list)
+  }
+  return {
+    overall: interviews.map((row) => ({
+      id: row.id,
+      at: row.created_at,
+      score: Math.round(row.overall_score),
+    })),
+    skills: [...bySkill.entries()].map(([skill, list]) => ({
+      skill,
+      scores: list.slice(-5),
+    })),
+  }
 }
 
 export function createSession(tokenHash, userId, expiresAt) {

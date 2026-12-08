@@ -32,4 +32,12 @@ export const SKILL_LABELS = {
   systemdesign: 'System Design',
   cloud: 'Cloud',
   qa: 'QA',
+  screen: 'Recruiter screen',
+  behavioral: 'Behavioral',
 }
+
+export const ROUNDS = [
+  { id: 'screen', label: 'Recruiter screen', hint: 'Intro, a project, and why this role' },
+  { id: 'technical', label: 'Technical', hint: 'Skills, tradeoffs, and how you build' },
+  { id: 'behavioral', label: 'Behavioral', hint: 'Stories with situation, action, and result' },
+]

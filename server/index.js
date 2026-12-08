@@ -9,9 +9,10 @@ import {
   ROLES,
   SKILL_LIST,
 } from './questions.js'
-import { aiEnabled, generateWithGroq, reviewWithGroq } from './ai.js'
+import { aiEnabled, followUpWithGroq, generateWithGroq, reviewWithGroq } from './ai.js'
 import { EXPERIENCE, GOALS } from './profile.js'
-import { evaluateAnswer, summarize } from './evaluate.js'
+import { buildModelAnswer, evaluateAnswer, summarize } from './evaluate.js'
+import { buildRoundQuestions, localFollowUp, ROUNDS } from './rounds.js'
 import {
   checkPassword,
   hashPassword,
@@ -29,10 +30,12 @@ import {
   findUserByEmail,
   findUserById,
   getInterview,
+  insertFollowUp,
   insertInterview,
   listInterviews,
   recentTemplateIds,
   saveAnswer,
+  skillProgress,
   updateUserProfile,
 } from './db.js'
 
@@ -77,6 +80,9 @@ function publicUser(row) {
     goal: goal?.label || '',
     skills,
     cvText: row.cv_text || '',
+    company: row.company || '',
+    jobDescription: row.job_description || '',
+    roundId: row.round_id || 'technical',
     profileReady: Boolean(row.role_title && row.experience_id && row.goal_id && skills.length),
   }
 }
@@ -110,6 +116,7 @@ app.get('/api/meta', (_req, res) => {
     levels: LEVELS,
     goals: GOALS,
     experience: EXPERIENCE,
+    rounds: ROUNDS,
     ai: aiEnabled(),
   })
 })
@@ -212,6 +219,9 @@ app.put('/api/profile', (req, res) => {
   const goalId = String(req.body.goalId || '')
   const skills = Array.isArray(req.body.skills) ? req.body.skills : []
   const cvText = String(req.body.cvText || '').slice(0, 15000)
+  const company = String(req.body.company || '').trim().slice(0, 80)
+  const jobDescription = String(req.body.jobDescription || '').slice(0, 4000)
+  const roundId = ROUNDS.some((item) => item.id === req.body.roundId) ? req.body.roundId : 'technical'
   const role = ROLES.find((item) => item.id === roleId)
   const roleTitle = roleId === 'other' ? customRole : role?.label || ''
   const experience = EXPERIENCE.find((item) => item.id === experienceId)
@@ -237,6 +247,9 @@ app.put('/api/profile', (req, res) => {
     goalId,
     skills: cleanSkills,
     cvText,
+    company,
+    jobDescription,
+    roundId,
   })
   res.json({ user: publicUser(findUserById(session.row.id)) })
 })
@@ -247,10 +260,17 @@ app.get('/api/interviews', (req, res) => {
   res.json({ interviews: listInterviews(session.row.id) })
 })
 
+app.get('/api/progress', (req, res) => {
+  const session = requireUser(req, res)
+  if (!session) return
+  res.json(skillProgress(session.row.id))
+})
+
 app.post('/api/interviews', async (req, res) => {
   const session = currentUser(req)
   const profile = session ? publicUser(session.row) : null
   const level = String(req.body.level || '')
+  const round = ROUNDS.some((item) => item.id === req.body.round) ? req.body.round : ''
   if (!LEVELS.includes(level)) {
     return res.status(400).json({ error: 'Level must be beginner, intermediate, or advanced.' })
   }
@@ -300,7 +320,10 @@ app.post('/api/interviews', async (req, res) => {
     }
   }
 
-  const knownSkills = new Set(SKILL_LIST.map((skill) => skill.id))
+  const roundId = round || (ROUNDS.some((item) => item.id === profile?.roundId) ? profile.roundId : 'technical')
+  const company = String(req.body.company || profile?.company || '').trim().slice(0, 80)
+  const jobDescription = String(req.body.jobDescription || profile?.jobDescription || '').slice(0, 4000)
+  const knownSkills = new Set([...SKILL_LIST.map((skill) => skill.id), 'screen', 'behavioral'])
   const focusSkills = [...new Set((Array.isArray(req.body.focusSkills) ? req.body.focusSkills : []).map(String))]
     .filter((id) => knownSkills.has(id))
   const focusTopics = (Array.isArray(req.body.focusTopics) ? req.body.focusTopics : [])
@@ -312,13 +335,16 @@ app.post('/api/interviews', async (req, res) => {
   }
   if (focusSkills.length) cleanSkills = focusSkills
 
-  const local = buildQuestions({
-    skills: cleanSkills,
-    level,
-    experienceYears,
-    cvText,
-    avoidIds: userId ? recentTemplateIds(userId) : [],
-  })
+  const contextText = `${cvText}\n${jobDescription}`
+  const local = roundId === 'technical'
+    ? buildQuestions({
+        skills: cleanSkills,
+        level,
+        experienceYears,
+        cvText: contextText,
+        avoidIds: userId ? recentTemplateIds(userId) : [],
+      })
+    : buildRoundQuestions({ round: roundId, role, level, company, cvText: contextText })
   let questions = local.questions
   let questionSource = 'built-in'
   if (aiEnabled()) {
@@ -327,19 +353,22 @@ app.post('/api/interviews', async (req, res) => {
         role,
         level,
         experienceYears,
-        skills: cleanSkills,
+        skills: roundId === 'technical' ? cleanSkills : [roundId === 'behavioral' ? 'behavioral' : 'screen'],
         cvText,
         goal: goal.label,
-        domain: local.domain,
+        domain: company || local.domain,
         count: local.questions.length,
         focusTopics,
+        round: ROUNDS.find((item) => item.id === roundId)?.label || roundId,
+        company,
+        jobDescription,
       })
       if (generated.length) {
         questions = generated
-        questionSource = 'groq'
+        questionSource = 'ai'
       }
     } catch (error) {
-      console.error('Groq question generation failed:', error.message)
+      console.error('Question generation failed:', error.message)
     }
   }
 
@@ -350,12 +379,15 @@ app.post('/api/interviews', async (req, res) => {
     role,
     level,
     experienceYears,
-    skills: local.skills,
+    skills: roundId === 'technical' ? local.skills : cleanSkills,
     cvText,
-    domain: detectDomain(cvText),
+    domain: detectDomain(contextText) || (company ? company.toLowerCase() : local.domain),
     goal: goal.label,
     questionSource,
     userId,
+    company,
+    jobDescription,
+    round: roundId,
   }
 
   const storedQuestions = questions.map((question, index) => ({
@@ -405,6 +437,10 @@ app.post('/api/interviews/:id/answers', async (req, res) => {
     return res.status(400).json({ error: 'Say or type an answer, then submit.' })
   }
 
+  const context = {
+    round: interview.round,
+    cvText: `${interview.cvText || ''}\n${interview.jobDescription || ''}`,
+  }
   let feedback
   if (aiEnabled()) {
     try {
@@ -414,15 +450,47 @@ app.post('/api/interviews/:id/answers', async (req, res) => {
         level: interview.level,
         role: interview.role,
         goal: interview.goal,
+        round: interview.round,
+        company: interview.company,
+        cvText: context.cvText,
       })
+      if (!feedback.modelAnswer) feedback.modelAnswer = buildModelAnswer(question, context.cvText)
     } catch (error) {
-      console.error('Groq review failed:', error.message)
-      feedback = { ...evaluateAnswer(question, answer, interview.level), source: 'Expected points' }
+      console.error('Review failed:', error.message)
+      feedback = { ...evaluateAnswer(question, answer, interview.level, context), source: 'Expected points' }
     }
   } else {
-    feedback = { ...evaluateAnswer(question, answer, interview.level), source: 'Expected points' }
+    feedback = { ...evaluateAnswer(question, answer, interview.level, context), source: 'Expected points' }
   }
   saveAnswer(question.id, answer, feedback.score, feedback)
+
+  if (!question.isFollowUp) {
+    const mode = feedback.score < 5 ? 'narrow' : feedback.score < 8 ? 'probe' : 'tradeoff'
+    let follow = localFollowUp({ question, feedback, mode })
+    if (aiEnabled()) {
+      try {
+        follow = await followUpWithGroq({
+          question,
+          answer,
+          feedback,
+          mode,
+          role: interview.role,
+          round: interview.round,
+          company: interview.company,
+        })
+      } catch (error) {
+        console.error('Follow-up failed:', error.message)
+      }
+    }
+    try {
+      insertFollowUp(interview.id, question.position, {
+        ...follow,
+        id: crypto.randomUUID(),
+      })
+    } catch (error) {
+      console.error('Could not save follow-up:', error.message)
+    }
+  }
 
   const updated = getInterview(interview.id)
   const answered = updated.questions.filter((item) => item.answer)
@@ -453,6 +521,8 @@ function publicInterview(interview) {
     skills: interview.skills,
     domain: interview.domain,
     goal: interview.goal,
+    company: interview.company || '',
+    round: interview.round || 'technical',
     questionSource: interview.questionSource,
     status: interview.status,
     overallScore: interview.overallScore ?? running,
@@ -463,6 +533,7 @@ function publicInterview(interview) {
       skill: question.skill,
       topic: question.topic,
       prompt: question.prompt,
+      isFollowUp: question.isFollowUp,
       refs: question.refs,
       answer: question.answer,
       score: question.score,

@@ -39,6 +39,10 @@ export function listInterviews() {
   return request('/api/interviews')
 }
 
+export function getProgress() {
+  return request('/api/progress')
+}
+
 export function uploadCv(filename, data) {
   return request('/api/cv', {
     method: 'POST',

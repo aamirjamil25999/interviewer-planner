@@ -44,7 +44,31 @@ function cueScore(text) {
   return Math.min(1, hits / 3)
 }
 
-export function evaluateAnswer(question, answer, level) {
+export function starCheck(answer) {
+  const text = ` ${fold(answer)} `
+  return {
+    situation: /(when|while|during|project|team|release|bug)/.test(text),
+    task: /(had to|needed|goal|responsible|asked|my job)/.test(text),
+    action: /\bi\b/.test(text),
+    result: /(result|reduced|increased|saved|shipped|fixed|so that|percent|%)/.test(text) || /\d/.test(answer),
+    hasNumber: /\d/.test(String(answer || '')),
+  }
+}
+
+export function buildModelAnswer(question, cvText) {
+  const project = String(cvText || '')
+    .split(/[.\n]/)
+    .map((part) => part.trim())
+    .find((part) => part.length > 40 && !/[\u0900-\u097F]/.test(part))
+  const points = (question.concepts || []).slice(0, 3).map((concept) => concept.fix).filter(Boolean)
+  const opener = project ? `On this work, ${project.slice(0, 140)}. ` : ''
+  const body = points.length
+    ? points.join(' ')
+    : 'I would name what I did, why I chose it, and what changed.'
+  return `${opener}${body} I would close with the tradeoff or the result.`.replace(/\s+/g, ' ').trim()
+}
+
+export function evaluateAnswer(question, answer, level, context = {}) {
   const raw = String(answer || '').trim()
   const text = fold(raw)
   const words = text ? text.split(' ') : []
@@ -58,6 +82,8 @@ export function evaluateAnswer(question, answer, level) {
       gaps: question.concepts.slice(0, 3).map(toGap),
       note: 'The answer is too short. Give a definition, then an example, then one real use.',
       nextStep: question.stretch,
+      star: context.round === 'behavioral' ? starCheck(raw) : null,
+      modelAnswer: buildModelAnswer(question, context.cvText),
     }
   }
 
@@ -91,7 +117,20 @@ export function evaluateAnswer(question, answer, level) {
     score10 = Math.min(score10, 3)
   }
 
-  const score = Math.max(0, Math.min(10, Math.round(score10)))
+  let score = Math.max(0, Math.min(10, Math.round(score10)))
+  const star = context.round === 'behavioral' ? starCheck(raw) : null
+  if (star && !star.result) {
+    score = Math.min(score, 6)
+    gaps.push({
+      topic: 'Result',
+      fix: 'End with what changed, and add a number if you have one.',
+    })
+  } else if (star && !star.hasNumber) {
+    gaps.push({
+      topic: 'A number',
+      fix: 'Add one measurable outcome, such as time saved, fewer bugs, or a percent.',
+    })
+  }
 
   let note
   const matched = strengths.length
@@ -105,6 +144,10 @@ export function evaluateAnswer(question, answer, level) {
   } else {
     note = `Matched ${matched} of ${expected} expected points. The idea is thin. Give one sentence for each missing point.`
   }
+  if (star) {
+    const missing = ['situation', 'task', 'action', 'result'].filter((part) => !star[part])
+    if (missing.length) note = `${note} STAR is missing ${missing.join(', ')}.`
+  }
 
   return {
     score,
@@ -113,6 +156,8 @@ export function evaluateAnswer(question, answer, level) {
     gaps,
     note,
     nextStep: question.stretch,
+    star,
+    modelAnswer: buildModelAnswer(question, context.cvText),
   }
 }
 

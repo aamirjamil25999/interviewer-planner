@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getInterview } from '../api'
 import { SKILL_LABELS } from '../meta'
+import { rememberProgress } from '../setupStore'
 
 export default function Report({ interviewId, onHome, onRepeat }) {
   const [interview, setInterview] = useState(null)
@@ -10,7 +11,10 @@ export default function Report({ interviewId, onHome, onRepeat }) {
   useEffect(() => {
     if (!interviewId) return
     getInterview(interviewId)
-      .then(setInterview)
+      .then((data) => {
+        setInterview(data)
+        rememberProgress(data)
+      })
       .catch((err) => setError(err.message))
   }, [interviewId])
 
@@ -45,7 +49,8 @@ export default function Report({ interviewId, onHome, onRepeat }) {
           <p className="eyebrow">{interview.candidateName}</p>
           <h1>{interview.summary || 'Report'}</h1>
           <p className="lede">
-            {interview.role} · {interview.level} · {interview.experienceYears} years · {interview.goal} · {interview.domain}
+            {interview.role} · {interview.round || 'technical'} · {interview.level} · {interview.experienceYears} years · {interview.goal}
+            {interview.company ? ` · ${interview.company}` : ''} · {interview.domain}
           </p>
           <div className="actions">
             <button className="btn primary" type="button" onClick={() => repeat('same')} disabled={!!busy}>
@@ -108,9 +113,22 @@ export default function Report({ interviewId, onHome, onRepeat }) {
                         ))}
                       </ul>
                     )}
+                    {question.feedback.star && (
+                      <p>
+                        <strong>STAR: </strong>
+                        {['situation', 'task', 'action', 'result'].filter((part) => question.feedback.star[part]).join(', ') || 'none yet'}
+                        {question.feedback.star.hasNumber ? '' : '. Add a number to the result.'}
+                      </p>
+                    )}
+                    {question.feedback.modelAnswer && (
+                      <>
+                        <p className="answer-label">Next time, say it like this</p>
+                        <p className="answer">{question.feedback.modelAnswer}</p>
+                      </>
+                    )}
                     {question.feedback.nextStep && (
                       <p>
-                        <strong>Next time: </strong>
+                        <strong>Also: </strong>
                         {question.feedback.nextStep}
                       </p>
                     )}
