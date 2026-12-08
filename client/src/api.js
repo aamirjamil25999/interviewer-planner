@@ -1,0 +1,65 @@
+async function request(path, options) {
+  const response = await fetch(path, {
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(data.error || 'The request failed.')
+  }
+  return data
+}
+
+export function signup(body) {
+  return request('/api/auth/signup', { method: 'POST', body: JSON.stringify(body) })
+}
+
+export function login(body) {
+  return request('/api/auth/login', { method: 'POST', body: JSON.stringify(body) })
+}
+
+export function logout() {
+  return request('/api/auth/logout', { method: 'POST', body: '{}' })
+}
+
+export function currentUser() {
+  return request('/api/auth/me')
+}
+
+export function saveProfile(body) {
+  return request('/api/profile', { method: 'PUT', body: JSON.stringify(body) })
+}
+
+export function getMeta() {
+  return request('/api/meta')
+}
+
+export function listInterviews() {
+  return request('/api/interviews')
+}
+
+export function uploadCv(filename, data) {
+  return request('/api/cv', {
+    method: 'POST',
+    body: JSON.stringify({ filename, data }),
+  })
+}
+
+export function createInterview(body) {
+  return request('/api/interviews', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+}
+
+export function getInterview(id) {
+  return request(`/api/interviews/${id}`)
+}
+
+export function submitAnswer(interviewId, questionId, answer) {
+  return request(`/api/interviews/${interviewId}/answers`, {
+    method: 'POST',
+    body: JSON.stringify({ questionId, answer }),
+  })
+}

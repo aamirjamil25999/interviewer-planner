@@ -1,0 +1,162 @@
+import { useEffect, useState } from 'react'
+import { createInterview, currentUser, logout } from './api'
+import { loadSetup } from './setupStore'
+import Auth from './screens/Auth'
+import Home from './screens/Home'
+import Live from './screens/Live'
+import Profile from './screens/Profile'
+import Report from './screens/Report'
+import Setup from './screens/Setup'
+
+const STORAGE_KEY = 'interviewer-planner-session'
+
+export default function App() {
+  const [user, setUser] = useState(null)
+  const [booting, setBooting] = useState(true)
+  const [screen, setScreen] = useState('home')
+  const [authMode, setAuthMode] = useState('signup')
+  const [interviewId, setInterviewId] = useState(null)
+
+  useEffect(() => {
+    currentUser()
+      .then((data) => setUser(data.user))
+      .catch(() => setUser(null))
+      .finally(() => setBooting(false))
+  }, [])
+
+  useEffect(() => {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (!raw) return
+    try {
+      const saved = JSON.parse(raw)
+      if (saved.screen && saved.interviewId) {
+        setScreen(saved.screen)
+        setInterviewId(saved.interviewId)
+      }
+    } catch {
+      sessionStorage.removeItem(STORAGE_KEY)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!interviewId || screen === 'home' || screen === 'profile' || screen === 'setup' || screen === 'auth') {
+      sessionStorage.removeItem(STORAGE_KEY)
+      return
+    }
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ screen, interviewId }))
+  }, [screen, interviewId])
+
+  function goHome() {
+    setScreen('home')
+    setInterviewId(null)
+  }
+
+  function openAuth(mode) {
+    setAuthMode(mode)
+    setScreen('auth')
+  }
+
+  function signedIn(next) {
+    setUser(next)
+    setScreen(next.profileReady ? 'home' : 'profile')
+  }
+
+  async function signOut() {
+    await logout().catch(() => {})
+    setUser(null)
+    goHome()
+  }
+
+  function begin(interview) {
+    setInterviewId(interview.id)
+    setScreen('live')
+  }
+
+  async function repeatInterview(interview, kind) {
+    const weak = interview.questions.filter((question) => question.score != null && question.score < 5)
+    if (kind === 'weak' && !weak.length) {
+      throw new Error('No question scored under 5.')
+    }
+    const focus = kind === 'weak'
+      ? {
+          focusSkills: [...new Set(weak.map((question) => question.skill))],
+          focusTopics: weak.map((question) => question.topic),
+        }
+      : {}
+    const saved = loadSetup()
+    const body = user?.profileReady
+      ? { level: interview.level, ...focus }
+      : saved
+        ? { ...saved, level: interview.level, ...focus }
+        : null
+    if (!body) {
+      setScreen('setup')
+      return
+    }
+    begin(await createInterview(body))
+  }
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <button className="brand" onClick={goHome} type="button">
+          <span className="brand-mark">I</span>
+          <span>
+            Interviewer Planner
+            <small>Practice, then see the score</small>
+          </span>
+        </button>
+        {user ? (
+          <div className="account">
+            <span>{user.name}</span>
+            <button className="text-btn" type="button" onClick={() => setScreen('profile')}>Profile</button>
+            <button className="text-btn" type="button" onClick={signOut}>Log out</button>
+          </div>
+        ) : (
+          <div className="account">
+            <button className="text-btn" type="button" onClick={() => openAuth('login')}>Log in</button>
+            <button className="btn primary" type="button" onClick={() => openAuth('signup')}>Sign up</button>
+          </div>
+        )}
+      </header>
+      {booting && <main className="wrap"><p>Loading…</p></main>}
+      {!booting && screen === 'auth' && (
+        <Auth initialMode={authMode} onDone={signedIn} onBack={goHome} />
+      )}
+      {!booting && screen === 'profile' && user && (
+        <Profile
+          user={user}
+          onSaved={(next) => {
+            setUser(next)
+            goHome()
+          }}
+          onCancel={user.profileReady ? goHome : undefined}
+          onSkip={user.profileReady ? undefined : () => setScreen('setup')}
+        />
+      )}
+      {!booting && screen === 'setup' && (
+        <Setup onBack={goHome} onCreated={begin} onSignUp={user ? undefined : () => openAuth('signup')} />
+      )}
+      {!booting && screen === 'home' && (
+        <Home
+          user={user}
+          onEditProfile={() => setScreen('profile')}
+          onPractice={() => setScreen('setup')}
+          onSignUp={() => openAuth('signup')}
+          onLogin={() => openAuth('login')}
+          onStart={begin}
+          onOpen={(id) => {
+            setInterviewId(id)
+            setScreen('report')
+          }}
+        />
+      )}
+      {!booting && screen === 'live' && (
+        <Live interviewId={interviewId} onDone={() => setScreen('report')} onQuit={goHome} />
+      )}
+      {!booting && screen === 'report' && (
+        <Report interviewId={interviewId} onHome={goHome} onRepeat={repeatInterview} />
+      )}
+    </div>
+  )
+}

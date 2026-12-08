@@ -1,0 +1,402 @@
+import { useEffect, useState } from 'react'
+import { createInterview, getMeta, listInterviews } from '../api'
+import { LEVELS, SKILL_LABELS } from '../meta'
+import { loadSetup, saveSetup } from '../setupStore'
+
+const STEPS = [
+  {
+    n: '01',
+    title: 'Set the role',
+    body: 'Pick Frontend, Backend, Cloud, QA, or another role. Experience and goal decide how deep the questions go.',
+  },
+  {
+    n: '02',
+    title: 'Add your work',
+    body: 'Skills and a CV or project note pull the questions toward tools and products you have actually used.',
+  },
+  {
+    n: '03',
+    title: 'Answer live',
+    body: 'Speak in Chrome or type. You can fix the transcript before you submit. Each mock is a new set of questions.',
+  },
+  {
+    n: '04',
+    title: 'Read the score',
+    body: 'Every answer is marked out of 10. The report shows what matched, what was missing, and what to say next time.',
+  },
+]
+
+const SHAPES = [
+  {
+    title: 'Role',
+    body: 'The job title sets the spine of the interview. A Cloud Engineer is not asked the same mix as a QA Engineer.',
+  },
+  {
+    title: 'Skills',
+    body: 'Choosing a role fills a starting set. Turn extra skills on when you want them in the round.',
+  },
+  {
+    title: 'Experience',
+    body: 'Fresher through 8+ years. A fresher gets clearer prompts. A senior round expects tradeoffs and production cases.',
+  },
+  {
+    title: 'Goal',
+    body: 'Get hired, switch roles, a promotion, campus placement, or daily practice. The tone follows that goal.',
+  },
+  {
+    title: 'CV and projects',
+    body: 'Paste a project, such as a checkout or a payments API. Later questions can use that domain instead of a generic example.',
+  },
+  {
+    title: 'Level',
+    body: 'Beginner is 5 questions, intermediate is 6, advanced is 7. Pick this on the way in. It does not have to match your years.',
+  },
+]
+
+const ROLES = [
+  ['Frontend Developer', 'HTML, CSS, JavaScript, and React. Layout, state, forms, and what the user actually sees.'],
+  ['Backend Developer', 'JavaScript, Node, Express, and SQL. APIs, data, errors, and how a request is handled.'],
+  ['Cloud Engineer', 'Cloud, Git, and system design. Environments, delivery, and how a service stays up.'],
+  ['QA Engineer', 'Testing, SQL, and Git. Cases, regressions, and how you would prove a bug.'],
+  ['Full Stack Developer', 'The browser and the API in one round. State on the client, data on the server.'],
+  ['Java Developer', 'Java, OOP, SQL, and DSA. Types, objects, queries, and how you reason about code.'],
+  ['Python Developer', 'Python, SQL, and OOP. Scripts, data, and the shape of a small service.'],
+  ['Other', 'Type your own title. The skills you leave on still decide the topics.'],
+]
+
+const READ = [
+  {
+    title: 'Name the idea, then show it',
+    body: 'A useful answer says the concept in one line, then a concrete case from a project. A definition alone is usually too thin.',
+  },
+  {
+    title: 'Say the tradeoff',
+    body: 'Intermediate and advanced questions want the cost of your choice. Faster, safer, simpler, or easier to change. Pick one and say why.',
+  },
+  {
+    title: 'If you are stuck, say the first check',
+    body: '“I would look at the network tab, then the handler, then the row in the database” scores better than a silent guess.',
+  },
+  {
+    title: 'Do not memorize a bank',
+    body: 'The next mock will not repeat the same prompts. Practice explaining. After the score, use the study links on the topics you missed.',
+  },
+]
+
+function when(iso) {
+  try {
+    return new Intl.DateTimeFormat('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(iso))
+  } catch {
+    return iso
+  }
+}
+
+export default function Home({ user, onStart, onEditProfile, onOpen, onPractice, onSignUp, onLogin }) {
+  const ready = Boolean(user?.profileReady)
+  const saved = loadSetup()
+  const [meta, setMeta] = useState({ roles: [] })
+  const [items, setItems] = useState([])
+  const [error, setError] = useState('')
+  const [level, setLevel] = useState(saved?.level || 'intermediate')
+  const [draft, setDraft] = useState(() => ({
+    candidateName: saved?.candidateName || '',
+    roleId: saved?.roleId || 'frontend',
+    role: saved?.role || 'Frontend Developer',
+    customRole: saved?.customRole || '',
+    experienceId: saved?.experienceId || '1',
+    goal: saved?.goal || 'job',
+    skills: saved?.skills || ['htmlcss', 'javascript', 'react'],
+    cvText: saved?.cvText || '',
+  }))
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (ready) return
+    getMeta().then(setMeta).catch((err) => setError(err.message))
+  }, [ready])
+
+  useEffect(() => {
+    if (!ready) return
+    listInterviews()
+      .then((data) => setItems(data.interviews))
+      .catch((err) => setError(err.message))
+  }, [ready, user?.id])
+
+  async function start() {
+    setBusy(true)
+    setError('')
+    try {
+      const interview = await createInterview({ level })
+      onStart(interview)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function chooseRole(roleId) {
+    const role = meta.roles.find((item) => item.id === roleId)
+    setDraft((current) => ({
+      ...current,
+      roleId,
+      role: role?.label || current.role,
+      skills: role?.skills?.length ? role.skills : current.skills,
+    }))
+  }
+
+  async function startGuest() {
+    const role = meta.roles.find((item) => item.id === draft.roleId)
+    const roleLabel = draft.roleId === 'other'
+      ? draft.customRole.trim()
+      : role?.label || draft.role
+    const payload = {
+      candidateName: draft.candidateName.trim(),
+      role: roleLabel,
+      roleId: draft.roleId,
+      customRole: draft.customRole.trim(),
+      experienceId: draft.experienceId,
+      goal: draft.goal,
+      level,
+      skills: draft.skills,
+      cvText: draft.cvText,
+    }
+    if (payload.candidateName.length < 2) {
+      setError('Enter your name to start.')
+      return
+    }
+    if (!roleLabel) {
+      setError('Choose a role.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    try {
+      saveSetup(payload)
+      onStart(await createInterview(payload))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main className="wrap home">
+      <section className="start-card" id="practice">
+        <p className="eyebrow">Start here</p>
+        <h1>{ready ? `${user.name}, pick a level and start.` : 'Pick a role and start a mock.'}</h1>
+        <p className="lede">
+          {ready
+            ? `${user.role} · ${user.experience} · ${user.goal} · ${user.skills.map((skill) => SKILL_LABELS[skill] || skill).join(', ')}`
+            : 'Questions follow this role. After the first mock, the same setup is remembered on this browser.'}
+        </p>
+        {!ready && (
+          <div className="start-fields">
+            <label>
+              Name
+              <input
+                value={draft.candidateName}
+                onChange={(event) => setDraft({ ...draft, candidateName: event.target.value })}
+                placeholder="Your name"
+              />
+            </label>
+            <label>
+              Role
+              <select value={draft.roleId} onChange={(event) => chooseRole(event.target.value)}>
+                {meta.roles.map((role) => (
+                  <option key={role.id} value={role.id}>{role.label}</option>
+                ))}
+                <option value="other">Other</option>
+              </select>
+            </label>
+            {draft.roleId === 'other' && (
+              <label>
+                Role title
+                <input
+                  value={draft.customRole}
+                  onChange={(event) => setDraft({ ...draft, customRole: event.target.value })}
+                  placeholder="For example, Android Developer"
+                />
+              </label>
+            )}
+          </div>
+        )}
+        <div className="level-grid">
+          {LEVELS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={level === item.id ? 'choice on' : 'choice'}
+              onClick={() => setLevel(item.id)}
+            >
+              <strong>{item.label}</strong>
+              <span>{item.hint}</span>
+            </button>
+          ))}
+        </div>
+        <div className="actions">
+          <button className="btn primary" type="button" onClick={ready ? start : startGuest} disabled={busy}>
+            {busy ? 'Building questions…' : 'Start a mock'}
+          </button>
+          {ready ? (
+            <button className="text-btn" type="button" onClick={onEditProfile}>Edit profile</button>
+          ) : (
+            <>
+              <button className="text-btn" type="button" onClick={onPractice}>Change details</button>
+              {user && (
+                <button className="text-btn" type="button" onClick={onEditProfile}>Set up profile</button>
+              )}
+            </>
+          )}
+        </div>
+        {!ready && (
+          <p className="fine">
+            {saved
+              ? 'Experience, goal, skills, and CV are filled from your last mock. Change details to edit them.'
+              : 'This uses 1 year and Get hired until you add experience, a goal, and a CV under Change details.'}
+          </p>
+        )}
+        {error && <p className="error">{error}</p>}
+      </section>
+
+      {ready && (
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Past mocks</h2>
+            <span>{items.length ? `${items.length} saved` : 'None yet'}</span>
+          </div>
+          {!items.length && !error && (
+            <p className="muted">Your scores stay on this account after the first interview.</p>
+          )}
+          <ul className="history">
+            {items.map((item) => (
+              <li key={item.id}>
+                <button type="button" onClick={() => onOpen(item.id)}>
+                  <strong>{item.candidateName}</strong>
+                  <span>
+                    {item.role} · {item.level}
+                    {item.status === 'completed' ? '' : ' · in progress'}
+                  </span>
+                  <em>{when(item.createdAt)}</em>
+                  <b>{item.overallScore == null ? '—' : `${Math.round(item.overallScore)}`}</b>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {!user && (
+        <aside className="suggest">
+          <strong>Sign up when you want the next mock to remember you on any browser.</strong>
+          <p>
+            This browser already keeps the last setup. An account also keeps the scores.
+          </p>
+          <div className="actions">
+            <button className="btn primary" type="button" onClick={onSignUp}>Sign up</button>
+            <button className="text-btn" type="button" onClick={onLogin}>Log in</button>
+          </div>
+        </aside>
+      )}
+
+      <details className="how-block" id="how">
+        <summary>How it works</summary>
+        <div className="how-body">
+      <section className="home-section">
+        <p className="eyebrow">How a mock works</p>
+        <h2>Four steps, then a score.</h2>
+        <div className="steps">
+          {STEPS.map((step) => (
+            <article className="step" key={step.n}>
+              <b>{step.n}</b>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="home-section" id="read">
+        <p className="eyebrow">Read this before you start</p>
+        <h2>What a stronger answer sounds like.</h2>
+        <p className="lede">
+          You do not need a speech. You need the point, an example, and one reason. Here is the shape to practice.
+        </p>
+        <div className="card-grid">
+          {READ.map((item) => (
+            <article className="info-card" key={item.title}>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))}
+        </div>
+        <article className="sample">
+          <p className="eyebrow">A sample, not a script</p>
+          <h3>How do you stop a checkout button from charging twice?</h3>
+          <p>
+            Disable the button while the request is in flight, ignore a second click, and show a loading state.
+            If the call times out, let the user retry only after you know the first charge did not succeed.
+            That is the idea, the case, and the risk.
+          </p>
+        </article>
+      </section>
+
+      <section className="home-section" id="shapes">
+        <p className="eyebrow">What we use</p>
+        <h2>The interview is built from your context.</h2>
+        <div className="card-grid">
+          {SHAPES.map((item) => (
+            <article className="info-card" key={item.title}>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="home-section" id="roles">
+        <p className="eyebrow">Roles</p>
+        <h2>Pick the job you are practicing for.</h2>
+        <div className="role-grid">
+          {ROLES.map(([title, body]) => (
+            <article className="info-card" key={title}>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="home-section" id="score">
+        <p className="eyebrow">After you submit</p>
+        <h2>The score tells you what to fix.</h2>
+        <div className="card-grid">
+          <article className="info-card">
+            <h3>Out of 100</h3>
+            <p>Each question is out of 10. The overall score is the average, shown out of 100.</p>
+          </article>
+          <article className="info-card">
+            <h3>Matched and missing</h3>
+            <p>The report lists the points you covered, the gaps, and a line on what to say next time.</p>
+          </article>
+          <article className="info-card">
+            <h3>Study after, not during</h3>
+            <p>
+              Missed topics link to W3Schools, GeeksforGeeks, or Javatpoint so you can revise the idea.
+              Those sites are for reading. The mock questions are written for your profile.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      </div>
+      </details>
+    </main>
+  )
+}

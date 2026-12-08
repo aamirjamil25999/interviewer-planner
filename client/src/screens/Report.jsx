@@ -1,0 +1,135 @@
+import { useEffect, useState } from 'react'
+import { getInterview } from '../api'
+import { SKILL_LABELS } from '../meta'
+
+export default function Report({ interviewId, onHome, onRepeat }) {
+  const [interview, setInterview] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState('')
+
+  useEffect(() => {
+    if (!interviewId) return
+    getInterview(interviewId)
+      .then(setInterview)
+      .catch((err) => setError(err.message))
+  }, [interviewId])
+
+  if (!interview) {
+    return (
+      <main className="wrap">
+        <p>{error || 'Building the report…'}</p>
+      </main>
+    )
+  }
+
+  const score = Math.round(interview.overallScore || 0)
+  const pending = interview.questions.some((question) => !question.answer)
+  const weak = interview.questions.filter((question) => question.score != null && question.score < 5)
+
+  async function repeat(kind) {
+    setBusy(kind)
+    setError('')
+    try {
+      await onRepeat(interview, kind)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  return (
+    <main className="wrap">
+      <section className="report-hero">
+        <div>
+          <p className="eyebrow">{interview.candidateName}</p>
+          <h1>{interview.summary || 'Report'}</h1>
+          <p className="lede">
+            {interview.role} · {interview.level} · {interview.experienceYears} years · {interview.goal} · {interview.domain}
+          </p>
+          <div className="actions">
+            <button className="btn primary" type="button" onClick={() => repeat('same')} disabled={!!busy}>
+              {busy === 'same' ? 'Building questions…' : 'Same profile, new questions'}
+            </button>
+            <button className="btn" type="button" onClick={() => repeat('weak')} disabled={!!busy || !weak.length}>
+              {busy === 'weak' ? 'Building questions…' : 'Retry weak topics'}
+            </button>
+            <button className="text-btn" type="button" onClick={onHome}>
+              Home
+            </button>
+          </div>
+          <p className="fine">
+            {weak.length
+              ? `${weak.length} ${weak.length === 1 ? 'question' : 'questions'} scored under 5. Retry uses those skills.`
+              : 'No question scored under 5, so retry stays off.'}
+          </p>
+        </div>
+        <div className="score-badge" style={{ '--p': score }}>
+          <strong>{score}</strong>
+          <span>/ 100</span>
+        </div>
+      </section>
+
+      {error && <p className="error">{error}</p>}
+      {pending && (
+        <p className="error">This mock is still in progress. Scores below are only for the answers you gave.</p>
+      )}
+
+      <ol className="report-list">
+        {interview.questions.map((question) => (
+          <li key={question.id} className="report-card">
+            <header>
+              <span>
+                {question.position}. {SKILL_LABELS[question.skill] || question.skill} · {question.topic}
+              </span>
+              <b>{question.score == null ? '—' : `${question.score}/10`}</b>
+            </header>
+            <p className="q">{question.prompt}</p>
+            {question.answer ? (
+              <>
+                <p className="answer-label">Your answer</p>
+                <p className="answer">{question.answer}</p>
+                {question.feedback && (
+                  <div className="feedback">
+                    <p>{question.feedback.note}</p>
+                    {!!question.feedback.strengths?.length && (
+                      <p>
+                        <strong>Matched: </strong>
+                        {question.feedback.strengths.join(' · ')}
+                      </p>
+                    )}
+                    {!!question.feedback.gaps?.length && (
+                      <ul>
+                        {question.feedback.gaps.map((gap) => (
+                          <li key={gap.topic}>
+                            <strong>{gap.topic}. </strong>
+                            {gap.fix}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {question.feedback.nextStep && (
+                      <p>
+                        <strong>Next time: </strong>
+                        {question.feedback.nextStep}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </>
+            ) : (
+              <p className="muted">No answer yet.</p>
+            )}
+            <div className="refs">
+              {question.refs.slice(0, 3).map((ref) => (
+                <a key={ref.url} href={ref.url} target="_blank" rel="noreferrer">
+                  {ref.site}
+                </a>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </main>
+  )
+}
