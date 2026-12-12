@@ -67,3 +67,36 @@ test('theme bootstrap is pinned to content security policy', () => {
   const policy = config.headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value
   assert(policy.includes('sha256-' + createHash('sha256').update(script).digest('base64')))
 })
+
+test('temporary guest mocks resume in the same tab and complete without a server session', async () => {
+  const cache = new Map()
+  globalThis.sessionStorage = { setItem: (k, v) => cache.set(k, v), getItem: (k) => cache.get(k) }
+  try {
+    const { start, submit, readMock } = await import('../client/src/previewMock.js')
+    for (const round of ['technical', 'coding', 'screen', 'behavioral']) {
+      const mock = start({
+        candidateName: 'Demo',
+        role: 'Developer',
+        level: 'beginner',
+        goal: 'job',
+        experienceId: '1',
+        skills: ['javascript'],
+        round,
+      })
+      assert.equal(readMock(mock.id).questions.length, mock.questions.length)
+      let data = submit(
+        mock.id,
+        mock.questions[0].id,
+        'I built a counter using a function and let the user change its value.',
+        false,
+      )
+      assert.equal(data.questions[1].isFollowUp, true)
+      for (const q of data.questions.slice(1)) data = submit(mock.id, q.id, '', true)
+      assert.equal(readMock(mock.id).status, 'completed')
+      assert(Number.isFinite(data.overallScore))
+      assert(data.questions.every((q) => Array.isArray(q.refs)))
+    }
+  } finally {
+    delete globalThis.sessionStorage
+  }
+})

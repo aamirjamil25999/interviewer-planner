@@ -46,7 +46,7 @@ For an initial rollout, review the preview database, admin access, provider quot
 
 ## Student hub preview
 
-Open /student-hub for the dashboard. Roadmaps, DSA revision flags, quiz activity, missed topics and application tracking are browser-local and shared by anyone using the same browser profile. The resume draft lives in the page until navigation. Starting a full mock submits the selected details to the API. Use sample details in previews.
+Open /student-hub for the dashboard. Roadmaps, DSA revision flags, quiz activity, missed topics and application tracking are browser-local and shared by anyone using the same browser profile. The resume draft lives in the page until navigation. Starting a full mock submits the selected details to the API except in the temporary preview, where manual guest mocks use the same built-in question and scoring logic in the current tab. Use sample details in previews.
 
 - Vercel previews use PREVIEW_DATABASE_URL only. Without it, the API uses an isolated in-memory PGlite instance. Requests routed to another instance or after a restart can lose the session and test data. Use a separate test database for persistent group or moderation tests. Preview AI calls are disabled.
 - Production uses DATABASE_URL. Remote PostgreSQL verifies TLS certificates. Supply DATABASE_CA in PEM format if your provider requires a private CA. Check the DB connection and ADMIN_USER_IDS before a future production rollout. The first connection installs missing indexes. Plan for database locks on large installations.

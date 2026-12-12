@@ -124,6 +124,7 @@ export default function App() {
       return
     }
     sessionStorage.removeItem('interviewer-planner-setup')
+    sessionStorage.removeItem('preview-guest')
     rememberOpenInterview('')
     setStarted(null)
     setUser(null)
@@ -219,7 +220,7 @@ export default function App() {
       {['home', 'tools'].includes(screen) && <Navigation />}
       {__PREVIEW__ && (
         <aside className="preview-note">
-          Preview · Use sample details. Accounts and mock data may reset between visits.
+          Preview · Guest mocks stay in this tab. Use sample accounts as server data may reset.
         </aside>
       )}
       <Suspense
