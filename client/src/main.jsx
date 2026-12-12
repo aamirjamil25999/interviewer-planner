@@ -4,7 +4,7 @@ import App from './App'
 import './styles.css'
 import './prep/style.css'
 
-import { track } from './prep/logic'
+import { track } from './prep/tracking'
 const query = new URLSearchParams(location.search)
 if (/^[0-9a-f]{24}$/.test(query.get('invite') || ''))
   sessionStorage.setItem('prep-invite', query.get('invite'))

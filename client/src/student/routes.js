@@ -1,0 +1,46 @@
+export const routes = {
+  'student-hub': [
+    'Student dashboard',
+    'See your next task, track applications and revisit weak topics.',
+  ],
+  'resume-builder': [
+    'Resume builder',
+    'Create a one-column student resume. Print it to PDF without a watermark.',
+  ],
+  'dsa-sheet': [
+    'DSA practice sheet',
+    'Solve JavaScript problems by topic, run tests and revisit tricky cases.',
+  ],
+  'placement-test': ['Placement mock test', 'Practise six timed rounds from aptitude to HR.'],
+  opportunities: [
+    'Jobs & internships',
+    'Explore official career portals. Track applications and compare your details with criteria from each posting.',
+  ],
+  revision: [
+    'Mistake notebook',
+    'Review missed questions as flashcards and schedule your next attempt.',
+  ],
+  speaking: [
+    'English speaking partner',
+    'Practise short workplace conversations with spoken prompts and editable transcripts.',
+  ],
+  'career-roadmap': [
+    'Career roadmaps',
+    'Choose a career path and build a portfolio one step at a time.',
+  ],
+  'project-lab': ['Project & viva lab', 'Get a project brief or practise explaining your own project.'],
+  'github-review': [
+    'GitHub portfolio review',
+    'Review public repositories and make a checklist for recruiters.',
+  ],
+  'study-room': ['Study room', 'Start a shared focus timer or send a question challenge to a friend.'],
+  'interview-tomorrow': ['Interview tomorrow', 'Run a focused revision session with a deadline.'],
+  discussion: [
+    'Student forum',
+    'Ask questions and compare approaches. Posts and replies are moderated.',
+  ],
+  'placement-papers': [
+    'Placement papers',
+    'Rehearse common question patterns and revisit past rounds shared by students.',
+  ],
+}

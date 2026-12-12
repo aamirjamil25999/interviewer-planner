@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { createInterview, currentUser, logout } from './api'
 import { loadSetup, rememberOpenInterview } from './setupStore'
 import ThemePicker from './ThemePicker'
-import Admin from './screens/Admin'
-import Auth from './screens/Auth'
-import { Navigation, Hub, route } from './prep/Hub'
+const Admin = lazy(() => import('./screens/Admin'))
+const Auth = lazy(() => import('./screens/Auth'))
+import { Navigation, route } from './prep/Nav'
+import { routes } from './student/routes'
+const Hub = lazy(() => import('./prep/Hub').then((m) => ({ default: m.Hub })))
+const Students = lazy(() => import('./student/Students'))
+const PublicTool = Object.hasOwn(routes, route.slice(1)) ? Students : Hub
 import Home from './screens/Home'
-import Live from './screens/Live'
-import Profile from './screens/Profile'
-import Report from './screens/Report'
-import Setup from './screens/Setup'
+const Live = lazy(() => import('./screens/Live'))
+const Profile = lazy(() => import('./screens/Profile'))
+const Report = lazy(() => import('./screens/Report'))
+const Setup = lazy(() => import('./screens/Setup'))
 
 const STORAGE_KEY = 'interviewer-planner-session'
 const ADMIN_PATH = '/admin'
@@ -25,6 +29,7 @@ export default function App() {
   const [booting, setBooting] = useState(true)
   const [screen, setScreen] = useState(() => (isAdminPath() ? 'admin' : publicRoute ? 'tools' : 'home'))
   const [authMode, setAuthMode] = useState('signup')
+  const [started, setStarted] = useState(null)
   const [interviewId, setInterviewId] = useState(null)
 
   useEffect(() => {
@@ -112,7 +117,15 @@ export default function App() {
   }
 
   async function signOut() {
-    await logout().catch(() => {})
+    try {
+      await logout()
+    } catch {
+      window.alert('Could not log out. Check your connection and retry.')
+      return
+    }
+    sessionStorage.removeItem('interviewer-planner-setup')
+    rememberOpenInterview('')
+    setStarted(null)
     setUser(null)
     goHome()
   }
@@ -122,12 +135,14 @@ export default function App() {
       window.history.replaceState({}, '', '/')
       document.title = 'Mock interview | Interviewer Planner'
     }
+    setStarted(interview)
     rememberOpenInterview(interview.id)
     setInterviewId(interview.id)
     setScreen('live')
   }
 
   function resume(id) {
+    setStarted(null)
     rememberOpenInterview(id)
     setInterviewId(id)
     setScreen('live')
@@ -202,84 +217,104 @@ export default function App() {
         )}
       </header>
       {['home', 'tools'].includes(screen) && <Navigation />}
-      {screen === 'tools' && (
-        <Hub
-          user={user}
-          login={() => openAuth('login')}
-          onMock={(cvText, jobDescription) => {
-            setResume({ cvText, jobDescription })
-            setScreen('setup')
-            window.scrollTo(0, 0)
-          }}
-        />
+      {__PREVIEW__ && (
+        <aside className="preview-note">
+          Preview · Use sample details. Accounts and mock data may reset between visits.
+        </aside>
       )}
-      {booting && screen !== 'tools' && (
-        <main className="wrap">
-          <p>Loading…</p>
-        </main>
-      )}
-      {!booting && screen === 'auth' && (
-        <Auth initialMode={authMode} onDone={signedIn} onBack={goHome} />
-      )}
-      {!booting && screen === 'profile' && user && (
-        <Profile
-          user={user}
-          onSaved={(next) => {
-            setUser(next)
-            goHome()
-          }}
-          onCancel={user.profileReady ? goHome : undefined}
-          onSkip={user.profileReady ? undefined : () => setScreen('setup')}
-        />
-      )}
-      {!booting && screen === 'setup' && (
-        <Setup
-          resume={resumeData}
-          onBack={goHome}
-          onCreated={begin}
-          onSignUp={user ? undefined : () => openAuth('signup')}
-        />
-      )}
-      {!booting && screen === 'admin' && !user && (
-        <Auth initialMode="login" purpose="admin" onDone={signedIn} onBack={goHome} />
-      )}
-      {!booting && screen === 'admin' && user && !user.admin && (
-        <main className="wrap narrow">
-          <p className="eyebrow">Admin</p>
-          <h1 className="auth-title">Only an admin can open this page.</h1>
-          <p className="lede">This account can practice. It cannot open the user list.</p>
-          <div className="actions">
-            <button className="btn primary" type="button" onClick={goHome}>
-              Back home
-            </button>
-            <button className="text-btn" type="button" onClick={signOut}>
-              Log out
-            </button>
-          </div>
-        </main>
-      )}
-      {!booting && screen === 'admin' && user?.admin && <Admin onBack={goHome} />}
-      {!booting && screen === 'home' && (
-        <Home
-          user={user}
-          onEditProfile={() => setScreen('profile')}
-          onPractice={() => setScreen('setup')}
-          onSignUp={() => openAuth('signup')}
-          onLogin={() => openAuth('login')}
-          onStart={begin}
-          onContinue={resume}
-          onOpen={(id) => {
-            setInterviewId(id)
-            setScreen('report')
-          }}
-        />
-      )}
-      {!booting && screen === 'live' && (
-        <Live interviewId={interviewId} onDone={() => setScreen('report')} onQuit={goHome} />
-      )}
-      {!booting && screen === 'report' && (
-        <Report interviewId={interviewId} onHome={goHome} onRepeat={repeatInterview} />
-      )}
+      <Suspense
+        fallback={
+          <main className="wrap" role="status">
+            Opening…
+          </main>
+        }
+      >
+        {screen === 'tools' && (
+          <PublicTool
+            user={user}
+            login={() => openAuth('login')}
+            onMock={(cvText, jobDescription) => {
+              setResume({ cvText, jobDescription })
+              setScreen('setup')
+              window.scrollTo(0, 0)
+            }}
+          />
+        )}
+        {booting && !['tools', 'home'].includes(screen) && (
+          <main className="wrap">
+            <p>Loading…</p>
+          </main>
+        )}
+        {!booting && screen === 'auth' && (
+          <Auth initialMode={authMode} onDone={signedIn} onBack={goHome} />
+        )}
+        {!booting && screen === 'profile' && user && (
+          <Profile
+            user={user}
+            onSaved={(next) => {
+              setUser(next)
+              goHome()
+            }}
+            onCancel={user.profileReady ? goHome : undefined}
+            onSkip={user.profileReady ? undefined : () => setScreen('setup')}
+          />
+        )}
+        {!booting && screen === 'setup' && (
+          <Setup
+            resume={resumeData}
+            onBack={goHome}
+            onCreated={begin}
+            onSignUp={user ? undefined : () => openAuth('signup')}
+          />
+        )}
+        {!booting && screen === 'admin' && !user && (
+          <Auth initialMode="login" purpose="admin" onDone={signedIn} onBack={goHome} />
+        )}
+        {!booting && screen === 'admin' && user && !user.admin && (
+          <main className="wrap narrow">
+            <p className="eyebrow">Admin</p>
+            <h1 className="auth-title">Only an admin can open this page.</h1>
+            <p className="lede">This account can practice. It cannot open the user list.</p>
+            <div className="actions">
+              <button className="btn primary" type="button" onClick={goHome}>
+                Back home
+              </button>
+              <button className="text-btn" type="button" onClick={signOut}>
+                Log out
+              </button>
+            </div>
+          </main>
+        )}
+        {!booting && screen === 'admin' && user?.admin && <Admin onBack={goHome} />}
+        {screen === 'home' && (
+          <Home
+            booting={booting}
+            key={user?.id || 'guest'}
+            user={user}
+            onEditProfile={() => setScreen('profile')}
+            onPractice={() => setScreen('setup')}
+            onSignUp={() => openAuth('signup')}
+            onLogin={() => openAuth('login')}
+            onStart={begin}
+            onContinue={resume}
+            onOpen={(id) => {
+              setInterviewId(id)
+              setScreen('report')
+            }}
+          />
+        )}
+        {!booting && screen === 'live' && (
+          <Live
+            initial={started?.id === interviewId ? started : null}
+            interviewId={interviewId}
+            onDone={() => setScreen('report')}
+            onQuit={goHome}
+          />
+        )}
+        {!booting && screen === 'report' && (
+          <Report interviewId={interviewId} onHome={goHome} onRepeat={repeatInterview} />
+        )}
+      </Suspense>
     </div>
   )
 }

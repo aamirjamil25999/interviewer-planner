@@ -5,19 +5,25 @@ loadEnv()
 
 const { Pool } = pg
 
-if (!process.env.DATABASE_URL) {
-  throw new Error(
-    'DATABASE_URL is required. Use a local PostgreSQL database, for example postgresql://localhost:5432/interviewer_planner'
-  )
+const preview = process.env.VERCEL_ENV === 'preview'
+const url = preview ? process.env.PREVIEW_DATABASE_URL : process.env.DATABASE_URL
+export const temporary = preview && !url
+
+function postgres(value) {
+  if (!value) throw new Error('DATABASE_URL is required.')
+  const dbUrl = new URL(value)
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(dbUrl.hostname)
+  for (const key of ['sslmode', 'ssl', 'sslcert', 'sslkey', 'sslrootcert'])
+    dbUrl.searchParams.delete(key)
+  return new Pool({
+    connectionString: dbUrl.href,
+    max: 5,
+    connectionTimeoutMillis: 8000,
+    ssl: local ? false : { rejectUnauthorized: true, ca: process.env.DATABASE_CA || undefined },
+  })
 }
-
-const connectionString = process.env.DATABASE_URL
-const localDatabase = /\/\/(?:[^@/]+@)?(localhost|127\.0\.0\.1)(?::|\/|$)/.test(connectionString)
-const pool = new Pool({
-  connectionString,
-  ssl: localDatabase ? false : { rejectUnauthorized: false },
-})
-
+const pool = temporary ? null : postgres(url)
+let memory
 export { q, one, many }
 
 function sql(text) {
@@ -25,7 +31,12 @@ function sql(text) {
   return text.replace(/\?/g, () => `$${++index}`)
 }
 
-function q(text, params = []) {
+async function q(text, params = []) {
+  if (temporary) {
+    if (!params.length && text.trim().includes(';')) return memory.exec(text)
+    const result = await memory.query(sql(text), params)
+    return { ...result, rowCount: result.affectedRows }
+  }
   return pool.query(sql(text), params)
 }
 
@@ -40,6 +51,8 @@ async function many(text, params) {
 }
 
 async function withTx(run) {
+  if (temporary)
+    return memory.transaction((tx) => run((text, params = []) => tx.query(sql(text), params)))
   const client = await pool.connect()
   const query = (text, params = []) => client.query(sql(text), params)
   try {
@@ -55,7 +68,24 @@ async function withTx(run) {
   }
 }
 
-export const ready = q(`
+let pending
+export function ready() {
+  if (!pending)
+    pending = initialize().catch((error) => {
+      pending = null
+      throw error
+    })
+  return pending
+}
+async function initialize() {
+  if (temporary) {
+    const { PGlite } = await import('@electric-sql/pglite')
+    memory = await PGlite.create()
+  }
+  return one("SELECT to_regclass('interviews_by_member_date') AS installed").then((row) =>
+    row.installed
+      ? null
+      : q(`
   CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
     email TEXT NOT NULL UNIQUE,
@@ -157,7 +187,7 @@ export const ready = q(`
     is_followup BOOLEAN NOT NULL DEFAULT FALSE
   );
 `).then(() =>
-  q(`
+          q(`
     ALTER TABLE interviews ADD COLUMN IF NOT EXISTS goal TEXT NOT NULL DEFAULT '';
     ALTER TABLE interviews ADD COLUMN IF NOT EXISTS question_source TEXT NOT NULL DEFAULT 'built-in';
     ALTER TABLE interviews ADD COLUMN IF NOT EXISTS user_id TEXT;
@@ -168,16 +198,19 @@ export const ready = q(`
     ALTER TABLE users ADD COLUMN IF NOT EXISTS company TEXT NOT NULL DEFAULT '';
     ALTER TABLE users ADD COLUMN IF NOT EXISTS job_description TEXT NOT NULL DEFAULT '';
     ALTER TABLE users ADD COLUMN IF NOT EXISTS round_id TEXT NOT NULL DEFAULT 'technical';
-  `)
-)
+    CREATE INDEX IF NOT EXISTS questions_by_interview ON questions(interview_id,position);
+    CREATE INDEX IF NOT EXISTS stories_by_state ON prep_stories(status,created DESC);
+    CREATE INDEX IF NOT EXISTS interviews_by_member_date ON interviews(user_id,created_at DESC);
+  `),
+        ),
+  )
+}
 
 export async function recentTemplateIds(userId) {
-  const latest = await one(
-    'SELECT id FROM interviews WHERE user_id = ? ORDER BY created_at DESC LIMIT 1',
-    [userId]
+  const rows = await many(
+    'SELECT template_id FROM questions WHERE interview_id=(SELECT id FROM interviews WHERE user_id=? ORDER BY created_at DESC LIMIT 1)',
+    [userId],
   )
-  if (!latest) return []
-  const rows = await many('SELECT template_id FROM questions WHERE interview_id = ?', [latest.id])
   return rows.map((row) => row.template_id)
 }
 
@@ -205,28 +238,27 @@ export async function insertInterview(interview, questions) {
         interview.company || '',
         interview.jobDescription || '',
         interview.round || 'technical',
-      ]
+      ],
     )
-    for (const question of questions) {
-      await query(
-        `INSERT INTO questions (
+
+    await query(
+      `INSERT INTO questions (
           id, interview_id, position, template_id, skill, topic, prompt,
           concepts, refs, stretch
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          question.id,
-          interview.id,
-          question.position,
-          question.templateId,
-          question.skill,
-          question.topic,
-          question.prompt,
-          JSON.stringify(question.concepts),
-          JSON.stringify(question.refs),
-          question.stretch || '',
-        ]
-      )
-    }
+        ) VALUES ${questions.map(() => '(?,?,?,?,?,?,?,?,?,?)').join(',')}`,
+      questions.flatMap((question) => [
+        question.id,
+        interview.id,
+        question.position,
+        question.templateId,
+        question.skill,
+        question.topic,
+        question.prompt,
+        JSON.stringify(question.concepts),
+        JSON.stringify(question.refs),
+        question.stretch || '',
+      ]),
+    )
   })
 }
 
@@ -250,13 +282,12 @@ function parseQuestion(row) {
 }
 
 export async function getInterview(id) {
-  const row = await one('SELECT * FROM interviews WHERE id = ?', [id])
+  const row = await one(
+    `SELECT i.*, (SELECT json_agg(q ORDER BY q.position) FROM questions q WHERE q.interview_id=i.id) AS items FROM interviews i WHERE i.id=?`,
+    [id],
+  )
   if (!row) return null
-  const questions = (await many(
-    'SELECT * FROM questions WHERE interview_id = ? ORDER BY position ASC',
-    [id]
-  )).map(parseQuestion)
-
+  const questions = (row.items || []).map(parseQuestion)
   return {
     id: row.id,
     createdAt: row.created_at,
@@ -284,7 +315,7 @@ export async function listInterviews(userId) {
   const rows = await many(
     `SELECT id, created_at, candidate_name, role, level, status, overall_score
      FROM interviews WHERE user_id = ? ORDER BY created_at DESC LIMIT 20`,
-    [userId]
+    [userId],
   )
   return rows.map((row) => ({
     id: row.id,
@@ -304,7 +335,7 @@ export async function listRecentInterviewsForAdmin() {
      FROM interviews i
      LEFT JOIN users u ON u.id = i.user_id
      ORDER BY i.created_at DESC
-     LIMIT 12`
+     LIMIT 12`,
   )
 }
 
@@ -313,7 +344,7 @@ export async function adminTotals() {
     `SELECT
        (SELECT COUNT(*)::int FROM users) AS accounts,
        (SELECT COUNT(*)::int FROM interviews) AS mocks,
-       (SELECT COUNT(*)::int FROM interviews WHERE status = 'completed') AS finished`
+       (SELECT COUNT(*)::int FROM interviews WHERE status = 'completed') AS finished`,
   )
   return row || { accounts: 0, mocks: 0, finished: 0 }
 }
@@ -327,14 +358,18 @@ export async function listUsersForAdmin() {
      FROM users u
      LEFT JOIN interviews i ON i.user_id = u.id
      GROUP BY u.id
-     ORDER BY u.created_at DESC`
+     ORDER BY u.created_at DESC`,
   )
 }
 
 export async function saveAnswer(questionId, answer, score, feedback) {
-  await q(
-    'UPDATE questions SET answer = ?, score = ?, feedback = ? WHERE id = ?',
-    [answer, score, JSON.stringify(feedback), questionId]
+  return (
+    (
+      await q(
+        'UPDATE questions SET answer = ?, score = ?, feedback = ? WHERE id = ? AND answer IS NULL',
+        [answer, score, JSON.stringify(feedback), questionId],
+      )
+    ).rowCount === 1
   )
 }
 
@@ -343,7 +378,7 @@ export async function createUser(user) {
     `INSERT INTO users (
       id, email, name, password_hash, password_salt, created_at
     ) VALUES (?, ?, ?, ?, ?, ?)`,
-    [user.id, user.email, user.name, user.passwordHash, user.passwordSalt, user.createdAt]
+    [user.id, user.email, user.name, user.passwordHash, user.passwordSalt, user.createdAt],
   )
 }
 
@@ -374,7 +409,7 @@ export async function updateUserProfile(id, profile) {
       profile.jobDescription || '',
       profile.roundId || 'technical',
       id,
-    ]
+    ],
   )
 }
 
@@ -383,7 +418,7 @@ export async function insertFollowUp(interviewId, afterPosition, question) {
     await query(
       `UPDATE questions SET position = position + 1
        WHERE interview_id = ? AND position > ?`,
-      [interviewId, afterPosition]
+      [interviewId, afterPosition],
     )
     await query(
       `INSERT INTO questions (
@@ -401,26 +436,28 @@ export async function insertFollowUp(interviewId, afterPosition, question) {
         JSON.stringify(question.concepts || []),
         JSON.stringify(question.refs || []),
         question.stretch || '',
-      ]
+      ],
     )
   })
 }
 
 export async function skillProgress(userId) {
-  const interviews = (await many(
-    `SELECT id, created_at, overall_score
+  const interviews = (
+    await many(
+      `SELECT id, created_at, overall_score
      FROM interviews
      WHERE user_id = ? AND status = 'completed' AND overall_score IS NOT NULL
      ORDER BY created_at DESC LIMIT 5`,
-    [userId]
-  )).reverse()
+      [userId],
+    )
+  ).reverse()
   const scores = await many(
-    `SELECT q.skill, q.score, i.created_at
+    `SELECT skill,score FROM (SELECT q.skill, q.score, row_number() OVER (PARTITION BY q.skill ORDER BY i.created_at DESC,q.position DESC) AS rank
      FROM questions q
      JOIN interviews i ON i.id = q.interview_id
      WHERE i.user_id = ? AND i.status = 'completed' AND q.score IS NOT NULL
-     ORDER BY i.created_at ASC, q.position ASC`,
-    [userId]
+     ) AS recent WHERE rank<=5 ORDER BY rank DESC`,
+    [userId],
   )
   const bySkill = new Map()
   for (const row of scores) {
@@ -442,14 +479,18 @@ export async function skillProgress(userId) {
 }
 
 export async function createSession(tokenHash, userId, expiresAt) {
-  await q(
-    'INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)',
-    [tokenHash, userId, expiresAt]
-  )
+  await q('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)', [
+    tokenHash,
+    userId,
+    expiresAt,
+  ])
 }
 
 export async function findSession(tokenHash) {
-  return one('SELECT * FROM sessions WHERE token_hash = ?', [tokenHash])
+  return one(
+    'SELECT u.* FROM sessions s JOIN users u ON s.user_id=u.id WHERE token_hash = ? AND expires_at::timestamptz>now()',
+    [tokenHash],
+  )
 }
 
 export async function deleteSession(tokenHash) {
@@ -461,6 +502,6 @@ export async function completeInterview(id, overallScore, summary) {
     `UPDATE interviews
      SET status = 'completed', overall_score = ?, summary = ?
      WHERE id = ?`,
-    [overallScore, summary, id]
+    [overallScore, summary, id],
   )
 }

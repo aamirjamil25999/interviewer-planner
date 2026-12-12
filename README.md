@@ -13,7 +13,7 @@ createdb interviewer_planner
 cp server/.env.example server/.env
 ```
 
-For an existing installation keep your own environment file. Set DATABASE_URL to your local PostgreSQL connection string. Use a separate database for previews. The API creates missing tables on startup, including prep_stories, prep_votes, prep_members, prep_events, prep_invites and prep_referrals. Use ADMIN_EMAILS only for accounts you control and have already registered. The existing email/password signup flow does not verify email ownership.
+For an existing installation keep your own environment file. Set DATABASE_URL to your local PostgreSQL connection string. Use a separate database for previews. The API creates missing tables on startup, including prep_stories, prep_votes, prep_members, prep_events, prep_invites and prep_referrals. Grant admin access using ADMIN_USER_IDS with comma-separated, independently verified account IDs. ADMIN_EMAILS only reserves addresses against new registrations. The existing email/password signup flow does not verify email ownership.
 
 ```sh
 npm run dev
@@ -43,3 +43,15 @@ Open http://127.0.0.1:5173. The development client proxies the API to port 4000.
 ## Release notes
 
 For an initial rollout, review the preview database, admin access, provider quotas and moderation queue. No automated mail, paid advertising, premium checkout, external tracking accounts, video analysis, peer matchmaking or multi-language code execution is enabled. Use the existing project’s deployment workflow only after reviewing the branch.
+
+## Student hub preview
+
+Open /student-hub for the dashboard. Roadmaps, DSA revision flags, quiz activity, missed topics and application tracking are browser-local and shared by anyone using the same browser profile. The resume draft lives in the page until navigation. Starting a full mock submits the selected details to the API. Use sample details in previews.
+
+- Vercel previews use PREVIEW_DATABASE_URL only. Without it, the API uses an isolated in-memory PGlite instance. Requests routed to another instance or after a restart can lose the session and test data. Use a separate test database for persistent group or moderation tests. Preview AI calls are disabled.
+- Production uses DATABASE_URL. Remote PostgreSQL verifies TLS certificates. Supply DATABASE_CA in PEM format if your provider requires a private CA. Check the DB connection and ADMIN_USER_IDS before a future production rollout. The first connection installs missing indexes. Plan for database locks on large installations.
+- Guest mocks require a browser cookie. Older anonymous mocks without proof of ownership cannot be reopened. Clearing cookies or logging out can end guest access. The original setup now lasts for the tab session. Rate limits are per server process and reset on cold starts.
+- Portal links lead to official job and exam sites. Users enter their own application dates. GitHub checks use a direct, unauthenticated browser request for public metadata. Voice features depend on browser support and may use the browser provider. The shared room synchronizes a deadline by link. Certificates and scores are self-practice records.
+- Production assets are served from this origin. The CSP pins the inline theme bootstrap, allows the local coding worker and permits connections to GitHub. Optional third-party ads remain blocked. Recalculate the hash after editing the boot script.
+
+Run npm ci at the root and npm ci --prefix client. Run node --test tests/*.test.js and npm run build --prefix client. The preview integration test binds a loopback port and uses an ephemeral database.

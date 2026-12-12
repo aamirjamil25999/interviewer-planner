@@ -1,3 +1,9 @@
+@font-face { font-family: Outfit; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: Fraunces; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2') format('woff2'); }
+.student-link {display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:16px;background:var(--tint);color:var(--green-deep);font-size:18px;font-weight:600;text-decoration:none;margin-top:20px}
+.student-link span{font-size:15px;color:var(--copy);font-weight:400}
+.student-link svg:last-child{margin-left:auto}
+@media(max-width:640px){.student-link span{display:none}}
 :root {
   --ink: #1c1914;
   --muted: #6d6458;
@@ -486,3 +492,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   .topbar .brand-mark { width: 34px; height: 34px; border-radius: 11px; }
   .topbar .account { margin-left: 0; }
 }
+
+.preview-note{margin:12px auto 0;padding:10px;text-align:center;color:var(--green-deep);background:var(--tint);font-size:14px}
+@media print{.preview-note{display:none}}

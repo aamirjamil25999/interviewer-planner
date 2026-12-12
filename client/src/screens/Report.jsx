@@ -3,6 +3,7 @@ import { getInterview } from '../api'
 import { SKILL_LABELS } from '../meta'
 import Scorecard from '../prep/Scorecard'
 import {record} from '../prep/logic'
+import {findQuestion} from '../prep/catalog'
 import AdSlot from '../AdSlot'
 import { rememberOpenInterview, rememberProgress } from '../setupStore'
 
@@ -20,7 +21,10 @@ export default function Report({ interviewId, onHome, onRepeat }) {
         if (data.status === 'completed') {
           if (localStorage.getItem('interviewer-planner-open')===data.id) {
             const weakest=[...data.questions].sort((a,b)=>a.score-b.score)[0]
-            record(data.id,Math.round(data.overallScore||0),weakest?.skill)
+            for (const q of data.questions) {
+              if(!q.isFollowUp && findQuestion(q.templateId))record(q.templateId,Math.round(q.score*10),q.skill)
+            }
+            record('Mock · '+(weakest?.skill||'general'),Math.round(data.overallScore||0),weakest?.skill)
           }
           rememberOpenInterview('')
         }

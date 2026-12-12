@@ -4,7 +4,8 @@ const OPEN_KEY = 'interviewer-planner-open'
 
 export function loadSetup() {
   try {
-    const data = JSON.parse(localStorage.getItem(KEY) || 'null')
+    localStorage.removeItem(KEY)
+    const data = JSON.parse(sessionStorage.getItem(KEY) || 'null')
     if (!data || typeof data !== 'object') return null
     if (String(data.candidateName || '').trim().length < 2) return null
     if (!data.role || !data.experienceId || !data.goal) return null
@@ -16,7 +17,7 @@ export function loadSetup() {
 }
 
 export function saveSetup(setup) {
-  localStorage.setItem(KEY, JSON.stringify(setup))
+  sessionStorage.setItem(KEY, JSON.stringify(setup))
 }
 
 export function loadOpenInterview() {

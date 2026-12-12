@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { createInterview, getInterview, getMeta, getProgress, listInterviews } from '../api'
+import { createInterview, getInterview, getProgress, listInterviews } from '../api'
 import { LEVELS, ROUNDS, SKILL_LABELS } from '../meta'
-import {Welcome} from '../prep/Hub'
-import {companies} from '../prep/catalog'
-import {tracks} from '../prep/logic'
+import {Welcome} from '../prep/Nav'
+import {ROLES as roleOptions} from '../../../server/roles.js'
+import {companies,tracks} from '../prep/options'
 import AdSlot from '../AdSlot'
 import { guestTrend, loadOpenInterview, loadSetup, rememberOpenInterview, saveSetup } from '../setupStore'
 
@@ -100,7 +100,7 @@ function when(iso) {
   }
 }
 
-export default function Home({ user, onStart, onEditProfile, onOpen, onContinue, onPractice, onSignUp, onLogin }) {
+export default function Home({ booting, user, onStart, onEditProfile, onOpen, onContinue, onPractice, onSignUp, onLogin }) {
   const params = new URLSearchParams(location.search)
   const target = params.get('company')
   const pack = companies.find(c=>c.id===target)
@@ -109,7 +109,7 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onContinue,
   const focus = params.get('skill')
   const ready = Boolean(user?.profileReady)
   const saved = loadSetup()
-  const [meta, setMeta] = useState({ roles: [] })
+  const meta = {roles:roleOptions}
   const [items, setItems] = useState([])
   const [error, setError] = useState('')
   const [level, setLevel] = useState(saved?.level || 'intermediate')
@@ -130,10 +130,6 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onContinue,
   const [busy, setBusy] = useState(false)
   const [openMock, setOpenMock] = useState(null)
 
-  useEffect(() => {
-    if (ready) return
-    getMeta().then(setMeta).catch((err) => setError(err.message))
-  }, [ready])
 
   useEffect(() => {
     if (!ready) {
@@ -273,7 +269,7 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onContinue,
         <p className="lede">
           {ready
             ? `${user.role} · ${user.experience} · ${user.goal}${user.company ? ` · ${user.company}` : ''} · ${user.skills.map((skill) => SKILL_LABELS[skill] || skill).join(', ')}`
-            : 'Pick the round, and add a company if you are practicing for one. The last setup stays on this browser.'}
+            : 'Pick the round, and add a company if you are practicing for one. The last setup stays in this tab.'}
         </p>
         {!ready && (
           <div className="start-fields">
@@ -341,7 +337,7 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onContinue,
           ))}
         </div>
         <div className="actions">
-          <button className="btn primary" type="button" onClick={ready ? start : startGuest} disabled={busy}>
+          <button className="btn primary" type="button" onClick={ready ? start : startGuest} disabled={busy || booting}>
             {busy ? 'Building questions…' : 'Start a mock'}
           </button>
           {ready ? (
@@ -423,7 +419,7 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onContinue,
         <aside className="suggest">
           <strong>Sign up when you want the next mock to remember you on any browser.</strong>
           <p>
-            This browser already keeps the last setup. An account also keeps the scores.
+            This tab keeps the last setup. An account also keeps the scores.
           </p>
           <div className="actions">
             <button className="btn primary" type="button" onClick={onSignUp}>Sign up</button>

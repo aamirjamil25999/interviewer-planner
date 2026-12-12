@@ -18,10 +18,15 @@ function adsTxt() {
 }
 
 export default defineConfig({
+  define: {
+    __PREVIEW__: JSON.stringify(
+      process.env.VERCEL_ENV === 'preview' && !process.env.PREVIEW_DATABASE_URL,
+    ),
+  },
   plugins: [react(), adsTxt()],
-  worker: { format: "es" },
+  worker: { format: 'es' },
   server: {
-    fs: { allow: ['.', '../server/questions.js'] },
+    fs: { allow: ['.', '../server/questions.js', '../server/roles.js'] },
     host: '127.0.0.1',
     port: 5173,
     strictPort: true,
