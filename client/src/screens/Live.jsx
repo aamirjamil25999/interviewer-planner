@@ -345,7 +345,7 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
                 : 'Chrome will ask for microphone permission. You can also type the answer.'}
           </p>
         </div>
-        {coding && <a href="/coding-practice" target="_blank" rel="noreferrer">Open standalone JS test lab ↗</a>}
+        {coding && <a href="/coding-practice" target="_blank" rel="noreferrer">Open multi-language coding lab ↗</a>}
         <textarea
           className={coding ? 'code' : undefined}
           rows={coding ? 12 : 8}

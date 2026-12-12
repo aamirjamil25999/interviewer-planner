@@ -111,6 +111,8 @@ export function Library({ topic }) {
           {saved ? 'Show all' : 'Saved only'}
         </button>
       </div>
+      {topic === 'sql' && <a href="/sql-lab">Run eight SQL challenges with sample tables →</a>}
+      {topic === 'python' && <a href="/coding-practice">Try Python in the coding playground →</a>}
       {topicGuides[topic] && (
         <nav className="row" aria-label="Related guides">
           {topicGuides[topic].map((slug) => (
@@ -367,10 +369,21 @@ function Attempt({ q, language, next, lang, setLang }) {
     setError('')
     const items = check(q, text),
       count = items.filter((r) => r.quote).length
-    setResult({ items, count, coach: speechStats(text, duration.current) })
+    setResult({ items, count, text, lang, coach: speechStats(text, duration.current) })
     track(previous ? 'retry_checked' : 'answer_checked')
     record(q.id, Math.round((100 * count) / items.length), q.skill)
   }
+  function retry(target) {
+    setPrevious(result)
+    setLang(target)
+    setResult(null)
+    duration.current = 0
+    pauses.current = 0
+    setSpoken(0)
+    setText('')
+    window.scrollTo(0, 0)
+  }
+  const label = { en: 'English', mix: 'Hinglish', hi: 'हिन्दी' }
   return (
     <div className="split">
       <section className="sheet">
@@ -497,18 +510,36 @@ function Attempt({ q, language, next, lang, setLang }) {
               <summary>Your answer</summary>
               <p>{text}</p>
             </details>
+            {previous && (
+              <section>
+                <h3>Compare attempts</h3>
+                <div className="pair">
+                  {[previous, result].map((item, i) => (
+                    <div className="hint" key={i}>
+                      <strong>
+                        {i ? 'Now' : 'Before'} · {label[item.lang]}
+                      </strong>
+                      <p>{item.text}</p>
+                      <small>
+                        {item.count}/{item.items.length} cues · {item.coach.words} words ·{' '}
+                        {item.coach.fillers.length} possible fillers
+                      </small>
+                    </div>
+                  ))}
+                </div>
+                <p>
+                  {result.items.find((x) => !x.quote)?.fix ||
+                    'Keep all three cues and make your example more specific.'}
+                </p>
+              </section>
+            )}
             <div className="row">
-              <button
-                className="btn primary"
-                onClick={() => {
-                  setPrevious(result)
-                  setResult(null)
-                  duration.current = 0
-                  pauses.current = 0
-                  setSpoken(0)
-                  setText('')
-                }}
-              >
+              {q.hi && lang !== 'en' && (
+                <button className="btn primary" onClick={() => retry('en')}>
+                  Retry in English
+                </button>
+              )}
+              <button className="btn" onClick={() => retry(lang)}>
                 Try again
               </button>
               {next ? (
@@ -546,6 +577,23 @@ function Attempt({ q, language, next, lang, setLang }) {
       </section>
       <aside className="sheet">
         <h3>Study notes</h3>
+        {previous && !result && (
+          <div className="hint">
+            <strong>First draft · {label[previous.lang]}</strong>
+            <p>{previous.text}</p>
+            {previous.items
+              .filter((item) => !item.quote)
+              .map((item) => (
+                <p key={item.label}>{item.fix}</p>
+              ))}
+          </div>
+        )}
+        {language && (
+          <p>
+            Start in Hindi or Hinglish. Check your answer, then retry in English and compare both
+            drafts.
+          </p>
+        )}
         <details key={result ? 'review' : 'study'} open={!!result}>
           <summary>{q.example ? 'Example in English' : 'Answer guide'}</summary>
           {q.example && <p>{q.example}</p>}

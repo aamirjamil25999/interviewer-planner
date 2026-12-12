@@ -485,3 +485,15 @@
     justify-self: start;
   }
 }
+
+.prep .case-line, .prep .hint, .prep .code {overflow-wrap:anywhere; min-width:0}
+.prep .code {line-height:1.6; font-size:15px; tab-size:2; font-family:ui-monospace,monospace}
+.prep .sheet select {max-width:100%}
+.prep .nqt-clock{position:sticky;top:8px;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;box-shadow:var(--shadow)}
+.prep .tool-example p {max-width:80ch;overflow-wrap:anywhere}
+@media (max-width:660px){
+  .prep .sheet {min-width:0;max-width:100%;padding:16px}
+  .prep input[type="file"] {width:100%;min-width:0}
+  .prep label,.prep .row > * {min-width:0;max-width:100%}
+  .prep .sheet .sheet {box-shadow:none;padding:12px}
+}

@@ -104,7 +104,22 @@ export default function Lab() {
       <aside className="sheet">
         <h2>applicants</h2>
         <code>id · name · role · score</code>
-        <p>Five fictional records across Design and QA. Run the starter query to inspect all rows.</p>
+        <pre>
+          {'1 Asha Design 81\n2 Riya QA 79\n3 Farah QA 92\n4 Vikram Design 72\n5 Neel QA 85'}
+        </pre>
+        <h3>interviews</h3>
+        <code>applicant_id · round</code>
+        <pre>{'1 HR\n1 Tech\n3 Tech\n5 HR'}</pre>
+        {result?.expected && !result.passed && (
+          <div className="hint">
+            <strong>Expected rows</strong>
+            <pre>{result.expected.map((row) => JSON.stringify(row)).join('\n')}</pre>
+            <p>
+              {exercises[index][2] ||
+                'Compare column order, filtering and row order with your result.'}
+            </p>
+          </div>
+        )}
         <small>
           One SQLite SELECT at a time. The sample database resets on each run. Results are checked
           against this sample only.

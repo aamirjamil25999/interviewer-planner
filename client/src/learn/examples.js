@@ -1,0 +1,105 @@
+// Shared by the pre-renderer and the interactive tools.
+export const examples = {
+  'resume-checker': [
+    'From a duty to a result',
+    '“Worked on a database” leaves the reader guessing. Try “Built a Python reservation check and wrote 18 tests for duplicate loans.” Use your own evidence. Compare the sample CV with the job description before trying your own.',
+    'resume-builder',
+    'how-to-explain-a-project-in-interview',
+  ],
+  'interview-planner': [
+    'Plan a short revision week',
+    'If your interview is on Friday, explain one project on Monday, try a technical question on Tuesday and use Wednesday for a mock. Reserve Thursday for the two points you missed.',
+    'interview-questions',
+    'placement-test',
+  ],
+  'coding-practice': [
+    'Trace an example before coding',
+    'For [3, 2, 3], keep the first 3, keep 2 and skip the repeated 3. Return [3, 2] without sorting. Run examples first, then submit to check empty input and other edge cases.',
+    'dsa-sheet',
+    'sql-lab',
+  ],
+  aptitude: [
+    'Calculate percentages in steps',
+    'To find 15% of 640, take 10% (64) and half of that (32). Adding the parts gives 96. Try a second calculation without the options before checking your answer.',
+    'tcs-nqt-mock-test',
+    'placement-test',
+  ],
+  'resume-builder': [
+    'Write a specific project entry',
+    'Use a short title like “Campus library tracker”. Under it, describe the duplicate loan problem, the check you implemented and one test you ran. Preview the PDF to confirm dates and links fit.',
+    'resume-checker',
+    'project-lab',
+  ],
+  'dsa-sheet': [
+    'Build a revision queue',
+    'Try the palindrome exercise with an empty string, an odd-length word and a mismatch. Walk inward from both ends. If one case fails, mark the exercise for revision and retry without the hint.',
+    'coding-practice',
+    'placement-test',
+  ],
+  'placement-test': [
+    'Prepare for six rounds',
+    'Choose a company focus and reserve 130 minutes. Quantitative, logical and verbal rounds lead into coding, technical and HR practice. Submit all code tests before leaving the coding round. Review missed topics after the test.',
+    'tcs-nqt-mock-test',
+    'company',
+  ],
+  'tcs-nqt-mock-test': [
+    'Warm-up before the timer',
+    'A batch processes 150 records in five minutes at a fixed rate. At 30 records per minute, 240 records take eight minutes. Check your units. The mini-mock includes numerical, reasoning, verbal, advanced aptitude and programming practice.',
+    'tcs-interview-questions',
+    'coding-practice',
+  ],
+  opportunities: [
+    'Read eligibility carefully',
+    'For a posting that specifies a graduation year and a minimum CGPA, compare both with your transcript. Verify dates and requirements on the employer’s careers page before recording an application.',
+    'resume-checker',
+    'company',
+  ],
+  speaking: [
+    'Practise a concise update',
+    'Try “The form is ready. I found one problem with saved drafts. Can we review it today?” Give a status, a blocker and a request. Read your transcript once before retrying.',
+    'conversation-lab',
+    'hindi-mock-interview',
+  ],
+  'career-roadmap': [
+    'Turn a skill into proof',
+    'For a backend role, plan a small booking API. Add a duplicate booking test and document the response. Explain one trade-off before moving on to another framework.',
+    'project-lab',
+    'github-review',
+  ],
+  'project-lab': [
+    'Prepare a project viva',
+    'Start with one user problem. For a shared booking calendar, show how you handled two students picking the same slot. Explain how you reproduced the conflict and checked the fix.',
+    'how-to-explain-a-project-in-interview',
+    'github-review',
+  ],
+  'github-review': [
+    'Review a repository like a recruiter',
+    'Can someone understand the project from its first paragraph? Include a sample input, a setup command and a test. Check your public README for credentials before sharing the repository.',
+    'project-lab',
+    'resume-builder',
+  ],
+  'placement-papers': [
+    'Practise under a time limit',
+    'Check the exam year and source before using a paper. Solve a small section without looking at the key. Mark each error as a concept gap, a calculation slip or a timing issue.',
+    'tcs-nqt-mock-test',
+    'aptitude',
+  ],
+  'quiz-battle': [
+    'Review a missed round',
+    'After a timed quiz, pick one missed item. Explain why your first choice failed and which clue rules it out. Ask your partner to change the numbers and solve again.',
+    'aptitude',
+    'placement-test',
+  ],
+  'conversation-lab': [
+    'Ask for clarification',
+    'If a teammate asks for a report “soon”, try “Do you need the full analysis by noon, or would a short summary work?” Confirm scope and deadline in one reply.',
+    'speaking',
+    'hindi-mock-interview',
+  ],
+  'sql-lab': [
+    'Predict a JOIN result',
+    'Applicants include Asha (1) and Riya (2). Interviews include (1, HR) and (1, Tech). SELECT a.name, i.round FROM applicants a JOIN interviews i ON a.id = i.applicant_id WHERE a.id <= 2 ORDER BY i.round returns Asha twice, HR then Tech. Why is Riya missing? An inner join needs a match. Try a LEFT JOIN to retain her.',
+    'interview-questions/sql',
+    'coding-practice',
+  ],
+}

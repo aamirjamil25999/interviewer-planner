@@ -19,6 +19,7 @@ const tools = [
   ['/company', 'Company packs', BookOpen],
   ['/hindi-mock-interview', 'Hindi & Hinglish', Languages],
   ['/coding-practice', 'Coding lab', Braces],
+  ['/tcs-nqt-mock-test', 'TCS NQT mock', GraduationCap],
   ['/aptitude', 'Aptitude', Brain],
   ['/interview-experiences', 'Experiences', MessagesSquare],
   ['/campus', 'Placement groups', UsersRound],
