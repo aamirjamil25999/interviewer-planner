@@ -1,5 +1,49 @@
 // Each case has its own decision and explanation, visible even without JavaScript.
 export const drills = {
+  'self-introduction-for-interview': [
+    'Choose an opening for a support internship',
+    'You helped students reset library accounts during orientation. A recruiter asks you to introduce yourself.',
+    'Which opening gives the recruiter the clearest follow-up?',
+    [
+      'I’m hardworking, punctual and ready for any job.',
+      'During orientation I wrote a reset checklist after several students got stuck on the same screen.',
+      'My hobbies include music, travel and reading.',
+    ],
+    1,
+    'The checklist is an action tied to a support problem. A useful next question is which step confused students and how you checked the instructions. Practise answering that before adding another achievement.',
+  ],
+  'how-to-explain-a-project-in-interview': [
+    'Defend the design when a requirement changes',
+    'The college now takes 90-minute bookings starting every half hour. One group starts at 10 and the next at 10:30.',
+    'What should you revisit first?',
+    [
+      'The colour of a reserved cell',
+      'The length of the calendar title',
+      'Whether two different starts can overlap in one room',
+    ],
+    2,
+    'The first booking runs until 11:30. A unique start time still permits the second request. Check overlapping intervals for the same room when saving a reservation and repeat the concurrent booking test.',
+  ],
+  'sql-interview-questions-for-freshers': [
+    'Count students who have never applied',
+    'One student has three applications and the other has none. Your report must show only students with no applications.',
+    'Which condition works after grouping a LEFT JOIN from students?',
+    ['HAVING COUNT(a.id) = 0', 'HAVING COUNT(*) = 0', 'WHERE a.id = NULL'],
+    0,
+    'An unmatched student has a row with a NULL application ID. COUNT(a.id) ignores it. COUNT(*) includes the row. A separate approach is WHERE a.id IS NULL before grouping when every real application ID is non-null.',
+  ],
+  'behavioral-interview-questions': [
+    'Choose a result you can defend',
+    'Two visitors reached the right entrance after a map update. You have no other measurements.',
+    'Which conclusion fits the evidence?',
+    [
+      'Nobody will get lost again.',
+      'Both visitors in our second test reached the entrance. We still need to test other buildings.',
+      'The map saved everyone ten minutes.',
+    ],
+    1,
+    'The second statement identifies the observation and its limit. A result can be credible with a small sample when you explain what you actually measured.',
+  ],
   'react-interview-questions': [
     'Trace a search race',
     'You type “bo” and then “book”. The first response takes 900 ms, the second takes 100 ms. After one second the field still reads “book”, but the screen shows bolts. Explain the sequence before proposing a fix.',

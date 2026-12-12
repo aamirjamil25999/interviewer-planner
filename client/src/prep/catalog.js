@@ -1,3 +1,4 @@
+import { heading, intro } from '../search.js'
 import { companies } from './options.js'
 import { routes } from '../student/routes.js'
 export { companies }
@@ -97,13 +98,10 @@ export const topics = [{ id: 'hr', label: 'HR' }, ...SKILL_LIST]
 export const findQuestion = (id) => questions.find((q) => q.id === id)
 export const practice = (id) => '/practice/' + id
 export const pages = {
-  '/': [
-    'Interview practice for developers',
-    'Practise English mock interviews, check a resume or try HR questions in English, Hindi or Hinglish.',
-  ],
+  '/': [heading, intro],
   '/interview-questions': [
-    'Interview questions',
-    'Choose a topic. Check your reasoning, study an example and retry a question.',
+    'Interview questions and answers by topic',
+    'Explore HR and technical interview questions. Open the answer notes, practise out loud and check what you missed.',
   ],
   '/company': [
     'Company practice packs',
@@ -114,7 +112,7 @@ export const pages = {
     'Practise one question each day and build your streak.',
   ],
   '/hindi-mock-interview': [
-    'Hindi and Hinglish interview practice',
+    'Mock interview in Hindi and Hinglish',
     'अपनी भाषा में पाँच सवालों की तैयारी करें। Try the same answer in English afterwards.',
   ],
   '/resume-checker': [
@@ -122,7 +120,7 @@ export const pages = {
     'Check structure, project evidence and skills against a job description.',
   ],
   '/interview-planner': [
-    'Your interview plan',
+    'Interview planner for daily preparation',
     'Build a daily routine around your target role, interview date and recent practice.',
   ],
   '/coding-practice': ['Coding playground', 'Write JavaScript and test it in a browser sandbox.'],
@@ -141,7 +139,7 @@ export const pages = {
 }
 for (const t of topics)
   pages['/interview-questions/' + t.id] = [
-    t.label + ' interview questions',
+    t.label + ' interview questions and answers',
     'Practise ' + t.label + ' with prompts, answer checklists and follow-up questions.',
   ]
 for (const c of companies) pages['/company/' + c.id] = [c.name + ' interview practice', c.guide]

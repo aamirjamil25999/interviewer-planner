@@ -1,3 +1,4 @@
+import { topicGuides } from './paths'
 import { drills } from './drills'
 import { guides, information } from './guides'
 import { useState } from 'react'
@@ -32,6 +33,7 @@ export default function Reader({ slug }) {
       </>
     )
   }
+  const topic = Object.keys(topicGuides).find(key => topicGuides[key].includes(slug))
   const support = import.meta.env.VITE_CONTACT_EMAIL || ''
   const report = new URLSearchParams(location.search).get('post') || ''
   const guide = Object.hasOwn(guides, slug)
@@ -76,6 +78,7 @@ export default function Reader({ slug }) {
             Practise an answer
           </a>
         )}
+        {topic && <a href={'/interview-questions/' + topic}>More questions on this topic</a>}
         <a href="/study-guides">All study guides</a>
         {guide && (
           <button className="text-btn" onClick={() => window.print()}>

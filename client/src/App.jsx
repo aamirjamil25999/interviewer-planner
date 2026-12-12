@@ -143,7 +143,7 @@ export default function App() {
   function begin(interview) {
     if (location.search || location.hash || publicRoute) {
       window.history.replaceState({}, '', '/')
-      document.title = 'Mock interview | Interviewer Planner'
+      document.title = 'Mock interview | InterviewPlanner.top'
     }
     setStarted(interview)
     rememberOpenInterview(interview.id)
@@ -195,7 +195,7 @@ export default function App() {
         <button className="brand" onClick={goHome} type="button">
           <span className="brand-mark">I</span>
           <span>
-            Interviewer Planner
+            InterviewPlanner.top
             <small>Practice, then see the score</small>
           </span>
         </button>
@@ -327,7 +327,7 @@ export default function App() {
       </Suspense>
       {['home', 'tools'].includes(screen) && (
         <footer className="siteLinks">
-          <strong>Interviewer Planner</strong>
+          <strong>InterviewPlanner.top</strong>
           <a href="/study-guides">Study guides</a>
           <a href="/about">About</a>
           <a href="/contact">Contact</a>

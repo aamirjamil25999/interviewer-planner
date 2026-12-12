@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { route } from './Nav'
-import { pages, companies, findQuestion } from './catalog'
+import { pages, companies, findQuestion, hr } from './catalog'
 import { Practice, Library, QuestionList } from './Practice'
 import { Resume, Planner, Aptitude } from './Tools'
 import { Stories, Campus } from './Community'
@@ -68,6 +68,20 @@ export function Hub(props) {
       <h1>{page[0]}</h1>
       {section !== 'practice' && <p className="lede">{page[1]}</p>}
       {screens[section]}
+      {section === 'hindi-mock-interview' && (
+        <details className="sheet">
+          <summary>HR questions in Hindi and Hinglish</summary>
+          <ol>
+            {hr.map((q) => (
+              <li key={q.id}>
+                <p lang="hi">{q.hi}</p>
+                <p>{q.mix}</p>
+              </li>
+            ))}
+          </ol>
+          <a href="/interview-questions/hr">HR interview questions and answers</a>
+        </details>
+      )}
     </main>
   )
 }

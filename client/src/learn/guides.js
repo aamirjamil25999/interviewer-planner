@@ -1,5 +1,97 @@
 // Independent practice scenarios, not employer interview transcripts.
 export const guides = {
+  'self-introduction-for-interview': [
+    'Self-introduction for a job interview with sample answers',
+    'Practise a 30-second answer to “Tell me about yourself” and a longer version for a technical round. Both examples work without previous employment.',
+    'self-introduction',
+    [
+      [
+        'What should I say in the first 30 seconds?',
+        'Give your current focus, one piece of evidence and the work you want to do next. Try this example aloud. “I’m Neha, a final-year commerce student. I handled registration for our college festival. I made a spreadsheet that flagged duplicate entries before we printed passes. I’d like to bring that attention to detail to an operations internship.” Replace each detail with something you can explain.',
+      ],
+      [
+        'How do I extend my answer to a minute?',
+        'Keep the same opening. Add a choice you made and a way you checked it. “At first I matched people by name. Two students shared a name, so I switched to the registration number and checked the flagged rows against the original forms. That caught a repeated entry without removing either student.” Now the interviewer has a useful follow-up about data quality.',
+      ],
+      [
+        'What changes in a software interview?',
+        'Choose a project linked to the job description. For a front-end role, try “I’m learning to build accessible forms. On our library project I fixed a search box that lost keyboard focus after a failed search. I tested it by borrowing a book without using the mouse. I’d like to work on customer-facing interfaces.” Be ready to repeat the test or sketch the change.',
+      ],
+      [
+        'How can I start in Hinglish?',
+        '“Main final-year BCA student hoon. College library ke project mein maine search form banaya. Pehle wrong book title daalne par dobara type karne ke liye mouse chahiye tha. Maine keyboard se retry karna possible banaya.” Record one take, then say the same idea in English. Keep the example that sounds most like you.',
+      ],
+    ],
+  ],
+  'how-to-explain-a-project-in-interview': [
+    'How to explain your project in an interview',
+    'Use a one-minute project walkthrough to explain a problem, your contribution, a design decision and a test. Try the example before your project viva.',
+    'explain-your-project',
+    [
+      [
+        'First 10 seconds — who needed a change?',
+        '“Students at our college could book a lab twice for the same hour. We built a calendar so that two clubs could see which slots were still available.” Start with the person affected. Mention the tools after the interviewer understands the problem.',
+      ],
+      [
+        'Next 20 seconds — what did you own?',
+        '“A teammate built the calendar. I wrote the endpoint that saves a booking. The button could get out of date if two people opened the same empty slot, so I checked the final booking in the database.” Point to a decision you personally made, even if your contribution was a test or an interface.',
+      ],
+      [
+        'Next 15 seconds — why this approach?',
+        '“Our lab only takes fixed one-hour slots. I made the room and start time unique together so that only one booking could be saved. If the second request failed, the page offered another time.” Name the assumption. Two different start times can still overlap if bookings have variable lengths.',
+      ],
+      [
+        'Last 15 seconds — what evidence do you have?',
+        '“I sent two requests for the same room and hour. One succeeded and the other got a conflict. I checked the table for a single row. I then booked a different room at the same time and both bookings remained.” Use your real test results. A reproducible demonstration is useful even without usage statistics.',
+      ],
+    ],
+  ],
+  'sql-interview-questions-for-freshers': [
+    'SQL interview questions for freshers with examples',
+    'Work through a LEFT JOIN, COUNT, WHERE and HAVING using two students and three applications. Predict the output before you write the query.',
+    'sql-join',
+    [
+      [
+        'What does a LEFT JOIN keep?',
+        'Imagine students with IDs 1 and 2. Student 1 submitted two applications and started one draft. Student 2 has no applications. An INNER JOIN on student ID produces three rows. A LEFT JOIN from students produces four rows because it also keeps student 2 with NULL values in the application columns.',
+      ],
+      [
+        'How do I count applications including zero?',
+        'Try SELECT s.id, COUNT(a.id) FROM students s LEFT JOIN applications a ON a.student_id = s.id GROUP BY s.id. If each application has a non-null ID, the counts are 3 and 0. COUNT(*) counts the unmatched row as well, so it would show 3 and 1.',
+      ],
+      [
+        'Where does the submitted status filter go?',
+        "Add AND a.status = 'submitted' to the join condition. The join now matches two submitted applications for student 1 and keeps student 2 with zero. Putting the same condition in WHERE removes the unmatched row because its status is NULL.",
+      ],
+      [
+        'When would you use HAVING?',
+        'To return only students with at least two submitted applications, keep the status test in the join and add HAVING COUNT(a.id) >= 2 after GROUP BY s.id. Only student 1 remains. Explain the difference between limiting the rows that enter a group and filtering the count that comes out.',
+      ],
+    ],
+  ],
+  'behavioral-interview-questions': [
+    'Behavioral interview questions with STAR answers',
+    'Prepare for questions about conflict, mistakes and deadlines using a college team example. Practise follow-ups that test what you actually did.',
+    'disagreement',
+    [
+      [
+        'Tell me about a time you disagreed with a teammate.',
+        '“We had two days to finish a campus map. One teammate wanted to add photos. I wanted to fix our directions. I was responsible for making sure visitors could reach the auditorium.” These opening lines cover the situation and your task. Keep them brief so you have time to describe what happened next.',
+      ],
+      [
+        'What did you do to resolve the disagreement?',
+        '“I asked two classmates to find the auditorium with our map. Both walked to the back gate because we had marked the building centre. My teammate suggested putting a photo of the entrance next to the pin. I moved the pin and added that photo.” The action shows how you listened and changed your proposal.',
+      ],
+      [
+        'How do you describe the result without exaggerating?',
+        '“We asked two new visitors to try the route. Both reached the entrance on their first attempt. We only tested one building, so I suggested testing the other pins before publishing.” Keep the scope of your conclusion as small as the test. Be ready to explain what you would measure with more time.',
+      ],
+      [
+        'What if the interviewer asks about a mistake?',
+        'Use the same project from a different angle. “I marked buildings using coordinates from a list and assumed those points were entrances. After the walk test I added a field for the public entrance and a check before approving each pin.” Do a second take and remove every sentence that shifts responsibility to a teammate.',
+      ],
+    ],
+  ],
   'tcs-interview-questions': [
     'TCS interview questions for freshers',
     'Connect a project walkthrough to a database decision and an edge case.',
@@ -39,7 +131,7 @@ export const guides = {
     ],
   ],
   'react-interview-questions': [
-    'React interview questions and answers',
+    'React interview guide on state, keys and effects',
     'Review state, list identity and effects with one searchable shopping list.',
     'react-keys',
     [
@@ -58,7 +150,7 @@ export const guides = {
     ],
   ],
   'java-interview-questions': [
-    'Java interview questions and answers',
+    'Java interview guide on collections and exceptions',
     'Practise collections, equality and exceptions with a student registry.',
     'java-map',
     [
@@ -197,7 +289,7 @@ export const guides = {
 }
 export const information = {
   about: [
-    'About Interviewer Planner',
+    'About InterviewPlanner.top',
     'Free, independent preparation for students and first-time applicants.',
     [
       [

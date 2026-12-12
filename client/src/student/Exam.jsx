@@ -174,7 +174,7 @@ function Exam() {
             {total}% · {dayKey()}
           </strong>
           <small>
-            Interviewer Planner · Self-practice only. No company affiliation or verified qualification.
+            InterviewPlanner.top · Self-practice only. No company affiliation or verified qualification.
           </small>
         </article>
         <div className="row">

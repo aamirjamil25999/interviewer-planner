@@ -7,7 +7,8 @@ import { guides, information } from './src/learn/guides.js'
 import { drills } from './src/learn/drills.js'
 import { articles } from './src/learn/paths.js'
 import { tools } from './src/learn/tools.js'
-import { pages } from './src/prep/catalog.js'
+import { brand, startingPoints } from './src/search.js'
+import { pages, questions } from './src/prep/catalog.js'
 
 const { base, preview, adsTxt, client, google } = publishing(process.env)
 const files = await readdir('dist', { recursive: true })
@@ -24,6 +25,7 @@ const sitemap = files.includes('sitemap.xml') ? await readFile('dist/sitemap.xml
 if (preview) assert.equal(sitemap, '')
 assert.equal(files.includes('ads.txt') ? await readFile('dist/ads.txt', 'utf8') : '', adsTxt)
 const sections = new Set()
+const searchTitles = new Set()
 for (const key of candidates) assert(Object.hasOwn(guides, key))
 for (const [key, data] of Object.entries(guides)) {
   assert(articles.includes(key))
@@ -57,7 +59,39 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   assert(routes.delete(route), name)
   assert(html.includes('<h1>') && html.includes('name="description"'), name)
   assert.equal(html.includes('content="noindex"'), preview || !indexable(route), name)
-  if (sitemap) assert.equal(sitemap.includes('<loc>' + base + route + '</loc>'), indexable(route), name)
+  const schema = html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)?.[1]
+  assert.equal(!!schema, !!base && indexable(route), name)
+  if (schema) {
+    const data = JSON.parse(schema)
+    assert.equal(data['@context'], 'https://schema.org')
+    assert(html.includes('<link rel="canonical" href="' + base + route + '">'), name)
+    assert(html.includes('<meta property="og:site_name" content="' + brand + '">'), name)
+    const title = html.match(/<title>(.*?)<\/title>/)?.[1]
+    assert(title?.includes(brand) && !searchTitles.has(title), name)
+    searchTitles.add(title)
+    if (route === '/') {
+      assert.equal(data['@type'], 'WebSite')
+      assert.equal(data.name, brand)
+      assert.equal(data.url, base + '/')
+      for (const [path] of startingPoints) assert(html.includes('href="' + path + '"'), path)
+    } else {
+      assert.equal(data['@type'], 'BreadcrumbList')
+      const trail = data.itemListElement
+      assert.equal(trail[0].item, base + '/')
+      assert.equal(trail.at(-1).item, base + route)
+      assert(trail.every((item, i) => item.position === i + 1 && item.name))
+    }
+  }
+  if (route.startsWith('/interview-questions/')) {
+    const topic = route.split('/').pop()
+    assert.equal(
+      html.split('<summary>Answer notes for ').length - 1,
+      questions.filter((q) => q.skill === topic).length,
+      route,
+    )
+  }
+  if (sitemap)
+    assert.equal(sitemap.includes('<loc>' + base + route + '</loc>'), indexable(route), name)
   for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) {
     if (href.startsWith('/assets/') || href.includes('.')) continue
     assert(

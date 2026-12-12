@@ -11,6 +11,7 @@ import {
   BookOpen,
   GraduationCap,
 } from 'lucide-react'
+import { heading, intro } from '../search'
 export const route = location.pathname.replace(/\/+$/, '') || '/'
 const tools = [
   ['/resume-checker', 'Check resume', FileText],
@@ -58,11 +59,11 @@ export function Welcome() {
     <div className="prep welcome">
       <section className="intro">
         <div>
-          <h1>Can you explain your project in 60 seconds?</h1>
-          <p>Speak or type one answer. Check what you covered and try again, without signing up.</p>
+          <h1>{heading}</h1>
+          <p>{intro}</p>
           <div className="row">
             <a className="btn" href="/practice/explain-your-project">
-              Try one question <ArrowRight size={18} />
+              Explain your project <ArrowRight size={18} />
             </a>
             <a href="#practice">Start a full mock</a>
           </div>

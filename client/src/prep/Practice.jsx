@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState } from 'react'
 import { Mic, Video, Share2, Clock, Volume2, ChevronRight, Bookmark } from 'lucide-react'
+import { topicGuides, readingLabels } from '../learn/paths'
 import { topics, questions, hr, practice, findQuestion } from './catalog'
 import { track, check, daily, speechStats, record, read, save, stats } from './logic'
 
@@ -48,16 +49,28 @@ export function BookmarkButton({ id }) {
     </button>
   )
 }
-export function QuestionList({ items }) {
+export function QuestionList({ items, notes = false }) {
   return (
     <div className="sheet lines">
       {items.map((q) => (
-        <div key={q.id}>
+        <div key={q.id} className={notes ? 'question-with-notes' : undefined}>
           <a href={practice(q.id)}>
             <strong>{q.topic}</strong>
             <small>{q.prompt}</small>
           </a>
           <BookmarkButton id={q.id} />
+          {notes && (
+            <details className="answer-notes">
+              <summary>Answer notes for {q.topic}</summary>
+              {q.example && <p>{q.example}</p>}
+              <ul>
+                {q.concepts.map((c) => (
+                  <li key={c.label}>{c.fix}</li>
+                ))}
+              </ul>
+              {q.stretch && <p>{q.stretch}</p>}
+            </details>
+          )}
         </div>
       ))}
     </div>
@@ -98,8 +111,17 @@ export function Library({ topic }) {
           {saved ? 'Show all' : 'Saved only'}
         </button>
       </div>
+      {topicGuides[topic] && (
+        <nav className="row" aria-label="Related guides">
+          {topicGuides[topic].map((slug) => (
+            <a key={slug} href={'/' + slug}>
+              {readingLabels[slug]}
+            </a>
+          ))}
+        </nav>
+      )}
       {filtered.length ? (
-        <QuestionList items={filtered} />
+        <QuestionList items={filtered} notes />
       ) : (
         <p>No matching questions. Try another search or save a question first.</p>
       )}
@@ -163,8 +185,8 @@ function Camera() {
   return (
     <div>
       <small>
-        Optional camera rehearsal with audio, up to two minutes. Stays in this tab. Type your answer for
-        feedback.
+        Optional camera rehearsal with audio, up to two minutes. Stays in this tab. Type your answer
+        for feedback.
       </small>
       <video
         hidden={!['recording', 'replay'].includes(status)}
@@ -236,7 +258,8 @@ export function Practice({ id, language = false }) {
           </a>
         ))}
         <p>
-          Repeat the questions with missing points in English. Compare your answer with the study notes.
+          Repeat the questions with missing points in English. Compare your answer with the study
+          notes.
         </p>
         <div className="row">
           <button
@@ -433,8 +456,8 @@ function Attempt({ q, language, next, lang, setLang }) {
               {result.count} / {result.items.length} cues found
             </strong>
             <small>
-              Approximate keyword check. Verify the reasoning yourself, especially for mixed-language
-              answers.
+              Approximate keyword check. Verify the reasoning yourself, especially for
+              mixed-language answers.
             </small>
             {result.items.map((item, i) => (
               <div key={item.label}>
@@ -462,7 +485,8 @@ function Attempt({ q, language, next, lang, setLang }) {
               {spoken > 0 && (
                 <p>
                   {result.coach.wpm ? result.coach.wpm + ' estimated WPM · ' : ''}
-                  {pauses.current} long transcript gaps. Edits and recognition delays affect estimates.
+                  {pauses.current} long transcript gaps. Edits and recognition delays affect
+                  estimates.
                 </p>
               )}
               {result.coach.suggestions.map((s) => (
