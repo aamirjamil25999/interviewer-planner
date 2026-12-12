@@ -1,3 +1,4 @@
+import Studio from '../studio/Studio'
 import {Moderation} from '../prep/Community'
 import { useEffect, useState } from 'react'
 import { listUsers } from '../api'
@@ -36,12 +37,13 @@ export default function Admin({ onBack }) {
 
   return (
     <main className="wrap">
+      <Studio/>
       <section className="panel">
         <div className="panel-head">
           <h2>Users</h2>
           <button className="text-btn" type="button" onClick={onBack}>Home</button>
         </div>
-        <p className="lede">Accounts and recent mocks saved in the local database.</p>
+        <p className="lede">Accounts and recent mocks saved in the database.</p>
         {loading && <p>Loading…</p>}
         {error && <p className="error">{error}</p>}
         {totals && (

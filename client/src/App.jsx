@@ -205,7 +205,7 @@ export default function App() {
             <span>{user.name}</span>
             {user.admin && (
               <button className="text-btn" type="button" onClick={openAdmin}>
-                Users
+                Admin
               </button>
             )}
             <button className="text-btn" type="button" onClick={() => setScreen('profile')}>
@@ -328,6 +328,7 @@ export default function App() {
       {['home', 'tools'].includes(screen) && (
         <footer className="siteLinks">
           <strong>InterviewPlanner.top</strong>
+          {__NETLIFY__ && <a href="/library">Interview library</a>}
           <a href="/study-guides">Study guides</a>
           <a href="/about">About</a>
           <a href="/contact">Contact</a>

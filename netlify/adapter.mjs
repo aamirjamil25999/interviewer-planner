@@ -6,6 +6,7 @@ export function createHandler(production) {
   return async (event, context) => {
     // A direct function URL and a rewritten API URL must use the same middleware.
     event.path = event.path.replace(/^\/\.netlify\/functions\/api(?=\/|$)/, '/api')
+    if (/^\/library(?:\/|$)/.test(event.path)) event.path = "/api" + event.path
     if (!event.path.startsWith('/api/')) return { statusCode: 404, body: '' }
     context.callbackWaitsForEmptyEventLoop = false
     serve ??= import('../server/index.js').then(({ default: app }) => serverless(app))

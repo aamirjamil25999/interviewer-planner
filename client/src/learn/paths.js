@@ -1,4 +1,8 @@
 export const articles = [
+  'wipro-interview-preparation',
+  'accenture-interview-preparation',
+  'cognizant-interview-preparation',
+  'capgemini-interview-preparation',
   'self-introduction-for-interview',
   'how-to-explain-a-project-in-interview',
   'sql-interview-questions-for-freshers',
@@ -20,7 +24,19 @@ export const articles = [
 ]
 
 // Reading and practice should link to each other in both HTML and React.
+export const companyGuides = {
+  tcs: 'tcs-interview-questions',
+  infosys: 'infosys-interview-questions',
+  wipro: 'wipro-interview-preparation',
+  accenture: 'accenture-interview-preparation',
+  cognizant: 'cognizant-interview-preparation',
+  capgemini: 'capgemini-interview-preparation',
+}
 export const topicGuides = {
+  qa: ['wipro-interview-preparation'],
+  htmlcss: ['accenture-interview-preparation'],
+  express: ['cognizant-interview-preparation'],
+  git: ['capgemini-interview-preparation'],
   hr: [
     'self-introduction-for-interview',
     'hr-interview-questions-for-freshers',
@@ -33,6 +49,10 @@ export const topicGuides = {
   oops: ['infosys-interview-questions'],
 }
 export const readingLabels = {
+  'wipro-interview-preparation': 'Wipro practice',
+  'accenture-interview-preparation': 'Accenture practice',
+  'cognizant-interview-preparation': 'Cognizant practice',
+  'capgemini-interview-preparation': 'Capgemini practice',
   'self-introduction-for-interview': 'Self-introduction examples',
   'hr-interview-questions-for-freshers': 'HR questions for freshers',
   'behavioral-interview-questions': 'STAR answers',

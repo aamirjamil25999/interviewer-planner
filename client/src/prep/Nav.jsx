@@ -46,6 +46,9 @@ export function Navigation() {
             </a>
           ))}
           <a href="/daily-challenge">Daily challenge</a>
+          <a href="/interview-readiness">Interview readiness</a>
+          <a href="/star-answer-builder">STAR answer builder</a>
+          <a href="/cover-letter-generator">Cover letter generator</a>
           <a href="/study-guides">Study guides</a>
           <a href="/cgpa-calculator">CGPA calculator</a>
           <a href="/salary-calculator">Salary calculator</a>
@@ -81,6 +84,7 @@ export function Welcome() {
         <ArrowRight size={18} />
       </a>
       <div className="studyNav">
+        <a href="/interview-readiness">Interview readiness</a>
         <a href="/study-guides">Study guides</a>
         <a href="/placement-challenge">30-day challenge</a>
         <a href="/cgpa-calculator">CGPA calculator</a>

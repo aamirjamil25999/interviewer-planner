@@ -20,3 +20,13 @@
   to = "/.netlify/functions/api/:splat"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/library"
+  to = "/.netlify/functions/api/library"
+  status = 200
+
+[[redirects]]
+  from = "/library/*"
+  to = "/.netlify/functions/api/library/:splat"
+  status = 200

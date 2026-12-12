@@ -93,7 +93,7 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   if (sitemap)
     assert.equal(sitemap.includes('<loc>' + base + route + '</loc>'), indexable(route), name)
   for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) {
-    if (href.startsWith('/assets/') || href.includes('.')) continue
+    if (href.startsWith('/#') || href.startsWith('/assets/') || href.includes('.')) continue
     assert(
       files.includes(href === '/' ? 'index.html' : href.slice(1) + '.html'),
       'Broken internal route ' + href,

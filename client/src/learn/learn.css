@@ -83,3 +83,26 @@
     font-size: 13px;
   }
 }
+.workshop {
+  max-width: 780px;
+  margin: auto;
+}
+.workshop .sheet {
+  display: grid;
+  gap: 18px;
+}
+.workshop label:not(.tick) {
+  display: grid;
+  gap: 7px;
+}
+.workshop .sheet textarea {
+  resize: vertical;
+  min-height: 82px;
+  line-height: 1.55;
+}
+.workshop li {
+  padding-block: 7px;
+}
+.workshop .tick {
+  margin: 0;
+}

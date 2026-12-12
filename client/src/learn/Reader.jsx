@@ -1,16 +1,18 @@
-import { topicGuides } from './paths'
+import { topicGuides, companyGuides } from './paths'
 import { drills } from './drills'
 import { guides, information } from './guides'
 import { useState } from 'react'
 import AdSlot from '../AdSlot'
 export default function Reader({ slug }) {
   const [search, set] = useState('')
+  const company = Object.keys(companyGuides).find((id) => companyGuides[id] === slug)
   if (slug === 'study-guides') {
     const list = Object.entries(guides).filter(([, items]) =>
       items.slice(0, 2).join(' ').toLowerCase().includes(search.toLowerCase().trim()),
     )
     return (
       <>
+        {__NETLIFY__ && <a href="/library">Browse the interview library →</a>}
         <label>
           Search study guides
           <input
@@ -33,7 +35,7 @@ export default function Reader({ slug }) {
       </>
     )
   }
-  const topic = Object.keys(topicGuides).find(key => topicGuides[key].includes(slug))
+  const topic = Object.keys(topicGuides).find((key) => topicGuides[key].includes(slug))
   const support = import.meta.env.VITE_CONTACT_EMAIL || ''
   const report = new URLSearchParams(location.search).get('post') || ''
   const guide = Object.hasOwn(guides, slug)
@@ -67,7 +69,10 @@ export default function Reader({ slug }) {
         </p>
       )}
       {slug === 'contact' && (
-        <a href="https://github.com/aamirjamil25999/interviewer-planner/issues/new" rel="noreferrer">
+        <a
+          href="https://github.com/aamirjamil25999/interviewer-planner/issues/new"
+          rel="noreferrer"
+        >
           Report a public issue on GitHub ↗
         </a>
       )}
@@ -80,6 +85,7 @@ export default function Reader({ slug }) {
         )}
         {topic && <a href={'/interview-questions/' + topic}>More questions on this topic</a>}
         <a href="/study-guides">All study guides</a>
+        {company && <a href={'/company/' + company}>Open company practice pack</a>}
         {guide && (
           <button className="text-btn" onClick={() => window.print()}>
             Print guide

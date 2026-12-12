@@ -1,5 +1,97 @@
 // Independent practice scenarios, not employer interview transcripts.
 export const guides = {
+  'wipro-interview-preparation': [
+    'Wipro interview preparation for freshers — QA and bug reports',
+    'Practise a testing interview with a lost application receipt. Write a reproducible report and decide what to check after the fix.',
+    'qa-bug',
+    [
+      [
+        'What would you record before reporting the bug?',
+        'A student sees “Application sent” but the receipt page stays blank. Record the test build, browser, account type, time and the smallest set of steps that reproduces the issue. Use a test record. Keep real student names, cookies and contact details out of screenshots.',
+      ],
+      [
+        'How would you write the report?',
+        'Try this summary. “On the mobile layout, opening a submitted application from History shows an empty receipt.” In the steps, submit a valid test application, close the confirmation, reopen History and select the same record. State the expected receipt number and the actual blank panel. Mention whether refreshing changes the result.',
+      ],
+      [
+        'What should you check before suggesting a fix?',
+        'Check whether the saved application exists and whether a receipt number was returned. If a number exists but the panel is empty, compare the page at a narrow and wide width. If the submission is missing, the student may need a recovery path. These findings change the impact you report.',
+      ],
+      [
+        'How would you verify the change?',
+        'Repeat the original steps on the affected browser. Try an application saved before the fix, an empty history and a second application with a different receipt. Confirm that each selection shows its own number and that an unavailable receipt displays a helpful message.',
+      ],
+    ],
+  ],
+  'accenture-interview-preparation': [
+    'Accenture interview preparation for freshers — accessible web forms',
+    'Turn a client request into testable acceptance criteria and explain how you would check the result with a keyboard.',
+    'css-a11y',
+    [
+      [
+        'How would you clarify “make our form easier”?',
+        'Ask which task fails most often and how the team knows. Suppose visitors abandon a course enquiry after entering a phone number with spaces. Agree on the formats the service can accept and which contact fields are actually required before changing the interface.',
+      ],
+      [
+        'What does a concrete acceptance criterion look like?',
+        '“When I enter a supported number with spaces and submit, I receive one confirmation. When I leave a required number empty, the form identifies the missing field, keeps my other answers and lets me correct it with a keyboard.” Prepare one valid example and one invalid example for each rule.',
+      ],
+      [
+        'How would you make the error understandable?',
+        'Keep a visible label and connect the error message to the field. Mark an invalid value with aria-invalid and reference the hint with aria-describedby. Explain what is wrong in words. After a failed submission, take the visitor to an error summary with links or to the first invalid field.',
+      ],
+      [
+        'How would you demonstrate the change to the client?',
+        'Start without a mouse, tab through the form and submit one invalid value. Read the error, correct it and show that the other values remain. Submit again and check the confirmation count. Ask the client to repeat the task on the smallest supported screen.',
+      ],
+    ],
+  ],
+  'cognizant-interview-preparation': [
+    'Cognizant interview preparation for freshers — API validation',
+    'Walk through a campus event registration from a React form to an API and explain what happens when two students claim the last seat.',
+    'ex-validation',
+    [
+      [
+        'Why check an event choice twice?',
+        'A student opens a registration form while a workshop is available. By the time they submit, registration has closed. The form can offer immediate guidance. The API must check the current event, deadline and eligibility at the time of the request.',
+      ],
+      [
+        'What belongs in the request?',
+        'For this example, send the event ID and chosen session. Read the student identity from the signed-in session on the server. Look up the event and the remaining capacity there. Return a field-specific message for a missing session and a separate response when no seat remains.',
+      ],
+      [
+        'What happens when two students apply together?',
+        'In one transaction, attempt to decrease the remaining count only if it is positive. Check that one row changed before inserting the registration. A unique student and event pair prevents duplicates. Roll the transaction back if the insert fails, otherwise a retry could consume an extra seat.',
+      ],
+      [
+        'How would you test a lost response?',
+        'Submit once, simulate a lost confirmation in a test environment and retry for the same student. Verify there is one registration and capacity decreased once. Let the student recover the existing receipt. Test a different student against the now full event as a separate case.',
+      ],
+    ],
+  ],
+  'capgemini-interview-preparation': [
+    'Capgemini interview preparation for freshers — Git and teamwork',
+    'Resolve a merge conflict in a grading tool and show how you would preserve the intent of two changes.',
+    'git-conflict',
+    [
+      [
+        'What caused the conflict?',
+        'One teammate changed a pass rule from greater than 40 to at least 40. Another changed the same function to display “Absent” for a missing mark. Both touched the return statement. A line conflict tells you where edits overlap, but it does not tell you which requirement to keep.',
+      ],
+      [
+        'How would you decide on the combined behavior?',
+        'Read the expected outputs in both changes and confirm the boundary with the team. Missing marks should display “Absent”. A real zero should fail. A score of 40 should pass. Handle a missing mark explicitly before the numeric comparison so a zero stays a real result.',
+      ],
+      [
+        'Which tests would you show in review?',
+        'Use a small table with inputs missing, 0, 39, 40 and 41. Expect Absent, Fail, Fail, Pass and Pass. Include an unexpected value such as a negative score and agree whether input validation belongs in the grading function or the caller.',
+      ],
+      [
+        'How do you finish the merge responsibly?',
+        'After resolving the file, review the combined diff, run the focused tests and then the wider suite. Check for leftover conflict markers. Tell the reviewers how both changes survived and ask the teammate who owns the new rule to verify the boundary.',
+      ],
+    ],
+  ],
   'self-introduction-for-interview': [
     'Self-introduction for a job interview with sample answers',
     'Practise a 30-second answer to “Tell me about yourself” and a longer version for a technical round. Both examples work without previous employment.',

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { brand, startingPoints } from './src/search.js'
-import { topicGuides } from './src/learn/paths.js'
+import { companyGuides, topicGuides } from './src/learn/paths.js'
 import { drills } from './src/learn/drills.js'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -8,6 +8,7 @@ import { pages, questions, topics, companies, findQuestion, practice } from './s
 
 import { publishing, indexable } from './publishing.js'
 import { guidePages, guides, information } from './src/learn/guides.js'
+import { workshops, starFields, letterFields, tasks } from './src/learn/workshops.js'
 import { tools, formulas } from './src/learn/tools.js'
 const { base, preview, client, adsTxt, google } = publishing(process.env)
 Object.assign(pages, guidePages)
@@ -99,6 +100,26 @@ function content(path) {
       '<a href="/study-guides">Study guides</a>'
     )
   }
+  if (Object.hasOwn(workshops, type)) {
+    if (type === 'interview-readiness')
+      return (
+        '<h2>Eight practice steps</h2><ol>' +
+        tasks
+          .map(
+            ([step, label, url]) =>
+              '<li>' + esc(step) + ' <a href="' + url + '">' + esc(label) + '</a></li>',
+          )
+          .join('') +
+        '</ol><p>Each step counts equally. This self-assessment cannot predict selection.</p>'
+      )
+    const fields = type === 'star-answer-builder' ? starFields : letterFields
+    return (
+      '<h2>Worked example</h2>' +
+      fields
+        .map(([title, example]) => '<h3>' + esc(title) + '</h3><p>' + esc(example) + '</p>')
+        .join('')
+    )
+  }
   if (Object.hasOwn(formulas, type))
     return formulas[type].map((x) => '<p>' + esc(x) + '</p>').join('')
   if (path === '/')
@@ -112,6 +133,9 @@ function content(path) {
         .join('') +
       '</ul><h2>Study resources</h2><ul>' +
       [
+        '/interview-readiness',
+        '/star-answer-builder',
+        '/cover-letter-generator',
         '/student-hub',
         '/study-guides',
         '/interview-questions',
@@ -161,6 +185,10 @@ function content(path) {
     links = id
       ? companies.find((c) => c.id === id).ids.map(practice)
       : companies.map((c) => '/company/' + c.id)
+  if (type === 'company') {
+    const reading = id ? [companyGuides[id]].filter(Boolean) : Object.values(companyGuides)
+    links.push(...reading.map((key) => '/' + key))
+  }
   if (type === 'interview-questions') {
     const related = id ? '<a href="/interview-questions">All topics</a>' : ''
     const reading = (topicGuides[id] || []).map((key) => link('/' + key)).join('')
@@ -234,7 +262,10 @@ if (base && !preview)
 await writeFile(
   'dist/robots.txt',
   'User-agent: *\nDisallow: /admin\nDisallow: /api/\n' +
-    (base && !preview ? 'Sitemap: ' + base + '/sitemap.xml\n' : ''),
+    (base && !preview ? 'Sitemap: ' + base + '/sitemap.xml\n' : '') +
+    (base && !preview && process.env.PLANNER_SITE === 'netlify'
+      ? 'Sitemap: ' + base + '/library/sitemap.xml\n'
+      : ''),
 )
 console.log(
   Object.keys(pages).length +

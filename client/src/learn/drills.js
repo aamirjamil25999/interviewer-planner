@@ -1,5 +1,49 @@
 // Each case has its own decision and explanation, visible even without JavaScript.
 export const drills = {
+  'wipro-interview-preparation': [
+    'Triage a second report',
+    'Two students report an empty receipt. One can open the receipt on desktop. The other has no entry in History.',
+    'What is the best first step?',
+    [
+      'Close the second report as a duplicate.',
+      'Compare the saved records and reproduction steps before grouping the reports.',
+      'Treat both as cosmetic defects.',
+    ],
+    1,
+    'The same symptom can come from a display problem or from an unsaved submission. Verify persistence first. The recovery steps and urgency differ for the two students.',
+  ],
+  'accenture-interview-preparation': [
+    'Review a form change',
+    'A student enters an unsupported phone format. A red border appears, with no text or focus change.',
+    'Which change gives the most useful correction?',
+    [
+      'Add a visible, linked message with an accepted example and focus the error.',
+      'Make the border thicker.',
+      'Clear all fields.',
+    ],
+    0,
+    'A linked message identifies the problem in words and explains the next action. Keep the other entries and verify that a keyboard user can reach the correction.',
+  ],
+  'cognizant-interview-preparation': [
+    'Trace a retry',
+    'A student receives a timeout after submitting. The database already contains their registration.',
+    'What should a repeated submission do?',
+    [
+      'Consume another seat.',
+      'Remove the first registration.',
+      'Return the existing result after confirming the signed-in student owns it.',
+    ],
+    2,
+    'A repeated request should leave the final state unchanged. Check the student and event together before returning the receipt, and test both the registration count and the available seats.',
+  ],
+  'capgemini-interview-preparation': [
+    'Find the missing test',
+    'A teammate checks only a missing mark and a score of 41. Both results are correct.',
+    'Which pair of inputs checks the two most likely mistakes?',
+    ['70 and 90', '0 and 40', '41 and 42'],
+    1,
+    'Zero catches an implementation that treats every falsy value as absent. Forty distinguishes a strict greater-than rule from an inclusive pass mark.',
+  ],
   'self-introduction-for-interview': [
     'Choose an opening for a support internship',
     'You helped students reset library accounts during orientation. A recruiter asks you to introduce yourself.',

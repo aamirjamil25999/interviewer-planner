@@ -1,0 +1,180 @@
+.studio {
+  color: var(--ink);
+  margin: 0 auto 48px;
+  width: 100%;
+  max-width: 1120px;
+  overflow-wrap: anywhere;
+}
+.demo-studio {
+  width: min(92%, 1120px);
+  margin: auto;
+  padding: 32px 0;
+}
+.studio h1 {
+  font:
+    560 clamp(32px, 4vw, 50px)/1.08 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 5px 0;
+}
+.studio h2 {
+  font:
+    560 28px/1.15 Fraunces,
+    Georgia,
+    serif;
+  margin: 4px 0;
+}
+.studio .panel {
+  margin: 0;
+  padding: clamp(16px, 3vw, 28px);
+  min-width: 0;
+}
+.studio small {
+  font-size: 14px;
+  color: var(--muted);
+  display: block;
+}
+.studio .sandbox {
+  background: var(--tint);
+  color: var(--green-deep);
+  padding: 14px 18px;
+  border-radius: 14px;
+}
+.studio-head,
+.studio-row,
+.studio .btn,
+.studio .tabs button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.studio-head {
+  justify-content: space-between;
+}
+.studio .tabs {
+  margin: 22px 0;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.studio .tabs button,
+.studio .entry {
+  padding: 12px 4px;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--muted);
+  font-weight: 500;
+}
+.studio .tabs button[aria-pressed='true'] {
+  color: var(--green-deep);
+  box-shadow: inset 0 -3px var(--green);
+}
+.studio .workbench {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2.5fr);
+  gap: 22px;
+  align-items: start;
+}
+.studio .entry {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.studio .entry small {
+  margin-top: 5px;
+}
+.studio .entry:hover,
+.studio .entry[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--green-deep);
+}
+.studio aside .btn {
+  width: 100%;
+  margin: 20px 0;
+  justify-content: center;
+}
+.studio aside {
+  max-height: 620px;
+  overflow: auto;
+}
+.studio fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+}
+.studio label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  margin: 16px 0 8px;
+}
+.studio input,
+.studio select,
+.studio textarea {
+  width: 100%;
+  min-width: 0;
+}
+.studio textarea,
+.studio article p {
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.studio-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.studio .snippet {
+  border-left: 3px solid var(--green);
+  padding: 8px 16px;
+  margin: 24px 0;
+}
+.studio .snippet strong {
+  font-size: 20px;
+  color: var(--green-deep);
+}
+.studio .snippet p {
+  font-size: 15px;
+  margin: 7px 0;
+}
+.studio .report-table {
+  overflow: auto;
+  max-height: 540px;
+}
+.studio table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+}
+.studio th,
+.studio td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.studio tr > :first-child {
+  text-align: left;
+  min-width: 165px;
+}
+@media (max-width: 720px) {
+  .studio .workbench,
+  .studio-pair {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .studio aside {
+    max-height: 220px;
+  }
+  .studio .tabs {
+    gap: 8px;
+  }
+  .studio .tabs button {
+    font-size: 14px;
+  }
+}
