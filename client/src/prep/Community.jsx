@@ -81,8 +81,8 @@ function Form({ post, parent, discussion }) {
         <textarea name="body" required minLength={15} maxLength={1800} rows={4} />
       </label>
       <small>
-        Published without your username. Avoid identifying or confidential details. Submissions remain
-        linked to your account internally.
+        Published without your username. Use your own words. Do not post copied tests, leaked questions
+        or identifying details. Submissions remain linked to your account internally.
       </small>
       <button className="btn primary">Submit for review</button>
     </form>
@@ -127,6 +127,9 @@ export function Stories({ user, login, discussion = false }) {
                 </h2>
                 <small>{discussion ? 'Community discussion' : s.outcome + ' · Community report'}</small>
                 <p>{s.body}</p>
+                <small>
+                  <a href={'/contact?post=' + encodeURIComponent(s.id)}>Report a concern</a>
+                </small>
                 <div className="row">
                   <button
                     className="text-btn"
@@ -183,7 +186,10 @@ export function Moderation() {
   return (
     <section className="panel">
       <h2>Community moderation</h2>
-      <p>Check for sensitive information, links and identifying details before publishing.</p>
+      <p>
+        Reject personal details, links, copied exam material, confidential hiring questions, misleading
+        claims and spam. Publish only original, constructive contributions.
+      </p>
       <p role="status">{message}</p>
       {items.map((i) => (
         <article key={i.id}>

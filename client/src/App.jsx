@@ -8,7 +8,16 @@ import { Navigation, route } from './prep/Nav'
 import { routes } from './student/routes'
 const Hub = lazy(() => import('./prep/Hub').then((m) => ({ default: m.Hub })))
 const Students = lazy(() => import('./student/Students'))
-const PublicTool = Object.hasOwn(routes, route.slice(1)) ? Students : Hub
+import { articles } from './learn/paths'
+import { tools } from './learn/tools'
+const Learn = lazy(() => import('./learn/Learn'))
+const slug = route.slice(1)
+const PublicTool =
+  Object.hasOwn(tools, slug) || articles.includes(slug)
+    ? Learn
+    : Object.hasOwn(routes, slug)
+      ? Students
+      : Hub
 import Home from './screens/Home'
 const Live = lazy(() => import('./screens/Live'))
 const Profile = lazy(() => import('./screens/Profile'))
@@ -316,6 +325,17 @@ export default function App() {
           <Report interviewId={interviewId} onHome={goHome} onRepeat={repeatInterview} />
         )}
       </Suspense>
+      {['home', 'tools'].includes(screen) && (
+        <footer className="siteLinks">
+          <strong>Interviewer Planner</strong>
+          <a href="/study-guides">Study guides</a>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+          <a href="/privacy">Privacy & cookies</a>
+          <a href="/terms">Terms</a>
+          <a href="/account-security">Account security</a>
+        </footer>
+      )}
     </div>
   )
 }

@@ -1,0 +1,72 @@
+import { readFile, readdir } from 'node:fs/promises'
+import { gzipSync } from 'node:zlib'
+import { join } from 'node:path'
+import assert from 'node:assert/strict'
+import { indexable, publishing, candidates } from './publishing.js'
+import { guides, information } from './src/learn/guides.js'
+import { drills } from './src/learn/drills.js'
+import { articles } from './src/learn/paths.js'
+import { tools } from './src/learn/tools.js'
+import { pages } from './src/prep/catalog.js'
+
+const { base, preview, adsTxt, client, google } = publishing(process.env)
+const files = await readdir('dist', { recursive: true })
+const entry = files.find((f) => /^assets\/index-.*\.js$/.test(f))
+const initial = gzipSync(await readFile(join('dist', entry))).length
+assert(initial < 70000, 'Review homepage bundle growth before release')
+console.log('Compressed JS entry in bytes', initial)
+const routes = new Set([
+  ...Object.keys(pages),
+  ...articles.map((k) => '/' + k),
+  ...Object.keys(tools).map((k) => '/' + k),
+])
+const sitemap = files.includes('sitemap.xml') ? await readFile('dist/sitemap.xml', 'utf8') : ''
+if (preview) assert.equal(sitemap, '')
+assert.equal(files.includes('ads.txt') ? await readFile('dist/ads.txt', 'utf8') : '', adsTxt)
+const sections = new Set()
+for (const key of candidates) assert(Object.hasOwn(guides, key))
+for (const [key, data] of Object.entries(guides)) {
+  assert(articles.includes(key))
+  assert(drills[key] && routes.has('/practice/' + data[2]))
+  for (const [, p] of data[3]) {
+    assert(!sections.has(p), 'Duplicate article section in ' + key)
+    sections.add(p)
+  }
+}
+for (const key of Object.keys(information)) assert(articles.includes(key))
+for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
+  const html = await readFile(join('dist', name), 'utf8')
+  assert(
+    !/googlesyndication\.com|adsbygoogle|connect\.facebook\.net|googletagmanager\.com/i.test(html),
+    'Unexpected advertising or tracking script in ' + name,
+  )
+  if (!name.endsWith('.html')) continue
+  const route = name === 'index.html' ? '/' : '/' + name.slice(0, -5)
+  assert(
+    !/guaranteed (job|placement|selection)|100% placement|leaked (papers|questions)|click (on )?(our |the )?ads/i.test(
+      html,
+    ),
+    'Review claim in ' + name,
+  )
+  assert.equal(html.includes('name="google-adsense-account"'), route === '/' && !!client)
+  assert.equal(html.includes('name="google-site-verification"'), route === '/' && !!google)
+  if (['/admin', '/offline'].includes(route)) {
+    assert(html.includes('noindex'))
+    continue
+  }
+  assert(routes.delete(route), name)
+  assert(html.includes('<h1>') && html.includes('name="description"'), name)
+  assert.equal(html.includes('content="noindex"'), preview || !indexable(route), name)
+  if (sitemap) assert.equal(sitemap.includes('<loc>' + base + route + '</loc>'), indexable(route), name)
+  for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) {
+    if (href.startsWith('/assets/') || href.includes('.')) continue
+    assert(
+      files.includes(href === '/' ? 'index.html' : href.slice(1) + '.html'),
+      'Broken internal route ' + href,
+    )
+  }
+}
+assert.equal(routes.size, 0)
+console.log(
+  'Checked static pages, sitemap, unique guide sections and ad-free build. This does not represent approval by an ad network.',
+)

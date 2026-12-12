@@ -167,9 +167,9 @@ function Exam() {
           <input value={name} maxLength={70} onChange={(e) => set(e.target.value)} />
         </label>
         <article className="sheet printable">
-          <h2>Practice certificate</h2>
+          <h2>Practice certificate · Self-assessment</h2>
           <h3>{name || 'Participant'}</h3>
-          <p>Completed a six-round placement simulation · {employer.name} practice set</p>
+          <p>Self-assessed placement simulation · Six rounds reviewed</p>
           <strong>
             {total}% · {dayKey()}
           </strong>

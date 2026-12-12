@@ -45,6 +45,9 @@ export function Navigation() {
             </a>
           ))}
           <a href="/daily-challenge">Daily challenge</a>
+          <a href="/study-guides">Study guides</a>
+          <a href="/cgpa-calculator">CGPA calculator</a>
+          <a href="/salary-calculator">Salary calculator</a>
         </div>
       </details>
     </nav>
@@ -76,6 +79,12 @@ export function Welcome() {
         Student hub <span>Resume builder, DSA sheet, placement tests and jobs</span>
         <ArrowRight size={18} />
       </a>
+      <div className="studyNav">
+        <a href="/study-guides">Study guides</a>
+        <a href="/placement-challenge">30-day challenge</a>
+        <a href="/cgpa-calculator">CGPA calculator</a>
+        <a href="/salary-calculator">Salary calculator</a>
+      </div>
       <div className="quick">
         {tools.map(([url, name, Icon]) => (
           <a key={url} href={url}>

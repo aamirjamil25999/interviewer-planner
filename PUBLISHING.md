@@ -1,0 +1,39 @@
+# Interviewer Planner · Domain aur ads launch checklist
+
+**Current decision** — Vercel preview sirf testing ke liye hai. Is build mein AdSense, Auto ads, Meta Pixel aur paid campaign off hain. Publisher approval, Google Search indexing aur ad campaign approval alag decisions hain. Koi automatic approval guarantee nahi hai.
+
+## 1. Domain lene se pehle
+
+- [ ] Final host ke rules check karo. [Vercel Fair Use](https://vercel.com/docs/limits/fair-use-guidelines) AdSense ko commercial use maanta hai. [Hobby terms](https://vercel.com/legal/terms) padho. Custom domain lagane se hosting plan ki restriction nahi badalti. Zero-budget testing mein ads off rakho.
+- [ ] Original exercises ko kisi subject expert se read aur solve karwao. Example code, outputs, dates aur answers verify karo. Draft, reviewer, sources aur update date ka record rakho. Build checks external plagiarism detect nahi karte.
+- [ ] TCS aur Infosys material ko independent preparation ke roop mein dikhao. Company affiliation, guaranteed placement, leaked papers, official certificate aur “100% ATS pass” jaise claims mat karo. [Google Publisher Policies](https://support.google.com/publisherpolicies/answer/10502938?hl=en) aur [dishonest behaviour](https://support.google.com/publisherpolicies/answer/10436828?hl=en) check karo.
+- [ ] Community posts aur replies publish karne se pehle personal information, spam, copyrighted tests aur confidential interviews check karo. Reports ke liye contact channel monitor karo. [Google UGC guidance](https://support.google.com/adsense/answer/1355699?hl=en)
+- [ ] Ek hi answer ko company ka naam badal kar dozens of pages par publish mat karo. [Replicated content](https://support.google.com/publisherpolicies/answer/11190248?hl=en) aur [Search spam policies](https://developers.google.com/search/docs/essentials/spam-policies) dekho.
+
+## 2. Public website taiyaar karna
+
+- [ ] Domain par valid HTTPS, one canonical origin aur working redirects verify karo. Vercel preview, temporary database aur real user accounts alag rakho. Production mein persistent DB, TLS trust, verified ADMIN_USER_IDS aur backup restore test zaroori hain.
+- [ ] About, Contact, Privacy aur Terms ko actual operator, support inbox, data retention, deletion workflow aur vendors ke hisaab se finalise karo. GitHub issues public hain. Personal details public issue mein mat maango. Set VITE_CONTACT_EMAIL to a monitored public support alias. Test the private channel before accepting real users.
+- [ ] Preview URLs ko campaign ya site review ke liye submit mat karo. Signed-out mobile se final page khol kar ad copy se landing page tak test karo. No login wall, broken redirect, forced download, fake urgency or empty page. Check the visible text with JavaScript off too.
+- [ ] Production build environment mein SITE_URL ko final HTTPS origin set karo. Search Console ka HTML verification token GOOGLE_SITE_VERIFICATION mein daalo, ya DNS verification use karo. Non-Vercel production builds ke liye SITE_ENV=production use karo. [Verify ownership](https://support.google.com/webmasters/answer/9008080?hl=en), phir /sitemap.xml submit karo. Search Console AdSense approval ka substitute nahi hai.
+- [ ] Run node --test tests/*.test.js and npm run build --prefix client. Inspect /robots.txt, canonical URLs, indexed pages and private pages. Review-only and session routes stay out of the sitemap. Preview pages include noindex. Search exclusions do not replace authentication or exempt pages from publisher review.
+- [ ] For a free manual performance check, use Chrome Lighthouse on mobile and inspect loading, layout movement and interaction latency with and without ads. The build checks compressed entry JS only. Ad scripts can make a previously fast page slow.
+
+## 3. Website par ads dikha kar earning
+
+- [ ] [AdSense eligibility](https://support.google.com/adsense/answer/9724?hl=en) check karo. Applicant 18+ ho, site par control aur original, useful material ho. Fixed traffic ya article count ko approval guarantee mat samjho.
+- [ ] Hosting commercial use allow karti ho tabhi COMMERCIAL_HOSTING_CONFIRMED=yes set karo. AdSense mein final website add karo. Account se mila real ca-pub ID ADSENSE_CLIENT mein set karo. Ye build-only settings hain. Preview mein ye apply nahi hoti.
+- [ ] Rebuild karke homepage ka google-adsense-account meta tag aur root /ads.txt verify karo. Generated DIRECT line sirf apne direct Google account ke liye hai. Google ke account instructions se compare karo. [Site review](https://support.google.com/adsense/answer/7584263?hl=en) aur [ads.txt](https://support.google.com/adsense/answer/12171612?hl=en) follow karo. Verification se ad delivery shuru nahi hoti.
+- [ ] Privacy notice mein actual ad vendors, cookies, data use, prior visits, choices aur opt-out links add karo. [Google disclosures](https://support.google.com/adsense/answer/1348695?hl=en) dekho. Applicable region aur age requirements review karo. EEA, UK aur Switzerland mein personalised ads ke liye [Google-certified CMP integrated with TCF](https://support.google.com/adsense/answer/13554116?hl=en) chahiye. Consent withdraw karne ka option test karo. Students ki age assume mat karo.
+- [ ] Approval aur consent setup ke baad separate implementation release karo. Candidate markers sirf React, Java aur internship guides ke article sections ke beech hain. Markers blank hain. Start with one clearly labelled “Advertisement” in a reserved area away from controls. Manual placements use karo. Sitewide auto ads aur overlays off rakho. Current CSP and build checks block ad scripts. Update narrowly for the reviewed vendor setup on isolated article documents. Keep scripts out of signed-in contexts, even after navigation. Never relax the entire app’s security policy.
+- [ ] Private CV, email, salary inputs, interviews, reports, login, account, admin, calculator forms, submit/download controls, offline pages aur community feeds ko ad-free rakho. Advertising tags ko user data, private URLs, interview answers ya profile details pass mat karo. [Ad placement](https://support.google.com/adsense/answer/1346295?hl=en) aur [inventory quality](https://support.google.com/publisherpolicies/answer/11112688?hl=en) dekho.
+- [ ] Khud ads click mat karo. Doston, XP, rewards, bots, traffic exchanges ya forced refresh se clicks/impressions mat badhao. [AdSense policies](https://support.google.com/adsense/answer/48182?hl=en) follow karo. Policy Center aur traffic quality monitor karo. Agar warning aaye, affected placement rok kar cause fix karo aur official review process use karo.
+
+## 4. Google Ads ya Meta se website promote karna
+
+Yeh paid acquisition hai. Ismein advertiser budget kharch karta hai. Abhi koi campaign create nahi hua.
+
+- [ ] A safe starting message is “Practise React interview questions with worked examples and a free quiz.” Link directly to /react-interview-questions on the final public domain. Validate the actual page before submitting.
+- [ ] Hiring ya job offer ka impression mat do. Real employment ads ke liye campaign create karte waqt applicable employment category aur targeting rules verify karo. Never target using individual interview results, CV content or salary entries.
+- [ ] Check the headline, creative, audience and landing page together. Show visitors and reviewers the same content. [Meta review process](https://www.facebook.com/business/ads/review-policy-guidelines), [Google Ads destinations](https://support.google.com/adspolicy/answer/6368661) and [misrepresentation](https://support.google.com/adspolicy/answer/6020955) apply independently of AdSense.
+- [ ] Before spending, confirm audience, daily budget, stop date, conversion goals and privacy controls. A custom domain alone does not guarantee ad approval.

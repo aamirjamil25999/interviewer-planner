@@ -78,6 +78,7 @@ export default function Auth({ initialMode = 'signup', purpose = '', onDone, onB
             required
           />
         </label>
+        {mode==='login'&&<a href="/account-security">Forgot password?</a>}
         {error && <p className="error">{error}</p>}
         <button className="btn primary" type="submit" disabled={busy}>
           {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Log in'}

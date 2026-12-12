@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { read, save, resumeReview } from '../prep/logic'
-import { safeLink } from './student'
+import { portfolio } from '../learn/metrics'
+import { download, safeLink } from './student'
 const fields = [
   'Full name',
   'Contact & portfolio',
@@ -109,6 +110,14 @@ function Resume({ onMock }) {
           >
             Print / Save PDF
           </button>
+          <button
+            className="btn"
+            disabled={!data['Full name']?.trim()}
+            onClick={() => download('portfolio.html', portfolio(data), 'text/html')}
+          >
+            Download portfolio website
+          </button>
+          <small>Includes all filled fields. Review contact details before sharing the HTML file.</small>
           <button className="btn" disabled={!cv} onClick={() => onMock(cv, '')}>
             Prepare mock
           </button>

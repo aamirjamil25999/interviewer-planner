@@ -41,6 +41,6 @@ export const routes = {
   ],
   'placement-papers': [
     'Placement papers',
-    'Rehearse common question patterns and revisit past rounds shared by students.',
+    'Find official exam archives and independent practice sets for placement preparation.',
   ],
 }

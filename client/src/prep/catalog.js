@@ -99,7 +99,7 @@ export const practice = (id) => '/practice/' + id
 export const pages = {
   '/': [
     'Interview practice for developers',
-    'Run a mock interview, check a resume or practise one question in English, Hindi or Hinglish.',
+    'Practise English mock interviews, check a resume or try HR questions in English, Hindi or Hinglish.',
   ],
   '/interview-questions': [
     'Interview questions',
@@ -128,7 +128,7 @@ export const pages = {
   '/coding-practice': ['Coding playground', 'Write JavaScript and test it in a browser sandbox.'],
   '/interview-experiences': [
     'Interview experiences',
-    'Read community notes and share your own interview experience anonymously after moderation.',
+    'Read community notes and submit your own experience for review without displaying your username.',
   ],
   '/campus': [
     'Placement groups',

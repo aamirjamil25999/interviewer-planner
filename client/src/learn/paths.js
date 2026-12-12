@@ -1,0 +1,16 @@
+export const articles = [
+  'tcs-interview-questions',
+  'infosys-interview-questions',
+  'react-interview-questions',
+  'java-interview-questions',
+  'hr-interview-questions-for-freshers',
+  'mba-interview-questions',
+  'bca-interview-questions',
+  'semester-roadmap',
+  'internship-preparation',
+  'interview-cheat-sheet',
+  'about',
+  'privacy',
+  'terms',
+  'contact',
+]

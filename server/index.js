@@ -1,3 +1,4 @@
+import { accountRoutes } from './account.js'
 import { publicInterview, averageScore } from './interviewView.js'
 import { loadEnv } from './env.js'
 import { community } from './community.js'
@@ -73,6 +74,7 @@ function publicUser(row) {
   const goal = GOALS.find((item) => item.id === row.goal_id)
   return {
     id: row.id,
+    verified: Boolean(row.verified_at),
     email: row.email,
     name: row.name,
     roleId: row.role_id || '',
@@ -120,11 +122,15 @@ async function requireUser(req, res) {
 }
 
 app.use('/api', (req, res, next) => {
-  if (['/health', '/meta', '/cv'].includes(req.path) || (req.path === '/auth/me' && !readToken(req)))
+  if (
+    ['/health', '/meta', '/cv', '/auth/settings'].includes(req.path) ||
+    (req.path === '/auth/me' && !readToken(req))
+  )
     return next()
   if (temporary && req.path === '/activity') return res.sendStatus(204)
   ready().then(() => next(), next)
 })
+accountRoutes(api, { requireUser, clearSession })
 community(app, { q, one, many, requireUser, publicUser })
 
 api.get('/api/health', (_req, res) => {
@@ -132,6 +138,7 @@ api.get('/api/health', (_req, res) => {
 })
 
 api.get('/api/meta', (_req, res) => {
+  res.set('Cache-Control', 'public, max-age=300, s-maxage=1800')
   res.json({
     skills: SKILL_LIST,
     roles: ROLES,
@@ -193,7 +200,7 @@ api.post('/api/auth/signup', async (req, res) => {
   if (name.length < 2 || name.length > 80) {
     return res.status(400).json({ error: 'Name must be between 2 and 80 characters.' })
   }
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length > 254 || /[,;<>]/.test(email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: 'Enter a valid email address.' })
   }
   if (password.length < 8 || password.length > 256) {
@@ -504,22 +511,20 @@ api.post('/api/interviews', async (req, res) => {
 
   try {
     await insertInterview(interview, storedQuestions)
-    res
-      .status(201)
-      .json(
-        publicInterview({
-          ...interview,
-          status: 'in_progress',
-          summary: null,
-          questions: storedQuestions.map((item) => ({
-            ...item,
-            isFollowUp: false,
-            answer: null,
-            score: null,
-            feedback: null,
-          })),
-        }),
-      )
+    res.status(201).json(
+      publicInterview({
+        ...interview,
+        status: 'in_progress',
+        summary: null,
+        questions: storedQuestions.map((item) => ({
+          ...item,
+          isFollowUp: false,
+          answer: null,
+          score: null,
+          feedback: null,
+        })),
+      }),
+    )
   } catch (error) {
     console.error('Interview creation failed')
     res.status(500).json({ error: 'Could not start the interview.' })

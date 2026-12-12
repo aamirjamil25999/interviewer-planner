@@ -4,7 +4,6 @@ import { SKILL_LABELS } from '../meta'
 import Scorecard from '../prep/Scorecard'
 import {record} from '../prep/logic'
 import {findQuestion} from '../prep/catalog'
-import AdSlot from '../AdSlot'
 import { rememberOpenInterview, rememberProgress } from '../setupStore'
 
 export default function Report({ interviewId, onHome, onRepeat }) {
@@ -99,7 +98,6 @@ export default function Report({ interviewId, onHome, onRepeat }) {
       </section>
 
       {!pending && <Scorecard score={score}/>}
-      <AdSlot />
       {error && <p className="error">{error}</p>}
       {pending && (
         <p className="error">This mock is still in progress. Scores below are only for the answers you gave.</p>

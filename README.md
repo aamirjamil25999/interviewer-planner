@@ -55,3 +55,11 @@ Open /student-hub for the dashboard. Roadmaps, DSA revision flags, quiz activity
 - Production assets are served from this origin. The CSP pins the inline theme bootstrap, allows the local coding worker and permits connections to GitHub. Optional third-party ads remain blocked. Recalculate the hash after editing the boot script.
 
 Run npm ci at the root and npm ci --prefix client. Run node --test tests/*.test.js and npm run build --prefix client. The preview integration test binds a loopback port and uses an ephemeral database.
+
+## Study library and publishing checks
+
+Open /study-guides for independent cases with answer explanations. The hub links to a weighted CGPA calculator, fixed pay estimate, 30-day challenge, weekly progress printout, quiz links, scripted discussions and a disposable local SQL playground. Download a standalone portfolio from the resume builder. The manifest and service worker support an offline revision document after visiting the hub. No account API response is placed in the offline cache.
+
+The preview stays ad-free. An article placement marker is inert. The build checks links, editorial duplication, selected marketing phrases, verification metadata, the initial JS budget and advertising scripts. Run npm run build --prefix client after editing material. See [Publishing checklist](PUBLISHING.md) before connecting any domain, campaigns or publisher account.
+
+The /account-security screen supports revoking other sessions. Verification and password recovery are optional. They require a site origin, a private SMTP configuration and ENABLE_ACCOUNT_MAIL=true on the server. They are disabled on Vercel previews. Tokens are stored as hashes, expire in 20 minutes and are single use. Configure a real return address and test deliverability, abuse limits and domain authentication in a separate staging environment before enabling mail. No external email is sent by the automated tests.

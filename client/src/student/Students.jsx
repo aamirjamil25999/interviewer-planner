@@ -1,6 +1,14 @@
 import { lazy, useState } from 'react'
 import {
   ArrowUpRight,
+  Calculator,
+  IndianRupee,
+  BookOpenCheck,
+  Database,
+  ChartColumn,
+  CalendarDays,
+  Trophy,
+  MessageCircle,
   FileText,
   Braces,
   Timer,
@@ -26,7 +34,16 @@ const Career = lazy(() => import('./Career'))
 const Exam = lazy(() => import('./Exam'))
 const Jobs = lazy(() => import('./Jobs'))
 const Stories = lazy(() => import('../prep/Community').then((m) => ({ default: m.Stories })))
+import { tools } from '../learn/tools'
 const icons = {
+  'study-guides': BookOpenCheck,
+  'salary-calculator': IndianRupee,
+  'cgpa-calculator': Calculator,
+  'sql-lab': Database,
+  'weekly-report': ChartColumn,
+  'placement-challenge': CalendarDays,
+  'quiz-battle': Trophy,
+  'conversation-lab': MessageCircle,
   'resume-builder': FileText,
   'dsa-sheet': Braces,
   'placement-test': Timer,
@@ -78,6 +95,18 @@ function Dashboard() {
   const jobs = read('applications'),
     weak = misses(entries)
   const groups = [
+    [
+      'Study & track',
+      [
+        'study-guides',
+        'placement-challenge',
+        'weekly-report',
+        'quiz-battle',
+        'sql-lab',
+        'conversation-lab',
+      ],
+    ],
+    ['Student calculators', ['cgpa-calculator', 'salary-calculator']],
     [
       'Prepare for placements',
       ['placement-test', 'dsa-sheet', 'revision', 'placement-papers', 'speaking', 'interview-tomorrow'],
@@ -133,7 +162,7 @@ function Dashboard() {
       </section>
       <div className="studentStats">
         {[
-          [readiness === null ? '—' : readiness + '%', 'Recent practice average', 'interview-planner'],
+          [readiness === null ? '—' : readiness + '%', 'Recent practice average', 'weekly-report'],
           [
             new Set(entries.filter((e) => e.id.startsWith('code-') && e.score === 100).map((e) => e.id))
               .size,
@@ -154,7 +183,7 @@ function Dashboard() {
           <h2>{title}</h2>
           <div className="toolgrid">
             {ids.map((key) => {
-              const [label, info] = routes[key],
+              const [label, info] = routes[key] || tools[key],
                 Icon = icons[key]
               return (
                 <a key={key} href={'/' + key}>
@@ -181,7 +210,8 @@ function Dashboard() {
         </section>
       ))}
       <small>
-        Practice activity, plans and applications are stored in this browser. Use a personal device.
+        <a href="/offline">Offline revision pack</a> · Practice activity, plans and applications are
+        stored in this browser. Use a personal device.
       </small>
     </>
   )

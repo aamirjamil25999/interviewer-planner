@@ -24,7 +24,7 @@ function postgres(value) {
 }
 const pool = temporary ? null : postgres(url)
 let memory
-export { q, one, many }
+export { q, one, many, withTx }
 
 function sql(text) {
   let index = 0
@@ -82,7 +82,7 @@ async function initialize() {
     const { PGlite } = await import('@electric-sql/pglite')
     memory = await PGlite.create()
   }
-  return one("SELECT to_regclass('interviews_by_member_date') AS installed").then((row) =>
+  return one("SELECT to_regclass('account_links') AS installed").then((row) =>
     row.installed
       ? null
       : q(`
@@ -201,6 +201,15 @@ async function initialize() {
     CREATE INDEX IF NOT EXISTS questions_by_interview ON questions(interview_id,position);
     CREATE INDEX IF NOT EXISTS stories_by_state ON prep_stories(status,created DESC);
     CREATE INDEX IF NOT EXISTS interviews_by_member_date ON interviews(user_id,created_at DESC);
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ;
+    CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions(user_id);
+    CREATE TABLE IF NOT EXISTS account_links(
+      member TEXT REFERENCES users(id) ON DELETE CASCADE,
+      purpose TEXT CHECK(purpose IN ('verify','reset')),
+      digest TEXT NOT NULL UNIQUE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      PRIMARY KEY(member,purpose)
+    );
   `),
         ),
   )

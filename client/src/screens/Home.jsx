@@ -4,14 +4,13 @@ import { LEVELS, ROUNDS, SKILL_LABELS } from '../meta'
 import {Welcome} from '../prep/Nav'
 import {ROLES as roleOptions} from '../../../server/roles.js'
 import {companies,tracks} from '../prep/options'
-import AdSlot from '../AdSlot'
 import { guestTrend, loadOpenInterview, loadSetup, rememberOpenInterview, saveSetup } from '../setupStore'
 
 const STEPS = [
   {
     n: '01',
     title: 'Set the role',
-    body: 'Pick Frontend, Backend, Cloud, QA, or another role. Experience and goal decide how deep the questions go.',
+    body: 'Pick Frontend, Backend, Cloud, QA, or another role. Select a difficulty level and a practice round.',
   },
   {
     n: '02',
@@ -21,7 +20,7 @@ const STEPS = [
   {
     n: '03',
     title: 'Answer live',
-    body: 'Speak in Chrome or type. You can fix the transcript before you submit. Each mock is a new set of questions.',
+    body: 'Speak in Chrome or type. You can fix the transcript before you submit. Questions can repeat so you can practise a better answer.',
   },
   {
     n: '04',
@@ -41,11 +40,11 @@ const SHAPES = [
   },
   {
     title: 'Experience',
-    body: 'Fresher through 8+ years. A fresher gets clearer prompts. A senior round expects tradeoffs and production cases.',
+    body: 'Fresher through 8+ years. Choose a level that fits your current confidence with the role.',
   },
   {
     title: 'Goal',
-    body: 'Get hired, switch roles, a promotion, campus placement, or daily practice. The tone follows that goal.',
+    body: 'Get hired, switch roles, a promotion, campus placement, or daily practice. Choose a goal to focus your practice.',
   },
   {
     title: 'CV and projects',
@@ -53,7 +52,7 @@ const SHAPES = [
   },
   {
     title: 'Level',
-    body: 'Beginner is 5 questions, intermediate is 6, advanced is 7. Pick this on the way in. It does not have to match your years.',
+    body: 'Level changes the starting questions and their difficulty. Pick this on the way in. It does not have to match your years.',
   },
 ]
 
@@ -83,7 +82,7 @@ const READ = [
   },
   {
     title: 'Do not memorize a bank',
-    body: 'The next mock will not repeat the same prompts. Practice explaining. After the score, use the study links on the topics you missed.',
+    body: 'Retry a difficult prompt and explain your approach in your own words. After the score, use the study links on the topics you missed.',
   },
 ]
 
@@ -361,7 +360,6 @@ export default function Home({ booting, user, onStart, onEditProfile, onOpen, on
         {error && <p className="error">{error}</p>}
       </section>
 
-      <AdSlot />
 
       {!!trend.overall?.length && (
         <section className="panel">
@@ -512,7 +510,7 @@ export default function Home({ booting, user, onStart, onEditProfile, onOpen, on
             <h3>Study after, not during</h3>
             <p>
               Missed topics link to W3Schools, GeeksforGeeks, or Javatpoint so you can revise the idea.
-              Those sites are for reading. The mock questions are written for your profile.
+              Those sites are for reading. Mock questions come from our practice bank by default.
             </p>
           </article>
         </div>

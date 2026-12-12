@@ -120,13 +120,15 @@ function Revision() {
               <a
                 key={e.id}
                 href={
-                  e.id.startsWith('code-')
-                    ? '/dsa-sheet?task=' + encodeURIComponent(e.id.slice(5))
-                    : e.id === 'aptitude'
-                      ? '/aptitude'
-                      : /^[a-f0-9-]{36}$/.test(e.id) || e.id.startsWith('Mock · ')
-                        ? '/?skill=' + encodeURIComponent(e.skill) + '#practice'
-                        : '/placement-test'
+                  e.id.startsWith('Quiz · ')
+                    ? '/quiz-battle?topic=' + encodeURIComponent(e.skill)
+                    : e.id.startsWith('code-')
+                      ? '/dsa-sheet?task=' + encodeURIComponent(e.id.slice(5))
+                      : e.id === 'aptitude'
+                        ? '/aptitude'
+                        : /^[a-f0-9-]{36}$/.test(e.id) || e.id.startsWith('Mock · ')
+                          ? '/?skill=' + encodeURIComponent(e.skill) + '#practice'
+                          : '/placement-test'
                 }
               >
                 {/^[a-f0-9-]{36}$/.test(e.id) ? 'Mock · ' + e.skill : e.id.replace(/^code-/, '')} ·{' '}

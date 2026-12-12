@@ -62,4 +62,30 @@ test('isolated preview sessions and write protections', async (t) => {
   assert.equal((await request('auth/me', null, 200, session)).data.user, null)
   const login = await request('auth/login', registration, 200)
   assert.equal(login.data.user.email, registration.email)
+
+  const active = { cookie: login.cookie.split(';')[0] }
+  const second = await request('auth/login', registration, 200)
+  await request('auth/revoke-others', {}, 200, active)
+  assert.equal(
+    (await request('auth/me', null, 200, { cookie: second.cookie.split(';')[0] })).data.user,
+    null,
+  )
+  assert.equal((await request('auth/me', null, 200, active)).data.user.id, login.data.user.id)
+  await request('auth/send-link', { purpose: 'verify' }, 503, active)
+  const { issue, redeem } = await import('../server/account.js')
+  let link
+  const fake = async (address, purpose, token) => {
+    link = token
+  }
+  await issue(login.data.user, 'verify', fake)
+  assert(link)
+  assert.equal(await redeem(link, 'verify', '', 'other'), false)
+  assert.equal(await redeem(link, 'verify', '', login.data.user.id), true)
+  assert.equal((await request('auth/me', null, 200, active)).data.user.verified, true)
+  await issue(login.data.user, 'reset', fake)
+  const password = randomUUID()
+  assert.equal(await redeem(link, 'reset', password), true)
+  assert.equal(await redeem(link, 'reset', password), false)
+  assert.equal((await request('auth/me', null, 200, active)).data.user, null)
+  await request('auth/login', { ...registration, password }, 200)
 })
