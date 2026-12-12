@@ -116,9 +116,9 @@ export function useRunner() {
     }
     setBusy(true)
     current.current = worker
-    const timer = setTimeout(
-      () => finish({ error: 'Execution timed out.' }),
-      language === 'js' ? 7000 : 15000,
+    let timer = setTimeout(
+      () => finish({ error: 'Runner download timed out. Check your connection and retry.' }),
+      30000,
     )
     function finish(data) {
       clearTimeout(timer)
@@ -130,7 +130,14 @@ export function useRunner() {
       if (data.results) onDone?.(data.results)
     }
     worker.onerror = () => finish({ error: 'Runner unavailable. Reload and try again.' })
-    worker.onmessage = (e) => finish(e.data)
+    worker.onmessage = ({ data }) => {
+      if (!data.ready) return finish(data)
+      clearTimeout(timer)
+      timer = setTimeout(
+        () => finish({ error: 'Execution timed out.' }),
+        language === 'js' ? 7000 : 15000,
+      )
+    }
     worker.postMessage({ code, cases, language })
   }
   return {

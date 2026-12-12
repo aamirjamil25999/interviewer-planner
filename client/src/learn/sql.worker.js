@@ -5,6 +5,7 @@ self.onmessage = async ({ data: { sql, index } }) => {
   let db
   try {
     const SQL = await init({ locateFile: () => sqlWasm })
+    self.postMessage({ ready: true })
     db = new SQL.Database()
     db.run(setup)
     self.postMessage(query(db, sql, index))

@@ -1,12 +1,16 @@
+import { getQuickJS } from 'quickjs-emscripten'
 import { grade } from './sandbox.js'
 async function interpreter(language) {
   switch (language) {
     case 'py':
       return (
-        (await import('skulpt/dist/skulpt.min.js?raw')).default +
-        '\n' +
-        (await import('skulpt/dist/skulpt-stdlib.js?raw')).default
+        await Promise.all([
+          import('skulpt/dist/skulpt.min.js?raw'),
+          import('skulpt/dist/skulpt-stdlib.js?raw'),
+        ])
       )
+        .map((m) => m.default)
+        .join('\n')
     case 'ts':
       return (await import('../../node_modules/.practice/Sucrase.txt?raw')).default
     case 'cpp':
@@ -23,7 +27,9 @@ async function interpreter(language) {
 }
 self.onmessage = async ({ data: { code, cases, language = 'js' } }) => {
   try {
-    self.postMessage({ results: await grade(language, code, cases, await interpreter(language)) })
+    const [runtime] = await Promise.all([interpreter(language), getQuickJS()])
+    self.postMessage({ ready: true })
+    self.postMessage({ results: await grade(language, code, cases, runtime) })
   } catch (e) {
     self.postMessage({ error: String(e?.message || e).slice(0, 250) })
   }

@@ -9,10 +9,19 @@ export default function Lab() {
     pending = useRef()
   useEffect(() => () => pending.current?.(), [])
   function run() {
-    B(true)
     R(null)
-    const worker = new Worker(new URL('./sql.worker.js', import.meta.url), { type: 'module' })
-    const id = setTimeout(() => finish({ error: 'Timed out. Try a smaller query.' }), 8000)
+    let worker
+    try {
+      worker = new Worker(new URL('./sql.worker.js', import.meta.url), { type: 'module' })
+    } catch {
+      R({ error: 'This browser could not start the SQL worker.' })
+      return
+    }
+    B('loading')
+    let id = setTimeout(
+      () => finish({ error: 'SQL download timed out. Check your connection and retry.' }),
+      30000,
+    )
     function stop() {
       worker.terminate()
       clearTimeout(id)
@@ -24,7 +33,12 @@ export default function Lab() {
       R(data)
       if (data.passed) record('SQL exercise ' + (index + 1), 100, 'sql')
     }
-    worker.onmessage = (e) => finish(e.data)
+    worker.onmessage = ({ data }) => {
+      if (!data.ready) return finish(data)
+      clearTimeout(id)
+      B('running')
+      id = setTimeout(() => finish({ error: 'Timed out. Try a smaller query.' }), 8000)
+    }
     worker.onerror = () =>
       finish({ error: 'Could not load the local SQL engine. Reload and try again.' })
     worker.postMessage({ sql, index })
@@ -36,7 +50,7 @@ export default function Lab() {
           Exercise
           <select
             value={index}
-            disabled={busy}
+            disabled={!!busy}
             onChange={(e) => {
               I(+e.target.value)
               S('SELECT * FROM applicants')
@@ -56,16 +70,27 @@ export default function Lab() {
           className="code"
           rows={6}
           value={sql}
-          disabled={busy}
+          disabled={!!busy}
           maxLength={3000}
           onChange={(e) => {
             S(e.target.value)
             R(null)
           }}
         />
-        <button className="btn primary" disabled={busy} onClick={run}>
-          {busy ? 'Running…' : 'Run query'}
+        <button className="btn primary" disabled={!!busy} onClick={run}>
+          {busy === 'loading' ? 'Loading SQL engine…' : busy ? 'Running…' : 'Run query'}
         </button>
+        {busy && (
+          <button
+            className="text-btn"
+            onClick={() => {
+              pending.current?.()
+              B(false)
+            }}
+          >
+            Stop
+          </button>
+        )}
         {result?.error ? (
           <p role="alert">{result.error}</p>
         ) : (
