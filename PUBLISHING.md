@@ -37,3 +37,10 @@ Yeh paid acquisition hai. Ismein advertiser budget kharch karta hai. Abhi koi ca
 - [ ] Hiring ya job offer ka impression mat do. Real employment ads ke liye campaign create karte waqt applicable employment category aur targeting rules verify karo. Never target using individual interview results, CV content or salary entries.
 - [ ] Check the headline, creative, audience and landing page together. Show visitors and reviewers the same content. [Meta review process](https://www.facebook.com/business/ads/review-policy-guidelines), [Google Ads destinations](https://support.google.com/adspolicy/answer/6368661) and [misrepresentation](https://support.google.com/adspolicy/answer/6020955) apply independently of AdSense.
 - [ ] Before spending, confirm audience, daily budget, stop date, conversion goals and privacy controls. A custom domain alone does not guarantee ad approval.
+
+## Netlify deployment
+
+- Production builds for interviewplanner.top use the public AdSense publisher ID in netlify.toml. The meta tag and ads.txt verify ownership only. The build rejects ad scripts. After approval, review consent, privacy disclosures, CSP and each placement before enabling ad delivery.
+- Set DATABASE_URL through Netlify project settings for production only. Reserve existing ADMIN_EMAILS. Never include database URLs in the repository, client variables or logs. Keep untrusted deploys isolated from secrets.
+- Preview builds omit the sitemap, include noindex, disable mail and external AI, and use temporary storage unless PREVIEW_DATABASE_URL points to a separate test database.
+- Check /api/health, /api/stories, /student-hub, /sitemap.xml, /ads.txt and a guest mock before changing DNS. Retain Search Console TXT and any mail records. If needed restore the previous apex A record and www CNAME.

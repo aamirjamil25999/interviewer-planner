@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 export function loadEnv() {
+  if (process.env.PLANNER_NETLIFY) return
   const file = path.join(import.meta.dirname, '.env')
   if (!fs.existsSync(file)) return
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {

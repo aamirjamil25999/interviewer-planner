@@ -1,3 +1,4 @@
+import { hosted } from './runtime.js'
 import { accountRoutes } from './account.js'
 import { publicInterview, averageScore } from './interviewView.js'
 import { loadEnv } from './env.js'
@@ -55,7 +56,7 @@ function readToken(req, name = COOKIE) {
   const token = part?.slice(name.length + 1)
   return /^[a-f0-9]{64}$/.test(token) ? token : ''
 }
-const cookieOptions = { httpOnly: true, secure: Boolean(process.env.VERCEL), sameSite: 'lax', path: '/' }
+const cookieOptions = { httpOnly: true, secure: hosted, sameSite: 'lax', path: '/' }
 function writeSession(res, token) {
   res.cookie(COOKIE, token, { ...cookieOptions, maxAge: SESSION_MS })
 }
@@ -653,10 +654,9 @@ api.post('/api/interviews/:id/answers', async (req, res) => {
 app.use(onError)
 export default app
 
-if (!process.env.VERCEL) {
-  await ready()
+if (!hosted) {
   const port = process.env.PORT || 4000
-  app.listen(port, () => {
-    console.log(`interview api on http://localhost:${port}`)
+  ready().then(() => {
+    app.listen(port, () => console.log(`interview api on http://localhost:${port}`))
   })
 }

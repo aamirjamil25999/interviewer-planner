@@ -1,9 +1,10 @@
+import { hosted, isPreview } from './runtime.js'
 import { studyLinks, SKILL_LIST } from './questions.js'
 
 const DEVANAGARI = /[\u0900-\u097F]/
 
 function localModel(){
-  return !process.env.VERCEL && process.env.LOCAL_MODEL
+  return !hosted && process.env.LOCAL_MODEL
 }
 
 function modelName() {
@@ -12,7 +13,7 @@ function modelName() {
 }
 
 export function aiEnabled() {
-  if(process.env.VERCEL_ENV==='preview')return false
+  if(isPreview())return false
   return Boolean(localModel()) || process.env.ENABLE_EXTERNAL_AI === 'true' && Boolean(process.env.GROQ_API_KEY)
 }
 

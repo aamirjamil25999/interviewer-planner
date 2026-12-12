@@ -1,3 +1,4 @@
+import { hosted } from './runtime.js'
 import express from 'express'
 
 const windows = new Map()
@@ -7,14 +8,15 @@ export function protection(app) {
     res.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' })
     if (['GET', 'HEAD'].includes(req.method)) return next()
     const origin = req.get('origin')
-    const protocol = process.env.VERCEL ? 'https' : req.protocol
+    const protocol = hosted ? 'https' : req.protocol
     if (
       (origin && origin !== protocol + '://' + req.get('host')) ||
       req.get('sec-fetch-site') === 'cross-site'
     )
       return res.status(403).json({ error: 'Use this site to submit changes.' })
     if (!req.is('application/json')) return res.status(415).json({ error: 'JSON required.' })
-    const ip = (process.env.VERCEL && req.get('x-real-ip')) || req.socket.remoteAddress
+    const ip = (process.env.PLANNER_NETLIFY && req.get('x-nf-client-connection-ip')) ||
+      (process.env.VERCEL && req.get('x-real-ip')) || req.socket.remoteAddress
     const bucket = req.path.toLowerCase().split('/')[1]
     const limit = bucket === 'auth' ? 15 : bucket === 'cv' ? 6 : 90
     const now = Date.now()

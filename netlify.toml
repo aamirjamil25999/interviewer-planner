@@ -1,0 +1,22 @@
+[build]
+  command = "npm ci --prefix client && node netlify/build.mjs"
+  publish = "client/dist"
+  functions = "netlify/generated"
+
+[build.environment]
+  NODE_VERSION = "22"
+  SITE_URL = "https://interviewplanner.top"
+
+[context.production.environment]
+  ADSENSE_CLIENT = "ca-pub-4106042860019255"
+  COMMERCIAL_HOSTING_CONFIRMED = "yes"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["@electric-sql/pglite", "pg", "unpdf", "nodemailer", "express", "serverless-http"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
