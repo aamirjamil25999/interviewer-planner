@@ -19,7 +19,9 @@ function adsTxt() {
 
 export default defineConfig({
   plugins: [react(), adsTxt()],
+  worker: { format: "es" },
   server: {
+    fs: { allow: ['.', '../server/questions.js'] },
     host: '127.0.0.1',
     port: 5173,
     strictPort: true,

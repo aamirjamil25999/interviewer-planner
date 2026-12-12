@@ -140,7 +140,7 @@ function c(label, aliases, fix, weight = 1) {
   return { label, aliases, fix, weight }
 }
 
-const BANK = [
+export const BANK = [
   {
     id: 'js-types',
     skill: 'javascript',

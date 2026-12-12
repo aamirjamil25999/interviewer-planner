@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { createInterview, getInterview, getMeta, getProgress, listInterviews } from '../api'
 import { LEVELS, ROUNDS, SKILL_LABELS } from '../meta'
+import {Welcome} from '../prep/Hub'
+import {companies} from '../prep/catalog'
+import {tracks} from '../prep/logic'
 import AdSlot from '../AdSlot'
 import { guestTrend, loadOpenInterview, loadSetup, rememberOpenInterview, saveSetup } from '../setupStore'
 
@@ -98,24 +101,30 @@ function when(iso) {
 }
 
 export default function Home({ user, onStart, onEditProfile, onOpen, onContinue, onPractice, onSignUp, onLogin }) {
+  const params = new URLSearchParams(location.search)
+  const target = params.get('company')
+  const pack = companies.find(c=>c.id===target)
+  const track = params.get('track')
+  const skills = Object.hasOwn(tracks, track) ? tracks[track] : null
+  const focus = params.get('skill')
   const ready = Boolean(user?.profileReady)
   const saved = loadSetup()
   const [meta, setMeta] = useState({ roles: [] })
   const [items, setItems] = useState([])
   const [error, setError] = useState('')
   const [level, setLevel] = useState(saved?.level || 'intermediate')
-  const [round, setRound] = useState(saved?.round || user?.roundId || 'technical')
-  const [company, setCompany] = useState(saved?.company || user?.company || '')
+  const [round, setRound] = useState(ROUNDS.find(r=>r.id===params.get('round'))?.id || (skills?'technical':null) || saved?.round || user?.roundId || 'technical')
+  const [company, setCompany] = useState(pack?.name || target?.slice(0,60) || saved?.company || user?.company || '')
   const [trend, setTrend] = useState(ready ? { overall: [], skills: [] } : guestTrend())
   const [draft, setDraft] = useState(() => ({
     candidateName: saved?.candidateName || '',
-    roleId: saved?.roleId || 'frontend',
+    roleId: skills?'other':saved?.roleId || 'frontend',
     role: saved?.role || 'Frontend Developer',
-    customRole: saved?.customRole || '',
+    customRole: skills?track+' Developer':saved?.customRole || '',
     experienceId: saved?.experienceId || '1',
     goal: saved?.goal || 'job',
     jobDescription: saved?.jobDescription || user?.jobDescription || '',
-    skills: saved?.skills || ['htmlcss', 'javascript', 'react'],
+    skills: skills || saved?.skills || ['htmlcss', 'javascript', 'react'],
     cvText: saved?.cvText || '',
   }))
   const [busy, setBusy] = useState(false)
@@ -159,6 +168,10 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onContinue,
       })
   }, [user?.id])
 
+  useEffect(()=>{
+    if(location.hash==='#practice')document.getElementById('practice')?.scrollIntoView()
+  },[])
+  const focusSkills=round==='technical' && Object.hasOwn(SKILL_LABELS,focus) && !['screen','behavioral'].includes(focus)?[focus]:undefined
   async function start() {
     setBusy(true)
     setError('')
@@ -167,6 +180,7 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onContinue,
         level,
         round,
         company: company.trim(),
+        focusSkills: focusSkills || (round==="technical"?skills:undefined),
         jobDescription: user.jobDescription || '',
       })
       onStart(interview)
@@ -202,6 +216,7 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onContinue,
       level,
       round,
       company: company.trim(),
+      focusSkills,
       jobDescription: draft.jobDescription,
       skills: draft.skills,
       cvText: draft.cvText,
@@ -251,9 +266,10 @@ export default function Home({ user, onStart, onEditProfile, onOpen, onContinue,
           </button>
         </section>
       )}
+      <Welcome/>
       <section className="start-card" id="practice">
-        <p className="eyebrow">Start here</p>
-        <h1>{ready ? `${user.name}, pick a level and start.` : 'Pick a role and start a mock.'}</h1>
+        <p className="eyebrow">Full mock {focusSkills?'· '+SKILL_LABELS[focus]:skills?'· '+track:''}</p>
+        <h2>{ready ? `${user.name}, pick a level and start.` : 'Pick a role and start a mock.'}</h2>
         <p className="lede">
           {ready
             ? `${user.role} · ${user.experience} · ${user.goal}${user.company ? ` · ${user.company}` : ''} · ${user.skills.map((skill) => SKILL_LABELS[skill] || skill).join(', ')}`

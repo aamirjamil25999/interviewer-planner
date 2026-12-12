@@ -2,12 +2,17 @@ import { studyLinks, SKILL_LIST } from './questions.js'
 
 const DEVANAGARI = /[\u0900-\u097F]/
 
+function localModel(){
+  return !process.env.VERCEL && process.env.LOCAL_MODEL
+}
+
 function modelName() {
+  if(localModel())return localModel()
   return process.env.GROQ_MODEL || 'openai/gpt-oss-120b'
 }
 
 export function aiEnabled() {
-  return Boolean(process.env.GROQ_API_KEY)
+  return Boolean(localModel()) || process.env.ENABLE_EXTERNAL_AI === 'true' && Boolean(process.env.GROQ_API_KEY)
 }
 
 function parseJson(text) {
@@ -20,10 +25,11 @@ function parseJson(text) {
 }
 
 async function complete(messages, temperature) {
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const local=localModel()
+  const response = await fetch(local?'http://127.0.0.1:11434/v1/chat/completions':'https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+      ...(!local && { Authorization: `Bearer ${process.env.GROQ_API_KEY}` }),
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -35,7 +41,7 @@ async function complete(messages, temperature) {
   })
   const body = await response.json().catch(() => ({}))
   if (!response.ok) {
-    const message = body?.error?.message || `Groq returned ${response.status}`
+    const message = body?.error?.message || `Model returned ${response.status}`
     throw new Error(message)
   }
   return body?.choices?.[0]?.message?.content || ''
@@ -128,7 +134,7 @@ Rules:
       .filter((concept) => concept.aliases.length)
     if (concepts.length < 2) continue
     clean.push({
-      templateId: `groq-${clean.length + 1}-${skill}`,
+      templateId: `model-${clean.length + 1}-${skill}`,
       skill,
       topic: english(item.topic, 'topic').slice(0, 80),
       prompt: english(item.prompt, 'question'),
@@ -138,7 +144,7 @@ Rules:
     })
   }
   if (clean.length < Math.min(3, count)) {
-    throw new Error('Groq returned too few usable questions.')
+    throw new Error('Model returned too few usable questions.')
   }
   return clean
 }
@@ -235,7 +241,7 @@ No Hindi and no Devanagari.`,
   )
   const parsed = parseJson(content)
   const score = Math.max(0, Math.min(10, Math.round(Number(parsed.score))))
-  if (!Number.isFinite(score)) throw new Error('Groq did not return a score.')
+  if (!Number.isFinite(score)) throw new Error('Model did not return a score.')
   const strengths = (Array.isArray(parsed.strengths) ? parsed.strengths : [])
     .map((item) => english(item, 'strength'))
     .slice(0, 5)

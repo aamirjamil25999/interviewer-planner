@@ -3,6 +3,7 @@ import { createInterview, currentUser, logout } from './api'
 import { loadSetup, rememberOpenInterview } from './setupStore'
 import Admin from './screens/Admin'
 import Auth from './screens/Auth'
+import { Navigation, Hub, route } from './prep/Hub'
 import Home from './screens/Home'
 import Live from './screens/Live'
 import Profile from './screens/Profile'
@@ -17,9 +18,11 @@ function isAdminPath() {
 }
 
 export default function App() {
+  const publicRoute = route !== '/' && !isAdminPath()
+  const [resumeData, setResume] = useState(null)
   const [user, setUser] = useState(null)
   const [booting, setBooting] = useState(true)
-  const [screen, setScreen] = useState(() => (isAdminPath() ? 'admin' : 'home'))
+  const [screen, setScreen] = useState(() => (isAdminPath() ? 'admin' : publicRoute ? 'tools' : 'home'))
   const [authMode, setAuthMode] = useState('signup')
   const [interviewId, setInterviewId] = useState(null)
 
@@ -31,7 +34,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (isAdminPath()) return
+    if (isAdminPath() || publicRoute || location.search || location.hash) return
     const raw = sessionStorage.getItem(STORAGE_KEY)
     if (!raw) return
     try {
@@ -46,7 +49,15 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!interviewId || screen === 'home' || screen === 'profile' || screen === 'setup' || screen === 'auth' || screen === 'admin') {
+    if (screen === 'tools') return
+    if (
+      !interviewId ||
+      screen === 'home' ||
+      screen === 'profile' ||
+      screen === 'setup' ||
+      screen === 'auth' ||
+      screen === 'admin'
+    ) {
       sessionStorage.removeItem(STORAGE_KEY)
       return
     }
@@ -55,6 +66,10 @@ export default function App() {
 
   useEffect(() => {
     function onPop() {
+      if (publicRoute) {
+        window.location.reload()
+        return
+      }
       setInterviewId(null)
       setScreen(isAdminPath() ? 'admin' : 'home')
     }
@@ -63,12 +78,20 @@ export default function App() {
   }, [])
 
   function goHome() {
-    if (isAdminPath()) window.history.pushState({}, '', '/')
+    if (publicRoute || isAdminPath() || location.search || location.hash) {
+      sessionStorage.removeItem(STORAGE_KEY)
+      window.location.assign('/')
+      return
+    }
     setScreen('home')
     setInterviewId(null)
   }
 
   function openAdmin() {
+    if (publicRoute) {
+      window.location.assign(ADMIN_PATH)
+      return
+    }
     if (!isAdminPath()) window.history.pushState({}, '', ADMIN_PATH)
     setScreen('admin')
   }
@@ -84,7 +107,7 @@ export default function App() {
       setScreen('admin')
       return
     }
-    setScreen(next.profileReady ? 'home' : 'profile')
+    setScreen(publicRoute ? 'tools' : next.profileReady ? 'home' : 'profile')
   }
 
   async function signOut() {
@@ -94,6 +117,10 @@ export default function App() {
   }
 
   function begin(interview) {
+    if (location.search || location.hash || publicRoute) {
+      window.history.replaceState({}, '', '/')
+      document.title = 'Mock interview | Interviewer Planner'
+    }
     rememberOpenInterview(interview.id)
     setInterviewId(interview.id)
     setScreen('live')
@@ -110,12 +137,13 @@ export default function App() {
     if (kind === 'weak' && !weak.length) {
       throw new Error('No question scored under 5.')
     }
-    const focus = kind === 'weak'
-      ? {
-          focusSkills: [...new Set(weak.map((question) => question.skill))],
-          focusTopics: weak.map((question) => question.topic),
-        }
-      : {}
+    const focus =
+      kind === 'weak'
+        ? {
+            focusSkills: [...new Set(weak.map((question) => question.skill))],
+            focusTopics: weak.map((question) => question.topic),
+          }
+        : {}
     const saved = loadSetup()
     const body = user?.profileReady
       ? {
@@ -149,19 +177,45 @@ export default function App() {
           <div className="account">
             <span>{user.name}</span>
             {user.admin && (
-              <button className="text-btn" type="button" onClick={openAdmin}>Users</button>
+              <button className="text-btn" type="button" onClick={openAdmin}>
+                Users
+              </button>
             )}
-            <button className="text-btn" type="button" onClick={() => setScreen('profile')}>Profile</button>
-            <button className="text-btn" type="button" onClick={signOut}>Log out</button>
+            <button className="text-btn" type="button" onClick={() => setScreen('profile')}>
+              Profile
+            </button>
+            <button className="text-btn" type="button" onClick={signOut}>
+              Log out
+            </button>
           </div>
         ) : (
           <div className="account">
-            <button className="text-btn" type="button" onClick={() => openAuth('login')}>Log in</button>
-            <button className="btn primary" type="button" onClick={() => openAuth('signup')}>Sign up</button>
+            <button className="text-btn" type="button" onClick={() => openAuth('login')}>
+              Log in
+            </button>
+            <button className="btn primary" type="button" onClick={() => openAuth('signup')}>
+              Sign up
+            </button>
           </div>
         )}
       </header>
-      {booting && <main className="wrap"><p>Loading…</p></main>}
+      {['home', 'tools'].includes(screen) && <Navigation />}
+      {screen === 'tools' && (
+        <Hub
+          user={user}
+          login={() => openAuth('login')}
+          onMock={(cvText, jobDescription) => {
+            setResume({ cvText, jobDescription })
+            setScreen('setup')
+            window.scrollTo(0, 0)
+          }}
+        />
+      )}
+      {booting && screen !== 'tools' && (
+        <main className="wrap">
+          <p>Loading…</p>
+        </main>
+      )}
       {!booting && screen === 'auth' && (
         <Auth initialMode={authMode} onDone={signedIn} onBack={goHome} />
       )}
@@ -177,7 +231,12 @@ export default function App() {
         />
       )}
       {!booting && screen === 'setup' && (
-        <Setup onBack={goHome} onCreated={begin} onSignUp={user ? undefined : () => openAuth('signup')} />
+        <Setup
+          resume={resumeData}
+          onBack={goHome}
+          onCreated={begin}
+          onSignUp={user ? undefined : () => openAuth('signup')}
+        />
       )}
       {!booting && screen === 'admin' && !user && (
         <Auth initialMode="login" purpose="admin" onDone={signedIn} onBack={goHome} />
@@ -188,14 +247,16 @@ export default function App() {
           <h1 className="auth-title">Only an admin can open this page.</h1>
           <p className="lede">This account can practice. It cannot open the user list.</p>
           <div className="actions">
-            <button className="btn primary" type="button" onClick={goHome}>Back home</button>
-            <button className="text-btn" type="button" onClick={signOut}>Log out</button>
+            <button className="btn primary" type="button" onClick={goHome}>
+              Back home
+            </button>
+            <button className="text-btn" type="button" onClick={signOut}>
+              Log out
+            </button>
           </div>
         </main>
       )}
-      {!booting && screen === 'admin' && user?.admin && (
-        <Admin onBack={goHome} />
-      )}
+      {!booting && screen === 'admin' && user?.admin && <Admin onBack={goHome} />}
       {!booting && screen === 'home' && (
         <Home
           user={user}

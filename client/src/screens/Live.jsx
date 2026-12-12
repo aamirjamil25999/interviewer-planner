@@ -1,3 +1,4 @@
+import MockTests from '../prep/MockTests'
 import { useEffect, useRef, useState } from 'react'
 import { getInterview, submitAnswer } from '../api'
 import { SKILL_LABELS } from '../meta'
@@ -340,10 +341,11 @@ export default function Live({ interviewId, onDone, onQuit }) {
             {listening
               ? 'Listening. Speak in English, then edit the text and submit.'
               : coding
-                ? 'Type the function. It is scored from the code you write. It is not run. Tab inserts two spaces.'
+                ? 'Type your function. Selected JavaScript questions include local tests. Tab inserts two spaces.'
                 : 'Chrome will ask for microphone permission. You can also type the answer.'}
           </p>
         </div>
+        {coding && <a href="/coding-practice" target="_blank" rel="noreferrer">Open standalone JS test lab ↗</a>}
         <textarea
           className={coding ? 'code' : undefined}
           rows={coding ? 12 : 8}
@@ -369,6 +371,7 @@ export default function Live({ interviewId, onDone, onQuit }) {
           }}
           placeholder={coding ? 'Write the function here.' : 'The transcript appears here. You can also type.'}
         />
+        {coding && <MockTests key={shown.id} prompt={shown.prompt} code={answer}/>}
         {error && <p className="error">{error}</p>}
         <div className="actions">
           <button className="btn primary" type="submit" disabled={busy}>
