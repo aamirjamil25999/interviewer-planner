@@ -3,6 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Resolve appearance before the stylesheet paints, including on public deep links.
+      ;(() => {
+        const root = document.documentElement
+        let mode = 'system'
+        try {
+          const saved = localStorage.getItem('ip:theme')
+          if (saved === 'light' || saved === 'dark') mode = saved
+        } catch {}
+        root.dataset.preference = mode
+        root.dataset.theme = mode === 'system'
+          ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : mode
+      })()
+    </script>
     <title>Interviewer Planner</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

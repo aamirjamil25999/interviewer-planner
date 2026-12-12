@@ -13,7 +13,7 @@
 .prepnav {
   width: min(1120px, 92%);
   margin: 22px auto 0;
-  border-block: 1px solid #43361927;
+  border-block: 1px solid var(--line);
   justify-content: space-between;
   padding: 14px 0;
   font-size: 15px;
@@ -126,8 +126,8 @@
   justify-content: center;
 }
 .prep .btn:not(.primary) {
-  background: #efe9dc;
-  color: #28453b;
+  background: var(--secondary);
+  color: var(--on-secondary);
 }
 .prep .btn:hover {
   filter: brightness(0.95);
@@ -184,7 +184,7 @@
 .prep .bar .selected,
 .progress-strip {
   background: var(--green-deep);
-  color: white;
+  color: var(--on-primary);
 }
 .prep .progress-strip {
   border-radius: 18px;
@@ -210,7 +210,7 @@
   font-weight: 600;
 }
 .intro {
-  background: #0d4c3e;
+  background: var(--hero);
   color: #fffaf0;
   border-radius: 26px;
   display: flex;
@@ -253,7 +253,7 @@
   margin-right: 3%;
 }
 .dial > div {
-  background: #0d4c3e;
+  background: var(--hero);
   width: 89%;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -303,7 +303,7 @@
 }
 .quick svg:last-child {
   margin-left: auto;
-  color: #776a5e;
+  color: var(--muted);
 }
 .quick svg {
   flex: none;
