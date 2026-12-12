@@ -7,8 +7,8 @@ function Speech() {
   return window.SpeechRecognition || window.webkitSpeechRecognition || null
 }
 
-export default function Live({ interviewId, onDone, onQuit }) {
-  const [interview, setInterview] = useState(null)
+export default function Live({ initial, interviewId, onDone, onQuit }) {
+  const [interview, setInterview] = useState(initial)
   const [error, setError] = useState('')
   const [answer, setAnswer] = useState('')
   const [interim, setInterim] = useState('')
@@ -33,7 +33,7 @@ export default function Live({ interviewId, onDone, onQuit }) {
   }, [answer])
 
   useEffect(() => {
-    if (!interviewId) return
+    if (!interviewId || initial) return
     getInterview(interviewId)
       .then((data) => {
         setInterview(data)

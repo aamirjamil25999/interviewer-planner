@@ -58,6 +58,7 @@ export function uploadCv(filename, data) {
 }
 
 export function createInterview(body) {
+  if (__PREVIEW__ && body.candidateName) return import('./previewMock.js').then((m) => m.start(body))
   return request('/api/interviews', {
     method: 'POST',
     body: JSON.stringify(body),
@@ -65,10 +66,16 @@ export function createInterview(body) {
 }
 
 export function getInterview(id) {
+  if (__PREVIEW__ && id.startsWith('preview-'))
+    return import('./previewMock.js').then((m) => m.readMock(id))
   return request(`/api/interviews/${id}`)
 }
 
 export function submitAnswer(interviewId, questionId, answer, extra = {}) {
+  if (__PREVIEW__ && interviewId.startsWith('preview-'))
+    return import('./previewMock.js').then((m) =>
+      m.submit(interviewId, questionId, answer, extra.unknown),
+    )
   return request(`/api/interviews/${interviewId}/answers`, {
     method: 'POST',
     body: JSON.stringify({ questionId, answer, ...extra }),

@@ -1,3 +1,6 @@
+import { companies } from './options.js'
+import { routes } from '../student/routes.js'
+export { companies }
 import { BANK, SKILL_LIST } from '../../../server/questions.js'
 
 const prompts = [
@@ -83,101 +86,20 @@ export const hr = prompts.map(([id, topic, prompt, hi, mix, criteria, example]) 
 }))
 export const questions = [
   ...hr,
-  ...BANK.map((q) => ({ ...q, prompt: q.prompts[0].replaceAll('{domain}', 'a shopping app') })),
+  ...BANK.map((q) => ({
+    ...q,
+    prompt: q.prompts[0]
+      .replace(/\b(a|the|one) \{domain\}/gi, '$1 shopping app')
+      .replaceAll('{domain}', 'a shopping app'),
+  })),
 ]
 export const topics = [{ id: 'hr', label: 'HR' }, ...SKILL_LIST]
-export const companies = [
-  [
-    'tcs',
-    'TCS',
-    'Campus fundamentals',
-    'Walk through a final-year project, then trace one database lookup and discuss a data structure.',
-    'explain-your-project sql-keys dsa-structures java-pillars',
-  ],
-  [
-    'infosys',
-    'Infosys',
-    'Object modelling',
-    'Sketch a library system. Explain how you would model a member, a book and a loan.',
-    'self-introduction oop-encap sql-join java-map',
-  ],
-  [
-    'wipro',
-    'Wipro',
-    'Quality and testing',
-    'Rehearse a bug report and explain how you would stop a login regression.',
-    'disagreement qa-bug qa-regression sql-keys',
-  ],
-  [
-    'accenture',
-    'Accenture',
-    'Client delivery',
-    'Turn a vague client request into a test case and describe an accessible form.',
-    'why-hire qa-testcase css-a11y git-conflict',
-  ],
-  [
-    'cognizant',
-    'Cognizant',
-    'Web applications',
-    'Trace a submission from a form to a backend route. Consider invalid input.',
-    'react-controlled ex-validation node-http sql-tx',
-  ],
-  [
-    'capgemini',
-    'Capgemini',
-    'Team engineering',
-    'Talk through a shared codebase, a merge conflict and a design change.',
-    'disagreement git-branch git-conflict oop-compose',
-  ],
-  [
-    'amazon',
-    'Amazon',
-    'Scale and ownership',
-    'Design a product lookup under load. Explain the cost of a cache miss and who owns recovery.',
-    'explain-your-project dsa-hash sd-cache sd-scale',
-  ],
-  [
-    'google',
-    'Google',
-    'Algorithm reasoning',
-    'State an invariant, test a boundary and explain the runtime before writing code.',
-    'dsa-binary dsa-complexity dsa-stack sd-shortener',
-  ],
-  [
-    'microsoft',
-    'Microsoft',
-    'Product engineering',
-    'Design a link service, think through failure modes and plan deployment.',
-    'sd-shortener node-errors cloud-cicd qa-api',
-  ],
-  [
-    'flipkart',
-    'Flipkart',
-    'Checkout reliability',
-    'Handle concurrent checkouts and keep the UI consistent after a delayed response.',
-    'sql-tx react-fetch sd-ratelimit qa-testcase',
-  ],
-  [
-    'razorpay',
-    'Razorpay',
-    'Payment APIs',
-    'Discuss duplicate requests, a failed transaction and the contract of a payment endpoint.',
-    'ex-rest sql-tx node-errors qa-api',
-  ],
-  [
-    'swiggy',
-    'Swiggy',
-    'Real-time delivery',
-    'Explain how order updates reach a busy page and how to avoid stale data.',
-    'react-effect js-async sd-cache mongo-index',
-  ],
-].map(([id, name, title, guide, ids]) => ({ id, name, title, guide, ids: ids.split(' ') }))
 export const findQuestion = (id) => questions.find((q) => q.id === id)
 export const practice = (id) => '/practice/' + id
 export const pages = {
   '/': [
     'Interview practice for developers',
-    'Run a mock interview, check a resume or practise one question in English, Hindi or Hinglish.',
+    'Practise English mock interviews, check a resume or try HR questions in English, Hindi or Hinglish.',
   ],
   '/interview-questions': [
     'Interview questions',
@@ -206,7 +128,7 @@ export const pages = {
   '/coding-practice': ['Coding playground', 'Write JavaScript and test it in a browser sandbox.'],
   '/interview-experiences': [
     'Interview experiences',
-    'Read community notes and share your own interview experience anonymously after moderation.',
+    'Read community notes and submit your own experience for review without displaying your username.',
   ],
   '/campus': [
     'Placement groups',
@@ -228,3 +150,5 @@ for (const q of questions)
     q.topic + ' · ' + topics.find((t) => t.id === q.skill).label + ' practice',
     q.prompt,
   ]
+
+for (const [slug, meta] of Object.entries(routes)) pages['/' + slug] = meta

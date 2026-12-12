@@ -1,0 +1,111 @@
+import { drills } from './drills'
+import { guides, information } from './guides'
+import { useState } from 'react'
+import AdSlot from '../AdSlot'
+export default function Reader({ slug }) {
+  const [search, set] = useState('')
+  if (slug === 'study-guides') {
+    const list = Object.entries(guides).filter(([, items]) =>
+      items.slice(0, 2).join(' ').toLowerCase().includes(search.toLowerCase().trim()),
+    )
+    return (
+      <>
+        <label>
+          Search study guides
+          <input
+            type="search"
+            placeholder="React, MBA, interview…"
+            value={search}
+            onChange={(e) => set(e.target.value)}
+          />
+        </label>
+        <div className="toolgrid">
+          {list.map(([id, [title, desc]], i) => (
+            <a key={id} href={'/' + id}>
+              <span className="eyebrow">Guide {String(i + 1).padStart(2, '0')}</span>
+              <strong>{title}</strong>
+              <small>{desc}</small>
+            </a>
+          ))}
+        </div>
+        {!list.length && <p>No guides match. Try another topic.</p>}
+      </>
+    )
+  }
+  const support = import.meta.env.VITE_CONTACT_EMAIL || ''
+  const report = new URLSearchParams(location.search).get('post') || ''
+  const guide = Object.hasOwn(guides, slug)
+  const [title, desc, id, sections] = guide
+    ? guides[slug]
+    : [...information[slug].slice(0, 2), null, information[slug][2]]
+  return (
+    <div className="reader">
+      <h1>{title}</h1>
+      <p className="lede">{desc}</p>
+      {guide && (
+        <small>
+          Independent practice material · Examples are original and have no employer endorsement.
+        </small>
+      )}
+      <article>
+        {sections.map(([h, p], i) => (
+          <section key={h}>
+            <h2>{h}</h2>
+            <p>{p}</p>
+            {guide && i === 1 && <AdSlot slug={slug} />}
+          </section>
+        ))}
+      </article>
+      {slug === 'contact' && /^[a-f0-9-]{36}$/.test(report) && (
+        <p>Include this post reference without quoting private details · {report}</p>
+      )}
+      {slug === 'contact' && /^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$/.test(support) && (
+        <p>
+          <a href={'mailto:' + support}>Contact support privately · {support}</a>
+        </p>
+      )}
+      {slug === 'contact' && (
+        <a href="https://github.com/aamirjamil25999/interviewer-planner/issues/new" rel="noreferrer">
+          Report a public issue on GitHub ↗
+        </a>
+      )}
+      {guide && <SelfCheck drill={drills[slug]} />}
+      <div className="row">
+        {id && (
+          <a className="btn primary" href={'/practice/' + id}>
+            Practise an answer
+          </a>
+        )}
+        <a href="/study-guides">All study guides</a>
+        {guide && (
+          <button className="text-btn" onClick={() => window.print()}>
+            Print guide
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SelfCheck({ drill: [title, scenario, prompt, options, correct, reason] }) {
+  const [choice, pick] = useState(null)
+  return (
+    <section className="sheet">
+      <small>Check your reasoning</small>
+      <h2>{title}</h2>
+      <p>{scenario}</p>
+      <strong>{prompt}</strong>
+      {options.map((text, i) => (
+        <label className="tick" key={text}>
+          <input type="radio" name="case" checked={choice === i} onChange={() => pick(i)} />
+          {text}
+        </label>
+      ))}
+      {choice !== null && (
+        <p role="status">
+          <b>{choice === correct ? 'Correct.' : 'Consider this. '}</b> {reason}
+        </p>
+      )}
+    </section>
+  )
+}

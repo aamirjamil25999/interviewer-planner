@@ -1,3 +1,9 @@
+@font-face { font-family: Outfit; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: Fraunces; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2') format('woff2'); }
+.student-link {display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:16px;background:var(--tint);color:var(--green-deep);font-size:18px;font-weight:600;text-decoration:none;margin-top:20px}
+.student-link span{font-size:15px;color:var(--copy);font-weight:400}
+.student-link svg:last-child{margin-left:auto}
+@media(max-width:640px){.student-link span{display:none}}
 :root {
   --ink: #1c1914;
   --muted: #6d6458;
@@ -486,3 +492,14 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   .topbar .brand-mark { width: 34px; height: 34px; border-radius: 11px; }
   .topbar .account { margin-left: 0; }
 }
+
+.preview-note{margin:12px auto 0;padding:10px;text-align:center;color:var(--green-deep);background:var(--tint);font-size:14px}
+@media print{.preview-note{display:none}}
+
+.siteLinks,.studyNav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px 24px;font-size:15px;margin:22px auto}
+.siteLinks{border-top:1px solid var(--line);max-width:min(1120px,92%);padding:26px 0 42px;color:var(--muted)}
+.siteLinks strong{margin-right:auto}
+.studyNav a,.siteLinks a{color:var(--green-deep);text-underline-offset:4px}
+.prepnav details div{max-height:70vh;overflow:auto}
+@media(max-width:700px){.siteLinks strong{width:100%;text-align:center}.studyNav{display:grid;grid-template-columns:1fr 1fr;text-align:center;column-gap:6px}}
+@media print{.siteLinks,.studyNav{display:none}}

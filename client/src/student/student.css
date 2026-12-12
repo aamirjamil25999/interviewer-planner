@@ -1,0 +1,133 @@
+.student .backlink {
+  display: inline-block;
+  margin-bottom: 20px;
+}
+.student .focus {
+  background: var(--tint);
+  padding: clamp(18px, 3vw, 36px);
+}
+.student .focus .eyebrow {
+  margin: 0;
+}
+.studentStats,
+.toolgrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.studentStats a,
+.toolgrid a {
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+  display: grid;
+  gap: 8px;
+  background: var(--card);
+  align-content: start;
+}
+.studentStats strong,
+.timerDigits {
+  font:
+    560 34px Fraunces,
+    serif;
+  font-variant-numeric: tabular-nums;
+}
+.student .toolgroup {
+  margin: 36px 0;
+}
+.toolgrid {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 18px;
+}
+.toolgrid strong {
+  font-size: 19px;
+}
+.student .toolgrid .row {
+  margin: 0 0 12px;
+}
+.student .toolgrid a:hover,
+.studentStats a:hover {
+  border-color: var(--green);
+  text-decoration: none;
+}
+.student label {
+  display: grid;
+  gap: 6px;
+}
+.student label.tick {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-weight: 400;
+}
+.student label.tick input {
+  width: auto;
+  accent-color: var(--green);
+}
+.student .printable {
+  white-space: pre-wrap;
+}
+.student .compact * {
+  font-family: Arial, sans-serif;
+  letter-spacing: 0;
+}
+.student .printable h3 {
+  font-size: 18px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+}
+.student .printable section {
+  break-inside: avoid;
+}
+.student .split .sheet {
+  min-width: 0;
+}
+.student .btn[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--on-primary);
+}
+@media (max-width: 800px) {
+  .studentStats,
+  .toolgrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .studentStats a,
+  .toolgrid a {
+    padding: 15px;
+  }
+}
+@media (max-width: 540px) {
+  .toolgrid {
+    grid-template-columns: 1fr;
+  }
+  .student .toolgrid .row {
+    margin: 0;
+  }
+}
+@media print {
+  body:has(.printable) * {
+    visibility: hidden;
+  }
+  body:has(.printable) .printable,
+  body:has(.printable) .printable * {
+    visibility: visible;
+    color: black !important;
+    background: white !important;
+  }
+  body:has(.printable) .student > *:not(:has(.printable), .printable),
+  body:has(.printable) .student .split > *:not(.printable) {
+    display: none;
+  }
+  body:has(.printable) .student .split {
+    display: block;
+  }
+  .student .printable {
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+  }
+}

@@ -12,6 +12,7 @@ function modelName() {
 }
 
 export function aiEnabled() {
+  if(process.env.VERCEL_ENV==='preview')return false
   return Boolean(localModel()) || process.env.ENABLE_EXTERNAL_AI === 'true' && Boolean(process.env.GROQ_API_KEY)
 }
 

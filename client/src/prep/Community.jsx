@@ -31,7 +31,7 @@ function useFeed(path) {
   }
   return [feed, post, message, refresh]
 }
-function Form({ post, parent }) {
+function Form({ post, parent, discussion }) {
   async function send(e) {
     e.preventDefault()
     const form = e.currentTarget
@@ -46,7 +46,17 @@ function Form({ post, parent }) {
   }
   return (
     <form className="sheet" onSubmit={send}>
-      {!parent && (
+      {!parent && discussion && (
+        <>
+          <input type="hidden" name="company" value="Study forum" />
+          <input type="hidden" name="outcome" value="Waiting" />
+          <label>
+            Question title
+            <input name="role" required maxLength={70} />
+          </label>
+        </>
+      )}
+      {!parent && !discussion && (
         <>
           <label>
             Company
@@ -67,24 +77,25 @@ function Form({ post, parent }) {
         </>
       )}
       <label>
-        {parent ? 'Comment' : 'Rounds, topics and tips'}
+        {parent ? 'Comment' : discussion ? 'What have you tried?' : 'Rounds, topics and tips'}
         <textarea name="body" required minLength={15} maxLength={1800} rows={4} />
       </label>
       <small>
-        Published without your username. Avoid identifying or confidential details. Submissions remain
-        linked to your account internally.
+        Published without your username. Use your own words. Do not post copied tests, leaked questions
+        or identifying details. Submissions remain linked to your account internally.
       </small>
       <button className="btn primary">Submit for review</button>
     </form>
   )
 }
-export function Stories({ user, login }) {
+export function Stories({ user, login, discussion = false }) {
   const [{ stories = [] }, post, message] = useFeed('stories')
   const [filter, set] = useState(''),
     [saved, setSavedOnly] = useState(false)
   const rows = stories.filter(
     (s) =>
       !s.parent &&
+      (s.company === 'Study forum') === discussion &&
       (!saved || read('saved').includes(s.id)) &&
       [s.company, s.role, s.outcome].join(' ').toLowerCase().includes(filter.toLowerCase()),
   )
@@ -94,8 +105,8 @@ export function Stories({ user, login }) {
       <div className="split">
         <section>
           <input
-            aria-label="Search experiences"
-            placeholder="Company, role or outcome"
+            aria-label={discussion ? 'Search topics' : 'Search experiences'}
+            placeholder={discussion ? 'Search topics' : 'Company, role or outcome'}
             value={filter}
             onChange={(e) => set(e.target.value)}
           />
@@ -104,7 +115,7 @@ export function Stories({ user, login }) {
           </button>
           {!rows.length && (
             <p>
-              No published experiences here yet. <a href="/company">Try a company practice pack</a>
+              No published posts here yet. <a href="/company">Try a company practice pack</a>
             </p>
           )}
           {rows.map((s) => {
@@ -114,8 +125,11 @@ export function Stories({ user, login }) {
                 <h2>
                   {s.company} · {s.role}
                 </h2>
-                <small>{s.outcome} · Community report</small>
+                <small>{discussion ? 'Community discussion' : s.outcome + ' · Community report'}</small>
                 <p>{s.body}</p>
+                <small>
+                  <a href={'/contact?post=' + encodeURIComponent(s.id)}>Report a concern</a>
+                </small>
                 <div className="row">
                   <button
                     className="text-btn"
@@ -128,9 +142,11 @@ export function Stories({ user, login }) {
                   <BookmarkButton id={s.id} />
                   <a
                     href={
-                      company
-                        ? '/company/' + company.id
-                        : '/?company=' + encodeURIComponent(s.company) + '#practice'
+                      discussion
+                        ? '/interview-questions'
+                        : company
+                          ? '/company/' + company.id
+                          : '/?company=' + encodeURIComponent(s.company) + '#practice'
                     }
                   >
                     Practise
@@ -152,9 +168,9 @@ export function Stories({ user, login }) {
           })}
         </section>
         <aside>
-          <h2>Share your experience</h2>
+          <h2>{discussion ? 'Ask the community' : 'Share your experience'}</h2>
           {user ? (
-            <Form post={post} />
+            <Form post={post} discussion={discussion} />
           ) : (
             <button className="btn primary" onClick={login}>
               Log in to contribute
@@ -170,7 +186,10 @@ export function Moderation() {
   return (
     <section className="panel">
       <h2>Community moderation</h2>
-      <p>Check for sensitive information, links and identifying details before publishing.</p>
+      <p>
+        Reject personal details, links, copied exam material, confidential hiring questions, misleading
+        claims and spam. Publish only original, constructive contributions.
+      </p>
       <p role="status">{message}</p>
       {items.map((i) => (
         <article key={i.id}>

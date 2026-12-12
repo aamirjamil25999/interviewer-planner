@@ -1,15 +1,7 @@
+import { tracks } from './options.js'
+export { tracks }
 import { questions, findQuestion, hr } from './catalog.js'
-export function track(event) {
-  if (navigator.doNotTrack === '1') return
-  fetch('/api/activity', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ event }),
-    credentials: 'omit',
-    keepalive: true,
-    referrerPolicy: 'no-referrer',
-  }).catch(() => {})
-}
+export { track } from './tracking.js'
 export const dayKey = (date = new Date()) =>
   [
     date.getFullYear(),
@@ -175,15 +167,6 @@ export function resumeReview(cv, jd = '') {
     match: target.length ? Math.round((1 - missing.length / target.length) * 100) : null,
   }
 }
-export const tracks = {
-  Frontend: ['react', 'javascript', 'htmlcss', 'git'],
-  Backend: ['node', 'sql', 'express', 'mongodb', 'systemdesign'],
-  'Full stack': ['javascript', 'react', 'node', 'sql', 'express'],
-  Java: ['java', 'oops', 'sql', 'dsa'],
-  Python: ['python', 'sql', 'dsa', 'git'],
-  QA: ['qa', 'sql', 'git'],
-  Cloud: ['cloud', 'systemdesign', 'git'],
-}
 export function schedule(plan, entries) {
   const { role, days, ids = [] } = plan
   const pool = questions.filter((q) => tracks[role].includes(q.skill))
@@ -197,7 +180,8 @@ export function schedule(plan, entries) {
   let next = 0,
     prioritised = false
   return Array.from({ length: days }, (_, i) => {
-    const date = new Date((dayNumber(plan.start) + i) * 86400000).toISOString().slice(0, 10)
+    const date =
+      plan.dates?.[i] || new Date((dayNumber(plan.start) + i) * 86400000).toISOString().slice(0, 10)
     const done = plan.done?.[i]
     const mock = i === days - 1 || (i + 1) % 7 === 0
     let question =

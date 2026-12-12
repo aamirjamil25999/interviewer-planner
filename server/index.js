@@ -1,27 +1,19 @@
+import { accountRoutes } from './account.js'
+import { publicInterview, averageScore } from './interviewView.js'
 import { loadEnv } from './env.js'
-import {community} from './community.js'
-import {q,one,many} from './db.js'
+import { community } from './community.js'
+import { q, one, many } from './db.js'
 import express from 'express'
-import cors from 'cors'
+import { protection, onError } from './protection.js'
 import crypto from 'node:crypto'
-import { extractText, getDocumentProxy } from 'unpdf'
-import {
-  buildQuestions,
-  detectDomain,
-  ROLES,
-  SKILL_LIST,
-} from './questions.js'
+
+import { buildQuestions, detectDomain, ROLES, SKILL_LIST } from './questions.js'
 import { aiEnabled, followUpWithGroq, generateWithGroq, reviewWithGroq } from './ai.js'
 import { EXPERIENCE, GOALS } from './profile.js'
 import { buildModelAnswer, evaluateAnswer, summarize, unknownAnswer } from './evaluate.js'
 import { buildCodingQuestions } from './coding.js'
 import { buildRoundQuestions, localFollowUp, ROUNDS } from './rounds.js'
-import {
-  checkPassword,
-  hashPassword,
-  hashToken,
-  sessionToken,
-} from './passwords.js'
+import { checkPassword, hashPassword, hashToken, sessionToken } from './passwords.js'
 
 loadEnv()
 import {
@@ -41,43 +33,48 @@ import {
   listUsersForAdmin,
   recentTemplateIds,
   ready,
+  temporary,
   saveAnswer,
   skillProgress,
   updateUserProfile,
 } from './db.js'
 
 const app = express()
-app.use(cors())
-app.use(express.json({ limit: '8mb' }))
+const api = protection(app)
 
 const LEVELS = ['beginner', 'intermediate', 'advanced']
 const COOKIE = 'ip_session'
 const SESSION_MS = 14 * 24 * 60 * 60 * 1000
 
-function readToken(req) {
-  const raw = req.headers.cookie || ''
-  const part = raw.split(';').map((item) => item.trim()).find((item) => item.startsWith(`${COOKIE}=`))
-  return part ? decodeURIComponent(part.slice(COOKIE.length + 1)) : ''
+const GUEST = 'ip_guest'
+function readToken(req, name = COOKIE) {
+  const part = (req.headers.cookie || '')
+    .split(';')
+    .map((s) => s.trim())
+    .find((s) => s.startsWith(name + '='))
+  const token = part?.slice(name.length + 1)
+  return /^[a-f0-9]{64}$/.test(token) ? token : ''
 }
-
+const cookieOptions = { httpOnly: true, secure: Boolean(process.env.VERCEL), sameSite: 'lax', path: '/' }
 function writeSession(res, token) {
-  const secure = process.env.VERCEL ? '; Secure' : ''
-  res.setHeader(
-    'Set-Cookie',
-    `${COOKIE}=${token}; HttpOnly; Path=/; Max-Age=${SESSION_MS / 1000}; SameSite=Lax${secure}`
-  )
+  res.cookie(COOKIE, token, { ...cookieOptions, maxAge: SESSION_MS })
 }
-
 function clearSession(res) {
-  res.setHeader('Set-Cookie', `${COOKIE}=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax`)
+  for (const key of [COOKIE, GUEST]) res.clearCookie(key, cookieOptions)
 }
-
+function guestOwner(req, res) {
+  const existing = readToken(req, GUEST)
+  const token = existing || sessionToken()
+  if (!existing) res.cookie(GUEST, token, { ...cookieOptions, maxAge: SESSION_MS })
+  return 'guest:' + hashToken(token)
+}
 function publicUser(row) {
   const skills = JSON.parse(row.skills || '[]')
   const experience = EXPERIENCE.find((item) => item.id === row.experience_id)
   const goal = GOALS.find((item) => item.id === row.goal_id)
   return {
     id: row.id,
+    verified: Boolean(row.verified_at),
     email: row.email,
     name: row.name,
     roleId: row.role_id || '',
@@ -92,7 +89,10 @@ function publicUser(row) {
     jobDescription: row.job_description || '',
     roundId: row.round_id || 'technical',
     profileReady: Boolean(row.role_title && row.experience_id && row.goal_id && skills.length),
-    admin: adminEmails().has(String(row.email || '').trim().toLowerCase()),
+    admin: String(process.env.ADMIN_USER_IDS || '')
+      .split(',')
+      .map((s) => s.trim())
+      .includes(row.id),
   }
 }
 
@@ -101,16 +101,14 @@ function adminEmails() {
     String(process.env.ADMIN_EMAILS || '')
       .split(',')
       .map((item) => item.trim().toLowerCase())
-      .filter(Boolean)
+      .filter(Boolean),
   )
 }
 
 async function currentUser(req) {
   const token = readToken(req)
   if (!token) return null
-  const session = await findSession(hashToken(token))
-  if (!session || new Date(session.expires_at).getTime() < Date.now()) return null
-  const user = await findUserById(session.user_id)
+  const user = await findSession(hashToken(token))
   return user ? { row: user, token } : null
 }
 
@@ -123,13 +121,24 @@ async function requireUser(req, res) {
   return session
 }
 
-community(app,{q,one,many,requireUser,publicUser})
+app.use('/api', (req, res, next) => {
+  if (
+    ['/health', '/meta', '/cv', '/auth/settings'].includes(req.path) ||
+    (req.path === '/auth/me' && !readToken(req))
+  )
+    return next()
+  if (temporary && req.path === '/activity') return res.sendStatus(204)
+  ready().then(() => next(), next)
+})
+accountRoutes(api, { requireUser, clearSession })
+community(app, { q, one, many, requireUser, publicUser })
 
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, ai: aiEnabled() })
+api.get('/api/health', (_req, res) => {
+  res.json({ ok: true, ai: aiEnabled(), temporary })
 })
 
-app.get('/api/meta', (_req, res) => {
+api.get('/api/meta', (_req, res) => {
+  res.set('Cache-Control', 'public, max-age=300, s-maxage=1800')
   res.json({
     skills: SKILL_LIST,
     roles: ROLES,
@@ -141,7 +150,7 @@ app.get('/api/meta', (_req, res) => {
   })
 })
 
-app.post('/api/cv', async (req, res) => {
+api.post('/api/cv', async (req, res) => {
   try {
     const name = String(req.body.filename || 'cv.pdf').toLowerCase()
     const payload = String(req.body.data || '')
@@ -154,9 +163,20 @@ app.post('/api/cv', async (req, res) => {
     if (bytes.length > 4 * 1024 * 1024) {
       return res.status(400).json({ error: 'CV file must be under 4 MB.' })
     }
-    const pdf = await getDocumentProxy(bytes)
-    const extracted = await extractText(pdf, { mergePages: true })
-    const text = (Array.isArray(extracted.text) ? extracted.text.join('\n') : String(extracted.text || ''))
+    if (Buffer.from(bytes.subarray(0, 5)).toString() !== '%PDF-')
+      return res.status(422).json({ error: 'Invalid PDF.' })
+    const { extractText, getDocumentProxy } = await import('unpdf')
+    const pdf = await getDocumentProxy(bytes, { isEvalSupported: false })
+    let extracted
+    try {
+      if (pdf.numPages > 15) return res.status(422).json({ error: 'Use a CV of up to 15 pages.' })
+      extracted = await extractText(pdf, { mergePages: true })
+    } finally {
+      await pdf.destroy()
+    }
+    const text = (
+      Array.isArray(extracted.text) ? extracted.text.join('\n') : String(extracted.text || '')
+    )
       .replace(/\s+\n/g, '\n')
       .trim()
       .slice(0, 15000)
@@ -171,23 +191,25 @@ app.post('/api/cv', async (req, res) => {
   }
 })
 
-app.post('/api/auth/signup', async (req, res) => {
+api.post('/api/auth/signup', async (req, res) => {
   const name = String(req.body.name || '').trim()
-  const email = String(req.body.email || '').trim().toLowerCase()
+  const email = String(req.body.email || '')
+    .trim()
+    .toLowerCase()
   const password = String(req.body.password || '')
   if (name.length < 2 || name.length > 80) {
     return res.status(400).json({ error: 'Name must be between 2 and 80 characters.' })
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length > 254 || /[,;<>]/.test(email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: 'Enter a valid email address.' })
   }
-  if (password.length < 8) {
-    return res.status(400).json({ error: 'Password must be at least 8 characters.' })
+  if (password.length < 8 || password.length > 256) {
+    return res.status(400).json({ error: 'Password must be 8 to 256 characters.' })
   }
-  if (await findUserByEmail(email)) {
+  if (adminEmails().has(email) || (await findUserByEmail(email))) {
     return res.status(409).json({ error: 'An account with this email already exists. Log in instead.' })
   }
-  const { salt, hash } = hashPassword(password)
+  const { salt, hash } = await hashPassword(password)
   const id = crypto.randomUUID()
   await createUser({
     id,
@@ -197,9 +219,12 @@ app.post('/api/auth/signup', async (req, res) => {
     passwordSalt: salt,
     createdAt: new Date().toISOString(),
   })
-  const invite=String(req.body.invite || '')
+  const invite = String(req.body.invite || '')
   if (/^[0-9a-f]{24}$/.test(invite)) {
-    await q('INSERT INTO prep_referrals(invited,sponsor) SELECT ?,member FROM prep_invites WHERE invite=? ON CONFLICT DO NOTHING',[id,invite]).catch(()=>{})
+    await q(
+      'INSERT INTO prep_referrals(invited,sponsor) SELECT ?,member FROM prep_invites WHERE invite=? ON CONFLICT DO NOTHING',
+      [id, invite],
+    ).catch(() => {})
   }
   const token = sessionToken()
   await createSession(hashToken(token), id, new Date(Date.now() + SESSION_MS).toISOString())
@@ -207,11 +232,20 @@ app.post('/api/auth/signup', async (req, res) => {
   res.status(201).json({ user: publicUser(await findUserById(id)) })
 })
 
-app.post('/api/auth/login', async (req, res) => {
-  const email = String(req.body.email || '').trim().toLowerCase()
+api.post('/api/auth/login', async (req, res) => {
+  const email = String(req.body.email || '')
+    .trim()
+    .toLowerCase()
   const password = String(req.body.password || '')
+  if (email.length > 254 || password.length > 256)
+    return res.status(401).json({ error: 'Email or password is incorrect.' })
   const user = await findUserByEmail(email)
-  if (!user || !checkPassword(password, user.password_salt, user.password_hash)) {
+  const valid = await checkPassword(
+    password,
+    user?.password_salt || 'unregistered',
+    user?.password_hash || '00'.repeat(64),
+  )
+  if (!user || !valid) {
     return res.status(401).json({ error: 'Email or password is incorrect.' })
   }
   const token = sessionToken()
@@ -220,20 +254,20 @@ app.post('/api/auth/login', async (req, res) => {
   res.json({ user: publicUser(user) })
 })
 
-app.post('/api/auth/logout', async (req, res) => {
+api.post('/api/auth/logout', async (req, res) => {
   const token = readToken(req)
   if (token) await deleteSession(hashToken(token))
   clearSession(res)
   res.json({ ok: true })
 })
 
-app.get('/api/auth/me', async (req, res) => {
+api.get('/api/auth/me', async (req, res) => {
   const session = await currentUser(req)
-  if (!session) return res.status(401).json({ error: 'Log in to continue.' })
+  if (!session) return res.json({ user: null })
   res.json({ user: publicUser(session.row) })
 })
 
-app.put('/api/profile', async (req, res) => {
+api.put('/api/profile', async (req, res) => {
   const session = await requireUser(req, res)
   if (!session) return
   const name = String(req.body.name || '').trim()
@@ -243,7 +277,9 @@ app.put('/api/profile', async (req, res) => {
   const goalId = String(req.body.goalId || '')
   const skills = Array.isArray(req.body.skills) ? req.body.skills : []
   const cvText = String(req.body.cvText || '').slice(0, 15000)
-  const company = String(req.body.company || '').trim().slice(0, 80)
+  const company = String(req.body.company || '')
+    .trim()
+    .slice(0, 80)
   const jobDescription = String(req.body.jobDescription || '').slice(0, 4000)
   const roundId = ROUNDS.some((item) => item.id === req.body.roundId) ? req.body.roundId : 'technical'
   const role = ROLES.find((item) => item.id === roleId)
@@ -278,19 +314,19 @@ app.put('/api/profile', async (req, res) => {
   res.json({ user: publicUser(await findUserById(session.row.id)) })
 })
 
-app.get('/api/interviews', async (req, res) => {
+api.get('/api/interviews', async (req, res) => {
   const session = await requireUser(req, res)
   if (!session) return
   res.json({ interviews: await listInterviews(session.row.id) })
 })
 
-app.get('/api/progress', async (req, res) => {
+api.get('/api/progress', async (req, res) => {
   const session = await requireUser(req, res)
   if (!session) return
   res.json(await skillProgress(session.row.id))
 })
 
-app.get('/api/admin/users', async (req, res) => {
+api.get('/api/admin/users', async (req, res) => {
   const session = await requireUser(req, res)
   if (!session) return
   if (!publicUser(session.row).admin) {
@@ -298,8 +334,15 @@ app.get('/api/admin/users', async (req, res) => {
   }
   const experience = new Map(EXPERIENCE.map((item) => [item.id, item.label]))
   const goals = new Map(GOALS.map((item) => [item.id, item.label]))
-  const totals = await adminTotals()
-  const recent = (await listRecentInterviewsForAdmin()).map((row) => ({
+  const [totals, latest, accounts, activity] = await Promise.all([
+    adminTotals(),
+    listRecentInterviewsForAdmin(),
+    listUsersForAdmin(),
+    many(
+      'SELECT event,sum(total)::int AS count FROM prep_events WHERE day>=CURRENT_DATE-6 GROUP BY event ORDER BY event',
+    ),
+  ])
+  const recent = latest.map((row) => ({
     id: row.id,
     name: row.account_name || row.candidate_name,
     email: row.email || '',
@@ -310,7 +353,7 @@ app.get('/api/admin/users', async (req, res) => {
     score: row.overall_score,
     createdAt: row.created_at,
   }))
-  const users = (await listUsersForAdmin()).map((row) => ({
+  const users = accounts.map((row) => ({
     id: row.id,
     name: row.name,
     email: row.email,
@@ -322,11 +365,11 @@ app.get('/api/admin/users', async (req, res) => {
     interviews: row.interviews,
     completed: row.completed,
   }))
-  const activity=await many("SELECT event,sum(total)::int AS count FROM prep_events WHERE day>=CURRENT_DATE-6 GROUP BY event ORDER BY event")
-  res.json({ totals, recent, users,activity })
+
+  res.json({ totals, recent, users, activity })
 })
 
-app.post('/api/interviews', async (req, res) => {
+api.post('/api/interviews', async (req, res) => {
   const session = await currentUser(req)
   const profile = session ? publicUser(session.row) : null
   const level = String(req.body.level || '')
@@ -380,12 +423,16 @@ app.post('/api/interviews', async (req, res) => {
     }
   }
 
-  const roundId = round || (ROUNDS.some((item) => item.id === profile?.roundId) ? profile.roundId : 'technical')
-  const company = String(req.body.company || profile?.company || '').trim().slice(0, 80)
+  const roundId =
+    round || (ROUNDS.some((item) => item.id === profile?.roundId) ? profile.roundId : 'technical')
+  const company = String(req.body.company || profile?.company || '')
+    .trim()
+    .slice(0, 80)
   const jobDescription = String(req.body.jobDescription || profile?.jobDescription || '').slice(0, 4000)
   const knownSkills = new Set([...SKILL_LIST.map((skill) => skill.id), 'screen', 'behavioral'])
-  const focusSkills = [...new Set((Array.isArray(req.body.focusSkills) ? req.body.focusSkills : []).map(String))]
-    .filter((id) => knownSkills.has(id))
+  const focusSkills = [
+    ...new Set((Array.isArray(req.body.focusSkills) ? req.body.focusSkills : []).map(String)),
+  ].filter((id) => knownSkills.has(id))
   const focusTopics = (Array.isArray(req.body.focusTopics) ? req.body.focusTopics : [])
     .map((topic) => String(topic).replace(/\s+/g, ' ').trim().slice(0, 80))
     .filter((topic) => topic && !/[\u0900-\u097F]/.test(topic))
@@ -396,17 +443,18 @@ app.post('/api/interviews', async (req, res) => {
   if (focusSkills.length) cleanSkills = focusSkills
 
   const contextText = `${cvText}\n${jobDescription}`
-  const local = roundId === 'technical'
-    ? buildQuestions({
-        skills: cleanSkills,
-        level,
-        experienceYears,
-        cvText: contextText,
-        avoidIds: userId ? await recentTemplateIds(userId) : [],
-      })
-    : roundId === 'coding'
-      ? buildCodingQuestions({ skills: cleanSkills, level, company })
-      : buildRoundQuestions({ round: roundId, role, level, company, cvText: contextText })
+  const local =
+    roundId === 'technical'
+      ? buildQuestions({
+          skills: cleanSkills,
+          level,
+          experienceYears,
+          cvText: contextText,
+          avoidIds: userId ? await recentTemplateIds(userId) : [],
+        })
+      : roundId === 'coding'
+        ? buildCodingQuestions({ skills: cleanSkills, level, company })
+        : buildRoundQuestions({ round: roundId, role, level, company, cvText: contextText })
   let questions = local.questions
   let questionSource = 'built-in'
   if (aiEnabled()) {
@@ -415,9 +463,10 @@ app.post('/api/interviews', async (req, res) => {
         role,
         level,
         experienceYears,
-        skills: roundId === 'technical' || roundId === 'coding'
-          ? cleanSkills
-          : [roundId === 'behavioral' ? 'behavioral' : 'screen'],
+        skills:
+          roundId === 'technical' || roundId === 'coding'
+            ? cleanSkills
+            : [roundId === 'behavioral' ? 'behavioral' : 'screen'],
         cvText,
         goal: goal.label,
         domain: company || local.domain,
@@ -432,7 +481,7 @@ app.post('/api/interviews', async (req, res) => {
         questionSource = 'ai'
       }
     } catch (error) {
-      console.error('Question generation failed:', error.message)
+      console.error('Question generation failed:')
     }
   }
 
@@ -448,7 +497,7 @@ app.post('/api/interviews', async (req, res) => {
     domain: detectDomain(contextText) || (company ? company.toLowerCase() : local.domain),
     goal: goal.label,
     questionSource,
-    userId,
+    userId: userId || guestOwner(req, res),
     company,
     jobDescription,
     round: roundId,
@@ -462,21 +511,38 @@ app.post('/api/interviews', async (req, res) => {
 
   try {
     await insertInterview(interview, storedQuestions)
-    res.status(201).json(publicInterview(await getInterview(interview.id)))
+    res.status(201).json(
+      publicInterview({
+        ...interview,
+        status: 'in_progress',
+        summary: null,
+        questions: storedQuestions.map((item) => ({
+          ...item,
+          isFollowUp: false,
+          answer: null,
+          score: null,
+          feedback: null,
+        })),
+      }),
+    )
   } catch (error) {
-    console.error(error)
+    console.error('Interview creation failed')
     res.status(500).json({ error: 'Could not start the interview.' })
   }
 })
 
 async function canReadInterview(req, interview) {
   if (!interview) return false
-  if (!interview.userId) return true
+  if (!interview.userId) return false
+  if (interview.userId.startsWith('guest:')) {
+    const token = readToken(req, GUEST)
+    return Boolean(token && interview.userId === 'guest:' + hashToken(token))
+  }
   const session = await currentUser(req)
   return Boolean(session && session.row.id === interview.userId)
 }
 
-app.get('/api/interviews/:id', async (req, res) => {
+api.get('/api/interviews/:id', async (req, res) => {
   const interview = await getInterview(req.params.id)
   if (!(await canReadInterview(req, interview))) {
     return res.status(404).json({ error: 'Interview not found.' })
@@ -484,7 +550,7 @@ app.get('/api/interviews/:id', async (req, res) => {
   res.json(publicInterview(interview))
 })
 
-app.post('/api/interviews/:id/answers', async (req, res) => {
+api.post('/api/interviews/:id/answers', async (req, res) => {
   const interview = await getInterview(req.params.id)
   if (!(await canReadInterview(req, interview))) {
     return res.status(404).json({ error: 'Interview not found.' })
@@ -499,7 +565,9 @@ app.post('/api/interviews/:id/answers', async (req, res) => {
   const unknown = req.body.unknown === true
   const answer = unknown
     ? "I don't know."
-    : String(req.body.answer || '').trim().slice(0, 8000)
+    : String(req.body.answer || '')
+        .trim()
+        .slice(0, 8000)
   if (!unknown && answer.length < 2) {
     return res.status(400).json({ error: 'Say or type an answer, then submit.' })
   }
@@ -526,13 +594,20 @@ app.post('/api/interviews/:id/answers', async (req, res) => {
       })
       if (!feedback.modelAnswer) feedback.modelAnswer = buildModelAnswer(question, context.cvText)
     } catch (error) {
-      console.error('Review failed:', error.message)
-      feedback = { ...evaluateAnswer(question, answer, interview.level, context), source: 'Expected points' }
+      console.error('Review failed:')
+      feedback = {
+        ...evaluateAnswer(question, answer, interview.level, context),
+        source: 'Expected points',
+      }
     }
   } else {
-    feedback = { ...evaluateAnswer(question, answer, interview.level, context), source: 'Expected points' }
+    feedback = {
+      ...evaluateAnswer(question, answer, interview.level, context),
+      source: 'Expected points',
+    }
   }
-  await saveAnswer(question.id, answer, feedback.score, feedback)
+  if (!(await saveAnswer(question.id, answer, feedback.score, feedback)))
+    return res.status(409).json({ error: 'Already answered.' })
 
   if (!unknown && !question.isFollowUp) {
     const mode = feedback.score < 5 ? 'narrow' : feedback.score < 8 ? 'probe' : 'tradeoff'
@@ -549,7 +624,7 @@ app.post('/api/interviews/:id/answers', async (req, res) => {
           company: interview.company,
         })
       } catch (error) {
-        console.error('Follow-up failed:', error.message)
+        console.error('Follow-up failed:')
       }
     }
     try {
@@ -558,7 +633,7 @@ app.post('/api/interviews/:id/answers', async (req, res) => {
         id: crypto.randomUUID(),
       })
     } catch (error) {
-      console.error('Could not save follow-up:', error.message)
+      console.error('Could not save follow-up:')
     }
   }
 
@@ -566,65 +641,20 @@ app.post('/api/interviews/:id/answers', async (req, res) => {
   const answered = updated.questions.filter((item) => item.answer)
   if (answered.length === updated.questions.length) {
     const overall = averageScore(updated.questions)
-    await completeInterview(updated.id, overall, summarize(overall))
+    updated.overallScore = overall
+    updated.summary = summarize(overall)
+    updated.status = 'completed'
+    await completeInterview(updated.id, overall, updated.summary)
   }
 
-  res.json(publicInterview(await getInterview(interview.id)))
+  res.json(publicInterview(updated))
 })
 
-function averageScore(questions) {
-  const scores = questions.map((question) => question.score || 0)
-  const mean = scores.reduce((sum, score) => sum + score, 0) / scores.length
-  return Math.round(mean * 10)
-}
-
-function hintLine(concepts) {
-  const labels = (concepts || []).map((concept) => String(concept.label || '').trim()).filter(Boolean).slice(0, 3)
-  if (!labels.length) return ''
-  if (labels.length === 1) return `Cover ${labels[0]}.`
-  return `Cover ${labels.slice(0, -1).join(', ')}, and ${labels[labels.length - 1]}.`
-}
-
-function publicInterview(interview) {
-  const answered = interview.questions.filter((question) => question.score != null)
-  const running = answered.length ? averageScore(answered) : null
-  return {
-    id: interview.id,
-    createdAt: interview.createdAt,
-    candidateName: interview.candidateName,
-    role: interview.role,
-    level: interview.level,
-    experienceYears: interview.experienceYears,
-    skills: interview.skills,
-    domain: interview.domain,
-    goal: interview.goal,
-    company: interview.company || '',
-    round: interview.round || 'technical',
-    questionSource: interview.questionSource,
-    status: interview.status,
-    overallScore: interview.overallScore ?? running,
-    summary: interview.summary,
-    questions: interview.questions.map((question) => ({
-      id: question.id,
-      position: question.position,
-      skill: question.skill,
-      topic: question.topic,
-      prompt: question.prompt,
-      hint: hintLine(question.concepts),
-      isFollowUp: question.isFollowUp,
-      refs: question.refs,
-      answer: question.answer,
-      score: question.score,
-      feedback: question.feedback,
-    })),
-  }
-}
-
+app.use(onError)
 export default app
 
-await ready
-
 if (!process.env.VERCEL) {
+  await ready()
   const port = process.env.PORT || 4000
   app.listen(port, () => {
     console.log(`interview api on http://localhost:${port}`)

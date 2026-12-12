@@ -1,0 +1,27 @@
+{
+  "name": "Interviewer Planner",
+  "short_name": "Interview Prep",
+  "description": "Mock interviews, study guides and placement practice.",
+  "start_url": "/student-hub",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f1e6",
+  "theme_color": "#0b4f3e",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/prep-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/prep-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
