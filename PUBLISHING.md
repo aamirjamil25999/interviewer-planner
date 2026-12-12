@@ -44,3 +44,11 @@ Yeh paid acquisition hai. Ismein advertiser budget kharch karta hai. Abhi koi ca
 - Set DATABASE_URL through Netlify project settings for production only. Reserve existing ADMIN_EMAILS. Never include database URLs in the repository, client variables or logs. Keep untrusted deploys isolated from secrets.
 - Preview builds omit the sitemap, include noindex, disable mail and external AI, and use temporary storage unless PREVIEW_DATABASE_URL points to a separate test database.
 - Check /api/health, /api/stories, /student-hub, /sitemap.xml, /ads.txt and a guest mock before changing DNS. Retain Search Console TXT and any mail records. If needed restore the previous apex A record and www CNAME.
+
+## Content studio and library on Netlify
+
+- The disposable deploy preview has a local demo at `/admin?demo=studio`. The sample and simulated publication stay in session storage. No sign-in or publishing permissions are granted by this query parameter.
+- For the real editor, authorise only an existing trusted account ID via the production-only `ADMIN_USER_IDS` setting, then sign in at `/admin`. This role also sees user and moderation screens. `ADMIN_EMAILS` only reserves signup addresses. Never expose these settings in client variables.
+- The studio manages its own articles and interview questions. Bundled guides and tools are maintained in Git. An entry keeps a separate draft and published copy. Confirm Publish to put the latest draft at `/library/<slug>`. Saving later edits leaves the public copy untouched. Unpublish removes it from the public library and keeps the draft. Keep slugs stable. Concurrent saves require the latest revision.
+- The first library request creates the additive `library_entries` table. Netlify routes serve HTML and a separate `/library/sitemap.xml` for published entries. Verify the sitemap and canonical links after a production deployment. Preview indexing stays disabled.
+- Search reports accept English Queries.csv and Pages.csv exports from Search Console, one file at a time. Processing is local to the current view. No Google API credentials are needed.

@@ -178,3 +178,7 @@
     font-size: 14px;
   }
 }
+
+.studio .panel > small + .btn {
+  margin-top: 18px;
+}

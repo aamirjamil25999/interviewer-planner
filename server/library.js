@@ -96,12 +96,10 @@ export function libraryRoutes(api, { requireUser, publicUser }) {
               ],
             )
       if (!row)
-        return res
-          .status(409)
-          .json({
-            error:
-              'URL already used or draft changed. Reload the latest version or choose another URL.',
-          })
+        return res.status(409).json({
+          error:
+            'URL already used or draft changed. Reload the latest version or choose another URL.',
+        })
       res.json(row)
     }),
   )

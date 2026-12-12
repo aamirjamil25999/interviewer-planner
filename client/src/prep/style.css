@@ -467,3 +467,21 @@
 .answer-notes ul {
   padding-inline-start: 22px;
 }
+
+.prep .company-list .company-guide {
+  flex: 0 0 auto;
+  font-size: 15px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--tint);
+}
+@media (max-width: 680px) {
+  .prep .company-list > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .prep .company-list .company-guide {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

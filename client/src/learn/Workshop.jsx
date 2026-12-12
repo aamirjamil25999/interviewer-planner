@@ -113,7 +113,9 @@ function Writer({ slug }) {
             value: values[label] || '',
             onChange: (e) => {
               set({ ...values, [label]: e.target.value })
-              notify('')
+              notify(
+                draft !== null ? 'Inputs changed. Rebuilding will replace the draft below.' : '',
+              )
             },
           }
           return (

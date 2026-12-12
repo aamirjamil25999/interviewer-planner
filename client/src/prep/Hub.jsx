@@ -52,7 +52,7 @@ export function Hub(props) {
         </div>
       </>
     ) : (
-      <div className="sheet lines">
+      <div className="sheet lines company-list">
         {companies.map((c) => (
           <div key={c.id}>
             <a href={'/company/' + c.id}>
@@ -62,7 +62,11 @@ export function Hub(props) {
               <small>{c.guide}</small>
             </a>
             <ArrowUpRight />
-            {companyGuides[c.id] && <a href={'/' + companyGuides[c.id]}>Read {c.name} guide</a>}
+            {companyGuides[c.id] && (
+              <a className="company-guide" href={'/' + companyGuides[c.id]}>
+                Read {c.name} guide
+              </a>
+            )}
           </div>
         ))}
       </div>

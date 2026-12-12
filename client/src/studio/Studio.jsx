@@ -34,7 +34,18 @@ function demoEntries() {
     return [demoEntry]
   }
 }
-function Report() {
+function Report({ demo }) {
+  function example() {
+    const csv = [
+      'Top queries,Clicks,Impressions,CTR,Position',
+      'mock interview,12,200,6%,8.3',
+      'SQL interview practice,8,320,2.5%,9.5',
+      'project viva,6,60,10%,4.1',
+    ].join('\n')
+    setReport({ ...readReport(csv), sample: true })
+    filter('')
+    setError('')
+  }
   const [report, setReport] = useState(null)
   const [by, sort] = useState('clicks')
   const [term, filter] = useState('')
@@ -70,6 +81,16 @@ function Report() {
         <input type="file" accept=".csv,text/csv" onChange={(e) => upload(e.target.files[0])} />
       </label>
       <small>Read in this tab only. Switching sections clears the report.</small>
+      {demo && !report && (
+        <button className="btn" onClick={example}>
+          Try sample report
+        </button>
+      )}
+      {report?.sample && (
+        <p role="status" className="sandbox">
+          Example numbers only. Import a report to see your own performance.
+        </p>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -266,7 +287,7 @@ export default function Studio({ demo = false }) {
         </button>
       </div>
       {view === 'search' ? (
-        <Report />
+        <Report demo={demo} />
       ) : (
         <div className="workbench">
           <aside className="panel">
