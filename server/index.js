@@ -1,4 +1,6 @@
 import { loadEnv } from './env.js'
+import {community} from './community.js'
+import {q,one,many} from './db.js'
 import express from 'express'
 import cors from 'cors'
 import crypto from 'node:crypto'
@@ -121,6 +123,8 @@ async function requireUser(req, res) {
   return session
 }
 
+community(app,{q,one,many,requireUser,publicUser})
+
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, ai: aiEnabled() })
 })
@@ -193,6 +197,10 @@ app.post('/api/auth/signup', async (req, res) => {
     passwordSalt: salt,
     createdAt: new Date().toISOString(),
   })
+  const invite=String(req.body.invite || '')
+  if (/^[0-9a-f]{24}$/.test(invite)) {
+    await q('INSERT INTO prep_referrals(invited,sponsor) SELECT ?,member FROM prep_invites WHERE invite=? ON CONFLICT DO NOTHING',[id,invite]).catch(()=>{})
+  }
   const token = sessionToken()
   await createSession(hashToken(token), id, new Date(Date.now() + SESSION_MS).toISOString())
   writeSession(res, token)
@@ -314,7 +322,8 @@ app.get('/api/admin/users', async (req, res) => {
     interviews: row.interviews,
     completed: row.completed,
   }))
-  res.json({ totals, recent, users })
+  const activity=await many("SELECT event,sum(total)::int AS count FROM prep_events WHERE day>=CURRENT_DATE-6 GROUP BY event ORDER BY event")
+  res.json({ totals, recent, users,activity })
 })
 
 app.post('/api/interviews', async (req, res) => {

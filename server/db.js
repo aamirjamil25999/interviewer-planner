@@ -18,6 +18,8 @@ const pool = new Pool({
   ssl: localDatabase ? false : { rejectUnauthorized: false },
 })
 
+export { q, one, many }
+
 function sql(text) {
   let index = 0
   return text.replace(/\?/g, () => `$${++index}`)
@@ -71,6 +73,45 @@ export const ready = q(`
     round_id TEXT NOT NULL DEFAULT 'technical',
     created_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS prep_events (
+    day DATE NOT NULL DEFAULT CURRENT_DATE,
+    event TEXT NOT NULL,
+    total BIGINT NOT NULL DEFAULT 1,
+    PRIMARY KEY(day,event)
+  );
+  CREATE TABLE IF NOT EXISTS prep_invites (
+    member TEXT PRIMARY KEY REFERENCES users(id),
+    invite TEXT NOT NULL UNIQUE
+  );
+  CREATE TABLE IF NOT EXISTS prep_referrals (
+    invited TEXT PRIMARY KEY REFERENCES users(id),
+    sponsor TEXT NOT NULL REFERENCES users(id),
+    CHECK (sponsor <> invited)
+  );
+  CREATE TABLE IF NOT EXISTS prep_stories (
+    id TEXT PRIMARY KEY,
+    author TEXT NOT NULL REFERENCES users(id),
+    parent TEXT REFERENCES prep_stories(id) ON DELETE CASCADE,
+    company TEXT NOT NULL,
+    role TEXT NOT NULL,
+    outcome TEXT NOT NULL,
+    body TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE TABLE IF NOT EXISTS prep_votes (
+    story TEXT REFERENCES prep_stories(id) ON DELETE CASCADE,
+    voter TEXT REFERENCES users(id),
+    PRIMARY KEY(story,voter)
+  );
+  CREATE TABLE IF NOT EXISTS prep_members (
+    member TEXT PRIMARY KEY REFERENCES users(id),
+    code TEXT NOT NULL,
+    alias TEXT NOT NULL,
+    joined TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX IF NOT EXISTS prep_members_code ON prep_members(code);
 
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,

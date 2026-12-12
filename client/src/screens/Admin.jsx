@@ -1,3 +1,4 @@
+import {Moderation} from '../prep/Community'
 import { useEffect, useState } from 'react'
 import { listUsers } from '../api'
 
@@ -14,6 +15,7 @@ function joined(value) {
 }
 
 export default function Admin({ onBack }) {
+  const [activity,setActivity]=useState([])
   const [users, setUsers] = useState([])
   const [recent, setRecent] = useState([])
   const [totals, setTotals] = useState(null)
@@ -23,6 +25,7 @@ export default function Admin({ onBack }) {
   useEffect(() => {
     listUsers()
       .then((data) => {
+        setActivity(data.activity || [])
         setUsers(data.users)
         setRecent(data.recent || [])
         setTotals(data.totals || null)
@@ -92,6 +95,12 @@ export default function Admin({ onBack }) {
           </>
         )}
       </section>
+      <section className="panel">
+        <h2>Practice activity · last 7 days</h2>
+        <p>Anonymous event totals. These are approximate counts, not unique users.</p>
+        {activity.map(item=><p key={item.event}>{item.event.replaceAll('_',' ')} · <strong>{item.count}</strong></p>)}
+      </section>
+      <Moderation/>
     </main>
   )
 }

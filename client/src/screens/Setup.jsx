@@ -37,7 +37,7 @@ const EMPTY = {
   cvName: '',
 }
 
-export default function Setup({ onBack, onCreated, onSignUp }) {
+export default function Setup({ resume, onBack, onCreated, onSignUp }) {
   const [meta, setMeta] = useState({
     roles: [],
     skills: [],
@@ -45,7 +45,7 @@ export default function Setup({ onBack, onCreated, onSignUp }) {
     experience: [],
     ai: false,
   })
-  const [form, setForm] = useState(initialForm)
+  const [form, setForm] = useState(()=>({...initialForm(),...(resume?{...resume,cvName:'Resume checker'}:{})}))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 

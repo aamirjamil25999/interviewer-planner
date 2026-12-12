@@ -1,18 +1,21 @@
-async function request(path, options) {
+export async function request(path, options) {
   const response = await fetch(path, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     ...options,
   })
   const data = await response.json().catch(() => ({}))
-  if (!response.ok) {
+  if (!response.ok || data.error) {
     throw new Error(data.error || 'The request failed.')
   }
   return data
 }
 
 export function signup(body) {
-  return request('/api/auth/signup', { method: 'POST', body: JSON.stringify(body) })
+  return request('/api/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify({ ...body, invite: sessionStorage.getItem('prep-invite') }),
+  })
 }
 
 export function login(body) {

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getInterview } from '../api'
 import { SKILL_LABELS } from '../meta'
+import Scorecard from '../prep/Scorecard'
+import {record} from '../prep/logic'
 import AdSlot from '../AdSlot'
 import { rememberOpenInterview, rememberProgress } from '../setupStore'
 
@@ -15,7 +17,13 @@ export default function Report({ interviewId, onHome, onRepeat }) {
       .then((data) => {
         setInterview(data)
         rememberProgress(data)
-        if (data.status === 'completed') rememberOpenInterview('')
+        if (data.status === 'completed') {
+          if (localStorage.getItem('interviewer-planner-open')===data.id) {
+            const weakest=[...data.questions].sort((a,b)=>a.score-b.score)[0]
+            record(data.id,Math.round(data.overallScore||0),weakest?.skill)
+          }
+          rememberOpenInterview('')
+        }
       })
       .catch((err) => setError(err.message))
   }, [interviewId])
@@ -86,6 +94,7 @@ export default function Report({ interviewId, onHome, onRepeat }) {
         </div>
       </section>
 
+      {!pending && <Scorecard score={score}/>}
       <AdSlot />
       {error && <p className="error">{error}</p>}
       {pending && (
