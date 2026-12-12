@@ -30,6 +30,15 @@ test('isolated preview sessions and write protections', async (t) => {
   }
   assert.equal((await request('health', null, 200)).data.temporary, true)
   assert.equal((await request('auth/me', null, 200)).data.user, null)
+  const count = (event) =>
+    fetch('http://' + host + '/api/activity', {
+      method: 'POST',
+      headers: { origin: 'https://' + host, 'content-type': 'application/json' },
+      body: JSON.stringify(event),
+    })
+  assert.equal((await count({ event: 'guide_answered' })).status, 204)
+  assert.equal((await count({ event: 'sql_pass', text: 'extra' })).status, 400)
+  assert.equal((await count({ event: 'unregistered' })).status, 400)
   const payload = {
     candidateName: 'Demo',
     role: 'Developer',

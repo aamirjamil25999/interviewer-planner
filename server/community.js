@@ -1,6 +1,6 @@
 import { randomUUID, randomBytes } from 'node:crypto'
 
-export function community(app, { q, many, one, requireUser, publicUser }) {
+export function community(app, { q, many, one, requireUser, publicUser, temporary }) {
   const route = (method, path, action) =>
     app[method]('/api/' + path, async (req, res) => {
       try {
@@ -22,10 +22,20 @@ export function community(app, { q, many, one, requireUser, publicUser }) {
     'share_opened',
     'link_copied',
     'shared_visit',
+    'guide_answered',
+    'course_week_done',
+    'pdf_clicked',
+    'excel_pass',
+    'sql_pass',
+    'daily_pass',
+    'contest_complete',
+    'rehearsal_review',
+    'rehearsal_retry',
   ])
   app.post('/api/activity', async (req, res) => {
     const event = req.body?.event
-    if (!events.has(event)) return res.sendStatus(400)
+    if (!events.has(event) || Object.keys(req.body).length !== 1) return res.sendStatus(400)
+    if (temporary) return res.sendStatus(204)
     try {
       await q(
         'INSERT INTO prep_events(event) VALUES(?) ON CONFLICT(day,event) DO UPDATE SET total=prep_events.total+1',

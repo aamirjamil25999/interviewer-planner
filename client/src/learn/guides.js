@@ -1,5 +1,7 @@
 // Independent practice scenarios, not employer interview transcripts.
+import { fieldGuides } from './fieldGuides.js'
 export const guides = {
+  ...fieldGuides,
   'wipro-interview-preparation': [
     'Wipro interview preparation for freshers — QA and bug reports',
     'Practise a testing interview with a lost application receipt. Write a reproducible report and decide what to check after the fix.',
@@ -389,6 +391,10 @@ export const information = {
         'Our original exercises combine written guides, short quizzes and practice interviews. Automated feedback checks expected points and phrases. It can miss correct wording and cannot predict hiring decisions.',
       ],
       [
+        'How the examples are prepared',
+        'InterviewPlanner.top uses AI-assisted drafting for some study material. The worked scenarios use fictional data. Automated tests check the exercise results and links in our build. Sources are listed where they help you verify a method or a hiring notice. A reference check does not imply expert endorsement. Report a correction with the page name and a reproducible example through Contact.',
+      ],
+      [
         'Editorial standards',
         'Company names identify practice topics. We write independent exercises and have no employer affiliation. We link to official sources for opportunities and past papers. Submitted experiences are reviewed before publication.',
       ],
@@ -412,7 +418,7 @@ export const information = {
       ],
       [
         'Other services',
-        'Hosting and database providers process requests and records. Anonymous event totals measure practice activity. Speech recognition may send audio to your browser provider. Camera recordings stay in the tab. GitHub review sends the supplied public username to GitHub. Email delivery, if enabled, shares your address with the mail provider. Optional external AI is disabled by default.',
+        'Hosting and database providers process requests and records. The activity counter stores daily totals by action, such as checking answers, downloading a workbook or completing a course week. It does not store your answers or an account ID with these counts. It skips events when Do Not Track is on. Speech recognition may send audio to your browser provider. Camera recordings stay in the tab. GitHub review sends the supplied public username to GitHub. Email delivery, if enabled, shares your address with the mail provider. Optional external AI is disabled by default.',
       ],
       [
         'Advertising',

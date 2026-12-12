@@ -1,3 +1,4 @@
+import { track as countPractice } from '../prep/tracking'
 import { useState, useEffect } from 'react'
 import { Editor } from '../prep/Coding'
 import { read, save, record } from '../prep/logic'
@@ -23,6 +24,7 @@ function Daily() {
       notify('A new challenge is available. Refresh for today’s problem.')
       return
     }
+    countPractice('daily_pass')
     const next = [...dates, date].slice(-400)
     if (save('solved-days', next)) setDates(next)
     else notify('Enable local storage to keep your streak.')
@@ -184,6 +186,7 @@ function Contest({ user }) {
   }
   function finish() {
     deadline(0)
+    countPractice('contest_complete')
     const result = average(scores)
     review(result)
     if (week === rotation().week) {

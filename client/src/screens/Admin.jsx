@@ -1,3 +1,4 @@
+import PracticeActivity from './PracticeActivity'
 import Studio from '../studio/Studio'
 import {Moderation} from '../prep/Community'
 import { useEffect, useState } from 'react'
@@ -97,11 +98,7 @@ export default function Admin({ onBack }) {
           </>
         )}
       </section>
-      <section className="panel">
-        <h2>Practice activity · last 7 days</h2>
-        <p>Anonymous event totals. These are approximate counts, not unique users.</p>
-        {activity.map(item=><p key={item.event}>{item.event.replaceAll('_',' ')} · <strong>{item.count}</strong></p>)}
-      </section>
+      {!loading&&!error&&<PracticeActivity rows={activity}/>}
       <Moderation/>
     </main>
   )

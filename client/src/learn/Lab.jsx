@@ -1,3 +1,4 @@
+import { track as countPractice } from '../prep/tracking'
 import { useEffect, useRef, useState } from 'react'
 import { exerciseIndex, exercises, searchExercises, sqlExamples, sqlTopics } from './dataset'
 import { tables } from './sqlData'
@@ -134,6 +135,7 @@ export default function Lab() {
       setBusy(false)
       setResult(data)
       if (data.passed) {
+        if (!passed.has(index + 1)) countPractice('sql_pass')
         const progress = new Set(passed).add(index + 1)
         setPassed(progress)
         setLocalOnly(!save('sql-passed', [...progress]))

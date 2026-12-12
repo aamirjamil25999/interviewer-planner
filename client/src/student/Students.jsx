@@ -30,6 +30,9 @@ import { daily, dayKey, read, save, schedule, stats } from '../prep/logic'
 import { practice } from '../prep/catalog'
 import { recover, misses } from './student'
 import './student.css'
+const Course = lazy(() => import('./Course.jsx'))
+const Rehearsal = lazy(() => import('./Rehearsal.jsx'))
+const ExcelLab = lazy(() => import('./ExcelLab.jsx'))
 const Arena = lazy(() => import('./Arena'))
 const Downloads = lazy(() => import('./Downloads'))
 const Practice = lazy(() => import('./PracticeTools'))
@@ -40,6 +43,10 @@ const Jobs = lazy(() => import('./Jobs'))
 const Stories = lazy(() => import('../prep/Community').then((m) => ({ default: m.Stories })))
 import { tools } from '../learn/tools'
 const icons = {
+  'six-month-placement-plan': Map,
+  'excel-interview-practice': Calculator,
+  'self-introduction-practice': Mic,
+  'project-viva-practice': MessagesSquare,
   'daily-coding-challenge': Braces,
   'weekly-coding-contest': Trophy,
   'interview-preparation-pdf': FileText,
@@ -73,23 +80,32 @@ const slug = route.slice(1)
 export default function Students(props) {
   const [title, desc] = routes[slug]
   const Tool =
-    slug === 'interview-preparation-pdf'
-      ? Downloads
-      : ['daily-coding-challenge', 'weekly-coding-contest'].includes(slug)
-        ? Arena
-        : slug === 'tcs-nqt-mock-test'
-          ? Nqt
-          : ['placement-test', 'dsa-sheet'].includes(slug)
-            ? Exam
-            : slug === 'discussion'
-              ? Stories
-              : slug === 'opportunities'
-                ? Jobs
-                : ['resume-builder', 'career-roadmap', 'github-review', 'project-lab'].includes(
-                      slug,
-                    )
-                  ? Career
-                  : Practice
+    slug === 'six-month-placement-plan'
+      ? Course
+      : slug === 'excel-interview-practice'
+        ? ExcelLab
+        : ['self-introduction-practice', 'project-viva-practice'].includes(slug)
+          ? Rehearsal
+          : slug === 'interview-preparation-pdf'
+            ? Downloads
+            : ['daily-coding-challenge', 'weekly-coding-contest'].includes(slug)
+              ? Arena
+              : slug === 'tcs-nqt-mock-test'
+                ? Nqt
+                : ['placement-test', 'dsa-sheet'].includes(slug)
+                  ? Exam
+                  : slug === 'discussion'
+                    ? Stories
+                    : slug === 'opportunities'
+                      ? Jobs
+                      : [
+                            'resume-builder',
+                            'career-roadmap',
+                            'github-review',
+                            'project-lab',
+                          ].includes(slug)
+                        ? Career
+                        : Practice
   return (
     <main className="wrap prep student">
       {slug !== 'student-hub' && (
@@ -100,6 +116,24 @@ export default function Students(props) {
       <h1>{title}</h1>
       <p className="lede">{desc}</p>
       {slug === 'student-hub' ? <Dashboard /> : <Tool {...props} slug={slug} discussion />}
+      {['project-viva-practice', 'self-introduction-practice', 'excel-interview-practice'].includes(
+        slug,
+      ) && (
+        <nav className="row" aria-label="More practice">
+          <a
+            href={
+              {
+                'project-viva-practice': '/how-to-explain-a-project-in-interview',
+                'self-introduction-practice': '/self-introduction-for-interview',
+                'excel-interview-practice': '/bcom-excel-interview-questions',
+              }[slug]
+            }
+          >
+            Read the worked interview guide →
+          </a>
+          <a href="/six-month-placement-plan">Open the six-month practice plan</a>
+        </nav>
+      )}
       <Example slug={slug} />
     </main>
   )
@@ -116,6 +150,15 @@ function Dashboard() {
   const jobs = read('applications'),
     weak = misses(entries)
   const groups = [
+    [
+      'From college to interviews',
+      [
+        'six-month-placement-plan',
+        'self-introduction-practice',
+        'project-viva-practice',
+        'excel-interview-practice',
+      ],
+    ],
     [
       'Study & track',
       [

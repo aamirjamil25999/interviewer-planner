@@ -1,3 +1,4 @@
+import { track as countPractice } from '../prep/tracking'
 import { workbooks, resumes } from './downloads'
 import { FileDown } from 'lucide-react'
 export default function Downloads() {
@@ -8,7 +9,12 @@ export default function Downloads() {
           <article className="sheet" key={id}>
             <h2>{title}</h2>
             <p>{info}</p>
-            <a download className="btn primary" href={'/resources/' + id + '.pdf'}>
+            <a
+              download
+              onClick={() => countPractice('pdf_clicked')}
+              className="btn primary"
+              href={'/resources/' + id + '.pdf'}
+            >
               <FileDown size={17} /> Download PDF
             </a>
             <a href={href}>Practise online →</a>

@@ -91,6 +91,10 @@ export function Welcome() {
       <div className="studyNav">
         <a href="/interview-readiness">Interview readiness</a>
         <a href="/study-guides">Study guides</a>
+        <a href="/six-month-placement-plan">6-month plan</a>
+        <a href="/self-introduction-practice">Timed introduction</a>
+        <a href="/excel-interview-practice">Excel practice</a>
+        <a href="/project-viva-practice">Project viva</a>
         <a href="/placement-challenge">30-day challenge</a>
         <a href="/cgpa-calculator">CGPA calculator</a>
         <a href="/salary-calculator">Salary calculator</a>

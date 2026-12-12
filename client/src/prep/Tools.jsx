@@ -187,6 +187,7 @@ export function Resume({ onMock }) {
             {report.missing.length > 0 && (
               <div>
                 <h3>Build evidence for gaps</h3>
+                <a href="/project-viva-practice">Practise explaining your own project →</a>
                 <small>
                   Practice examples only. Add a claim after doing and verifying the work.
                 </small>
@@ -490,6 +491,9 @@ export function Planner({ user }) {
           </div>
         </>
       )}
+      <a href="/six-month-placement-plan">
+        Preparing for a full semester? Open the 26-week checklist →
+      </a>
       <CalendarReminder plan />
     </>
   )

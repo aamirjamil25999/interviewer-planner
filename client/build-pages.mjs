@@ -1,3 +1,7 @@
+import { rehearsalExamples } from './src/student/rehearsal.js'
+import { excelCases, excelSources, resultLabel } from './src/student/excelCases.js'
+import { weeks, phaseFor } from './src/student/course.js'
+import { referenceFor } from './src/learn/references.js'
 import { exercises, sqlExamples } from './src/learn/dataset.js'
 import { workbooks, resumes } from './src/student/downloads.js'
 import { examples } from './src/learn/examples.js'
@@ -79,8 +83,121 @@ function structuredData(path, title) {
     '</script>'
   )
 }
+function sourceLinks(links) {
+  return (
+    '<ul>' +
+    links
+      .map(
+        ([text, url]) =>
+          '<li><a rel="noreferrer" href="' + esc(url) + '">' + esc(text) + '</a></li>',
+      )
+      .join('') +
+    '</ul>'
+  )
+}
 function content(path) {
   const [, type, id] = path.split('/')
+  if (path === '/six-month-placement-plan')
+    return (
+      '<h2>Full placement syllabus</h2>' +
+      weeks
+        .map(
+          ([title, url, task, proof, check], i) =>
+            '<section><h3>Week ' +
+            (i + 1) +
+            ' · ' +
+            esc(phaseFor(i)) +
+            '</h3><a href="' +
+            esc(url) +
+            '">' +
+            esc(title) +
+            '</a><p>' +
+            esc(task) +
+            '</p><p>Deliverable · ' +
+            esc(proof) +
+            '</p><p>Retest · ' +
+            esc(check) +
+            '</p></section>',
+        )
+        .join('')
+    )
+  if (Object.hasOwn(rehearsalExamples, type)) {
+    return (
+      '<h2>Fictional practice examples</h2><p>Use your own experience and evidence. Try a short answer, then add a decision and a checkable result.</p>' +
+      rehearsalExamples[type]
+        .map(
+          ([title, brief, short, long]) =>
+            '<section><h3>' +
+            esc(title) +
+            '</h3><p>' +
+            esc(brief) +
+            '</p><details><summary>30-second example</summary><p>' +
+            esc(short) +
+            '</p></details><details><summary>60-second example</summary><p>' +
+            esc(long) +
+            '</p></details></section>',
+        )
+        .join('') +
+      '<ul>' +
+      link(
+        type === 'self-introduction-practice'
+          ? '/self-introduction-for-interview'
+          : '/how-to-explain-a-project-in-interview',
+      ) +
+      link('/six-month-placement-plan') +
+      '</ul>'
+    )
+  }
+  if (path === '/excel-interview-practice') {
+    const sheets = [...new Set(excelCases.map((item) => item.sheet))]
+    return (
+      '<h2>Practice worksheets</h2>' +
+      sheets
+        .map(
+          (sheet) =>
+            '<section><h3>' +
+            esc(sheet.title) +
+            '</h3><p>' +
+            esc(sheet.note) +
+            '</p><div style="overflow:auto"><table><thead><tr>' +
+            sheet.columns.map((col) => '<th>' + esc(col) + '</th>').join('') +
+            '</tr></thead><tbody>' +
+            sheet.rows
+              .map(
+                (row) =>
+                  '<tr>' + row.map((cell) => '<td>' + esc(cell) + '</td>').join('') + '</tr>',
+              )
+              .join('') +
+            '</tbody></table></div></section>',
+        )
+        .join('') +
+      excelCases
+        .map(
+          (item, i) =>
+            '<details><summary>' +
+            esc(item.title) +
+            '</summary><p>' +
+            esc(item.prompt) +
+            '</p><code>' +
+            esc(item.formula) +
+            '</code><p>' +
+            esc(resultLabel(item)) +
+            ' · ' +
+            esc(item.explanation) +
+            '</p><p>' +
+            esc(item.followUp) +
+            '</p><a href="/excel-interview-practice?case=' +
+            (i + 1) +
+            '">Open case ' +
+            (i + 1) +
+            '</a></details>',
+        )
+        .join('') +
+      '<h2>Formula references</h2>' +
+      sourceLinks(excelSources) +
+      '<a href="/bcom-excel-interview-questions">Read the Excel interview case</a>'
+    )
+  }
   if (path === '/interview-preparation-pdf')
     return (
       workbooks
@@ -167,6 +284,7 @@ function content(path) {
   }
   if (guidePages[path]) {
     const topic = Object.keys(topicGuides).find((key) => topicGuides[key].includes(type))
+    const info = referenceFor(type)
     const drill = drills[type]
     const exercise = drill
       ? '<section><h2>' +
@@ -183,11 +301,19 @@ function content(path) {
       : ''
     const sections = guides[type]?.[3] || information[type][2]
     return (
-      (guides[type] ? '<p>Independent practice material. No employer endorsement.</p>' : '') +
+      (guides[type] ? '<p>' + esc(info.note) + '</p>' : '') +
       (type === 'tcs-interview-questions'
         ? '<a href="/tcs-nqt-mock-test">Try the timed TCS NQT mini-mock</a>'
         : '') +
       sections.map(([h, p]) => '<h2>' + esc(h) + '</h2><p>' + esc(p) + '</p>').join('') +
+      (info.links.length
+        ? '<section><h2>Check the sources</h2><p>' +
+          esc(info.date) +
+          '</p>' +
+          sourceLinks(info.links) +
+          '<a href="/contact">Report a correction</a></section>'
+        : '') +
+      (info.next ? '<a href="' + esc(info.next[0]) + '">' + esc(info.next[1]) + '</a> ' : '') +
       exercise +
       (guides[type] ? '<a href="' + practice(guides[type][2]) + '">Practise an answer</a> ' : '') +
       (topic
@@ -234,6 +360,10 @@ function content(path) {
         '/star-answer-builder',
         '/cover-letter-generator',
         '/student-hub',
+        '/six-month-placement-plan',
+        '/self-introduction-practice',
+        '/project-viva-practice',
+        '/excel-interview-practice',
         '/daily-coding-challenge',
         '/weekly-coding-contest',
         '/interview-preparation-pdf',

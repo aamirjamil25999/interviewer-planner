@@ -1,3 +1,5 @@
+import { referenceFor } from './references'
+import { track } from '../prep/tracking'
 import { topicGuides, companyGuides } from './paths'
 import { drills } from './drills'
 import { guides, information } from './guides'
@@ -36,6 +38,7 @@ export default function Reader({ slug }) {
     )
   }
   const topic = Object.keys(topicGuides).find((key) => topicGuides[key].includes(slug))
+  const info = referenceFor(slug)
   const support = import.meta.env.VITE_CONTACT_EMAIL || ''
   const report = new URLSearchParams(location.search).get('post') || ''
   const guide = Object.hasOwn(guides, slug)
@@ -49,16 +52,18 @@ export default function Reader({ slug }) {
       {slug === 'tcs-interview-questions' && (
         <a href="/tcs-nqt-mock-test">Try the timed TCS NQT mini-mock →</a>
       )}
-      {guide && (
-        <small>
-          Independent practice material · Examples are original and have no employer endorsement.
-        </small>
-      )}
+      {guide && <small>{info.note}</small>}
       <article>
         {sections.map(([h, p], i) => (
           <section key={h}>
             <h2>{h}</h2>
-            <p>{p}</p>
+            {p.startsWith('SELECT ') ? (
+              <pre className="reader-code">
+                <code>{p}</code>
+              </pre>
+            ) : (
+              <p>{p}</p>
+            )}
             {guide && i === 1 && <AdSlot slug={slug} />}
           </section>
         ))}
@@ -78,6 +83,27 @@ export default function Reader({ slug }) {
         >
           Report a public issue on GitHub ↗
         </a>
+      )}
+      {guide && info.links.length > 0 && (
+        <aside className="sheet">
+          <h2>Check the sources</h2>
+          <small>{info.date}</small>
+          {info.links.map(([label, url]) => (
+            <p key={url}>
+              <a href={url} rel="noreferrer" target="_blank">
+                {label} ↗
+              </a>
+            </p>
+          ))}
+          <a href="/contact">Report a correction</a>
+        </aside>
+      )}
+      {guide && info.next && (
+        <p>
+          <a className="btn" href={info.next[0]}>
+            {info.next[1]} →
+          </a>
+        </p>
       )}
       {guide && <SelfCheck drill={drills[slug]} />}
       <div className="row">
@@ -110,7 +136,15 @@ function SelfCheck({ drill: [title, scenario, prompt, options, correct, reason] 
       <strong>{prompt}</strong>
       {options.map((text, i) => (
         <label className="tick" key={text}>
-          <input type="radio" name="case" checked={choice === i} onChange={() => pick(i)} />
+          <input
+            type="radio"
+            name="case"
+            checked={choice === i}
+            onChange={() => {
+              if (choice === null) track('guide_answered')
+              pick(i)
+            }}
+          />
           {text}
         </label>
       ))}

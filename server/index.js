@@ -129,12 +129,12 @@ app.use('/api', (req, res, next) => {
     (req.path === '/auth/me' && !readToken(req))
   )
     return next()
-  if (temporary && req.path === '/activity') return res.sendStatus(204)
+  if (temporary && req.path === '/activity') return next()
   ready().then(() => next(), next)
 })
 libraryRoutes(api, { requireUser, publicUser })
 accountRoutes(api, { requireUser, clearSession })
-community(app, { q, one, many, requireUser, publicUser })
+community(app, { q, one, many, requireUser, publicUser, temporary })
 
 api.get('/api/health', (_req, res) => {
   res.json({ ok: true, ai: aiEnabled(), temporary })
@@ -342,7 +342,14 @@ api.get('/api/admin/users', async (req, res) => {
     listRecentInterviewsForAdmin(),
     listUsersForAdmin(),
     many(
-      'SELECT event,sum(total)::int AS count FROM prep_events WHERE day>=CURRENT_DATE-6 GROUP BY event ORDER BY event',
+      `SELECT event,
+      COALESCE(sum(total) FILTER (WHERE day>=CURRENT_DATE-6),0)::int AS count,
+      COALESCE(sum(total) FILTER (WHERE day=CURRENT_DATE),0)::int AS today,
+      COALESCE(sum(total) FILTER (WHERE day BETWEEN CURRENT_DATE-7 AND CURRENT_DATE-1),0)::int AS week,
+      COALESCE(sum(total) FILTER (WHERE day BETWEEN CURRENT_DATE-14 AND CURRENT_DATE-8),0)::int AS "priorWeek",
+      COALESCE(sum(total) FILTER (WHERE day BETWEEN CURRENT_DATE-28 AND CURRENT_DATE-1),0)::int AS month,
+      COALESCE(sum(total) FILTER (WHERE day BETWEEN CURRENT_DATE-56 AND CURRENT_DATE-29),0)::int AS "priorMonth"
+      FROM prep_events WHERE day BETWEEN CURRENT_DATE-56 AND CURRENT_DATE GROUP BY event ORDER BY event`,
     ),
   ])
   const recent = latest.map((row) => ({

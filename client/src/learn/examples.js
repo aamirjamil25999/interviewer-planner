@@ -4,6 +4,7 @@ export const examples = {
     'From a duty to a result',
     '“Worked on a database” leaves the reader guessing. Try “Built a Python reservation check and wrote 18 tests for duplicate loans.” Use your own evidence. Compare the sample CV with the job description before trying your own.',
     'resume-builder',
+    'resume-for-freshers-without-internship',
     'how-to-explain-a-project-in-interview',
     'interview-planner',
   ],
@@ -11,6 +12,7 @@ export const examples = {
     'A 7-day plan for a frontend interview',
     'Start with a one-minute introduction. On days 2 to 5, trace a JavaScript comparison, a closure, variable scope and the event loop. On day 6, explain why the team should hire you. Finish with a mock on day 7 and note one answer to improve. Your topics can change with your company choice and recent results.',
     'self-introduction-for-interview',
+    'six-month-placement-plan',
     'interview-questions',
   ],
   'daily-coding-challenge': [
@@ -74,6 +76,7 @@ export const examples = {
   speaking: [
     'Practise a concise update',
     'Try “The form is ready. I found one problem with saved drafts. Can we review it today?” Give a status, a blocker and a request. Read your transcript once before retrying.',
+    'self-introduction-practice',
     'conversation-lab',
     'hindi-mock-interview',
   ],
@@ -88,6 +91,7 @@ export const examples = {
     'Prepare a project viva',
     'Start with one user problem. For a shared booking calendar, show how you handled two students picking the same slot. Explain how you reproduced the conflict and checked the fix.',
     'how-to-explain-a-project-in-interview',
+    'project-viva-practice',
     'github-review',
   ],
   'github-review': [
