@@ -1,3 +1,4 @@
+import { traces } from './traces.js'
 import { heading, intro } from '../search.js'
 import { companies } from './options.js'
 import { routes } from '../student/routes.js'
@@ -87,6 +88,7 @@ export const hr = prompts.map(([id, topic, prompt, hi, mix, criteria, example]) 
 }))
 export const questions = [
   ...hr,
+  ...traces,
   ...BANK.map((q) => ({
     ...q,
     prompt: q.prompts[0]
@@ -116,14 +118,17 @@ export const pages = {
     'अपनी भाषा में पाँच सवालों की तैयारी करें। Try the same answer in English afterwards.',
   ],
   '/resume-checker': [
-    'Resume and job match',
-    'Check structure, project evidence and skills against a job description.',
+    'Resume checker for freshers',
+    'Compare your resume with a job description, review project bullets and practise interview questions about missing skills.',
   ],
   '/interview-planner': [
     'Interview planner for daily preparation',
     'Build a daily routine around your target role, interview date and recent practice.',
   ],
-  '/coding-practice': ['Coding playground', 'Write JavaScript and test it in a browser sandbox.'],
+  '/coding-practice': [
+    'Coding playground',
+    'Run 12 practice problems in Python, JavaScript, TypeScript, C or C++ basics, Lua and CoffeeScript.',
+  ],
   '/interview-experiences': [
     'Interview experiences',
     'Read community notes and submit your own experience for review without displaying your username.',

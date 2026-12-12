@@ -105,12 +105,21 @@ export function useRunner() {
     },
     [],
   )
-  function run(code, cases, onDone) {
+  function run(code, cases, onDone, language = 'js') {
     setReport(null)
+    let worker
+    try {
+      worker = new Worker(new URL('./runner.js', import.meta.url), { type: 'module' })
+    } catch {
+      setReport({ error: 'This browser could not start a worker.' })
+      return
+    }
     setBusy(true)
-    const worker = new Worker(new URL('./runner.js', import.meta.url), { type: 'module' })
     current.current = worker
-    const timer = setTimeout(() => finish({ error: 'Execution timed out.' }), 7000)
+    let timer = setTimeout(
+      () => finish({ error: 'Runner download timed out. Check your connection and retry.' }),
+      30000,
+    )
     function finish(data) {
       clearTimeout(timer)
       worker.terminate()
@@ -121,10 +130,27 @@ export function useRunner() {
       if (data.results) onDone?.(data.results)
     }
     worker.onerror = () => finish({ error: 'Runner unavailable. Reload and try again.' })
-    worker.onmessage = (e) => finish(e.data)
-    worker.postMessage({ code, cases })
+    worker.onmessage = ({ data }) => {
+      if (!data.ready) return finish(data)
+      clearTimeout(timer)
+      timer = setTimeout(
+        () => finish({ error: 'Execution timed out.' }),
+        language === 'js' ? 7000 : 15000,
+      )
+    }
+    worker.postMessage({ code, cases, language })
   }
-  return { run, busy, report, clear: () => setReport(null) }
+  return {
+    run,
+    busy,
+    report,
+    clear: () => {
+      current.current?.terminate()
+      current.current = null
+      setReport(null)
+      setBusy(false)
+    },
+  }
 }
 export default function MockTests({ prompt, code }) {
   const name = prompt.match(/Write a JavaScript function (\w+)\(/)?.[1]
@@ -161,8 +187,8 @@ export default function MockTests({ prompt, code }) {
           {report.error ||
             report.results.map((r, i) => (
               <small key={i}>
-                {r.ok ? '✓' : '×'} {JSON.stringify(cases[i][0])} · Expected {JSON.stringify(cases[i][1])}
-                , got {r.actual}
+                {r.ok ? '✓' : '×'} {JSON.stringify(cases[i][0])} · Expected{' '}
+                {JSON.stringify(cases[i][1])}, got {r.actual}
               </small>
             ))}
         </p>

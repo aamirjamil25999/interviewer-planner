@@ -46,6 +46,9 @@ export default function Reader({ slug }) {
     <div className="reader">
       <h1>{title}</h1>
       <p className="lede">{desc}</p>
+      {slug === 'tcs-interview-questions' && (
+        <a href="/tcs-nqt-mock-test">Try the timed TCS NQT mini-mock →</a>
+      )}
       {guide && (
         <small>
           Independent practice material · Examples are original and have no employer endorsement.

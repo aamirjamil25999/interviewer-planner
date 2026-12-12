@@ -1,3 +1,4 @@
+import Example from '../learn/Example'
 import { lazy } from 'react'
 import { route } from '../prep/Nav'
 import { tools } from './tools'
@@ -39,6 +40,7 @@ export default function Learn(props) {
         </>
       )}
       <Tool slug={key} {...props} />
+      <Example slug={key} />
     </main>
   )
 }

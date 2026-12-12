@@ -57,7 +57,12 @@ function DSA() {
   )
 }
 function Exam() {
-  const [company, C] = useState(0),
+  const [company, C] = useState(() =>
+      Math.max(
+        0,
+        companies.findIndex((c) => c.id === new URLSearchParams(location.search).get('company')),
+      ),
+    ),
     [index, I] = useState(-1),
     [end, E] = useState(0),
     [now, N] = useState(Date.now),
@@ -68,7 +73,9 @@ function Exam() {
     items = tests[index],
     coding = problems[company % problems.length].slice(1)
   const prompt =
-    index === 4 ? employer.ids.map(findQuestion).find((q) => q.skill !== 'hr') : hr[company % hr.length]
+    index === 4
+      ? employer.ids.map(findQuestion).find((q) => q.skill !== 'hr')
+      : hr[company % hr.length]
   function start(i) {
     const t = Date.now()
     I(i)
@@ -122,6 +129,9 @@ function Exam() {
             </select>
           </label>
           <p>{employer.guide}</p>
+          {employer.id === 'tcs' && (
+            <a href="/tcs-nqt-mock-test">Short on time? Try the 20-minute TCS NQT mock</a>
+          )}
           <small>
             Original simulation. Company choice sets the technical focus. Answers stay on this page.
             Refreshing ends the test.
@@ -157,7 +167,11 @@ function Exam() {
               <h3>
                 {r.title} · {r.score}%
               </h3>
-              {r.notes.length ? r.notes.map((n) => <p key={n}>{n}</p>) : <p>All key points covered.</p>}
+              {r.notes.length ? (
+                r.notes.map((n) => <p key={n}>{n}</p>)
+              ) : (
+                <p>All key points covered.</p>
+              )}
               {r.link && <a href={r.link}>Review exercise</a>}
             </section>
           ))}
@@ -174,7 +188,8 @@ function Exam() {
             {total}% · {dayKey()}
           </strong>
           <small>
-            InterviewPlanner.top · Self-practice only. No company affiliation or verified qualification.
+            InterviewPlanner.top · Self-practice only. No company affiliation or verified
+            qualification.
           </small>
         </article>
         <div className="row">

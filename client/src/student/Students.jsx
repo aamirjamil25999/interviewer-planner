@@ -1,3 +1,4 @@
+import Example from '../learn/Example'
 import { lazy, useState } from 'react'
 import {
   ArrowUpRight,
@@ -31,6 +32,7 @@ import { recover, misses } from './student'
 import './student.css'
 const Practice = lazy(() => import('./PracticeTools'))
 const Career = lazy(() => import('./Career'))
+const Nqt = lazy(() => import('./Nqt'))
 const Exam = lazy(() => import('./Exam'))
 const Jobs = lazy(() => import('./Jobs'))
 const Stories = lazy(() => import('../prep/Community').then((m) => ({ default: m.Stories })))
@@ -50,6 +52,7 @@ const icons = {
   'resume-builder': FileText,
   'dsa-sheet': Braces,
   'placement-test': Timer,
+  'tcs-nqt-mock-test': Timer,
   opportunities: BriefcaseBusiness,
   revision: Layers,
   speaking: Mic,
@@ -64,15 +67,18 @@ const icons = {
 const slug = route.slice(1)
 export default function Students(props) {
   const [title, desc] = routes[slug]
-  const Tool = ['placement-test', 'dsa-sheet'].includes(slug)
-    ? Exam
-    : slug === 'discussion'
-      ? Stories
-      : slug === 'opportunities'
-        ? Jobs
-        : ['resume-builder', 'career-roadmap', 'github-review', 'project-lab'].includes(slug)
-          ? Career
-          : Practice
+  const Tool =
+    slug === 'tcs-nqt-mock-test'
+      ? Nqt
+      : ['placement-test', 'dsa-sheet'].includes(slug)
+        ? Exam
+        : slug === 'discussion'
+          ? Stories
+          : slug === 'opportunities'
+            ? Jobs
+            : ['resume-builder', 'career-roadmap', 'github-review', 'project-lab'].includes(slug)
+              ? Career
+              : Practice
   return (
     <main className="wrap prep student">
       {slug !== 'student-hub' && (
@@ -83,6 +89,7 @@ export default function Students(props) {
       <h1>{title}</h1>
       <p className="lede">{desc}</p>
       {slug === 'student-hub' ? <Dashboard /> : <Tool {...props} slug={slug} discussion />}
+      <Example slug={slug} />
     </main>
   )
 }
@@ -115,7 +122,15 @@ function Dashboard() {
     ['Student calculators', ['cgpa-calculator', 'salary-calculator']],
     [
       'Prepare for placements',
-      ['placement-test', 'dsa-sheet', 'revision', 'placement-papers', 'speaking', 'interview-tomorrow'],
+      [
+        'placement-test',
+        'tcs-nqt-mock-test',
+        'dsa-sheet',
+        'revision',
+        'placement-papers',
+        'speaking',
+        'interview-tomorrow',
+      ],
     ],
     [
       'Build your profile',
@@ -141,11 +156,15 @@ function Dashboard() {
           </b>
         </div>
         <h2>{next?.mock ? 'Full mock interview' : (next?.question || daily()).topic}</h2>
-        <p>{next?.mock ? 'Rehearse under interview conditions.' : (next?.question || daily()).prompt}</p>
+        <p>
+          {next?.mock ? 'Rehearse under interview conditions.' : (next?.question || daily()).prompt}
+        </p>
         <div className="row">
           <a
             className="btn primary"
-            href={next?.mock ? '/#practice' : next ? practice(next.question.id) : '/daily-challenge'}
+            href={
+              next?.mock ? '/#practice' : next ? practice(next.question.id) : '/daily-challenge'
+            }
           >
             {next ? 'Practise now' : done ? 'Try again' : 'Start challenge'} →
           </a>
@@ -170,8 +189,9 @@ function Dashboard() {
         {[
           [readiness === null ? '—' : readiness + '%', 'Recent practice average', 'weekly-report'],
           [
-            new Set(entries.filter((e) => e.id.startsWith('code-') && e.score === 100).map((e) => e.id))
-              .size,
+            new Set(
+              entries.filter((e) => e.id.startsWith('code-') && e.score === 100).map((e) => e.id),
+            ).size,
             'DSA solved',
             'dsa-sheet',
           ],
@@ -209,7 +229,9 @@ function Dashboard() {
                   <ArrowUpRight />
                 </div>
                 <strong>Campus leaderboard</strong>
-                <small>Compare weekly mock scores with classmates using a private group code.</small>
+                <small>
+                  Compare weekly mock scores with classmates using a private group code.
+                </small>
               </a>
             )}
           </div>

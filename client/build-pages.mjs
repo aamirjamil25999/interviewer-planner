@@ -1,3 +1,4 @@
+import { examples } from './src/learn/examples.js'
 import { createHash } from 'node:crypto'
 import { brand, startingPoints } from './src/search.js'
 import { companyGuides, topicGuides } from './src/learn/paths.js'
@@ -72,6 +73,18 @@ function structuredData(path, title) {
 }
 function content(path) {
   const [, type, id] = path.split('/')
+  if (!id && Object.hasOwn(examples, type)) {
+    const [heading, body, ...related] = examples[type]
+    return (
+      '<aside class="sheet"><h2>' +
+      esc(heading) +
+      '</h2><p>' +
+      esc(body) +
+      '</p><ul>' +
+      related.map((key) => link('/' + key)).join('') +
+      '</ul></aside>'
+    )
+  }
   if (guidePages[path]) {
     const topic = Object.keys(topicGuides).find((key) => topicGuides[key].includes(type))
     const drill = drills[type]
@@ -91,6 +104,9 @@ function content(path) {
     const sections = guides[type]?.[3] || information[type][2]
     return (
       (guides[type] ? '<p>Independent practice material. No employer endorsement.</p>' : '') +
+      (type === 'tcs-interview-questions'
+        ? '<a href="/tcs-nqt-mock-test">Try the timed TCS NQT mini-mock</a>'
+        : '') +
       sections.map(([h, p]) => '<h2>' + esc(h) + '</h2><p>' + esc(p) + '</p>').join('') +
       exercise +
       (guides[type] ? '<a href="' + practice(guides[type][2]) + '">Practise an answer</a> ' : '') +
@@ -195,7 +211,18 @@ function content(path) {
     const nav = topics.map((t) => link('/interview-questions/' + t.id)).join('')
     const items = questions.filter((q) => !id || q.skill === id)
     return (
-      related + '<ul>' + nav + reading + '</ul><ol>' + items.map(answerNotes).join('') + '</ol>'
+      related +
+      (id === 'sql'
+        ? '<a href="/sql-lab">Run SQL challenges</a>'
+        : id === 'python'
+          ? '<a href="/coding-practice">Try Python</a>'
+          : '') +
+      '<ul>' +
+      nav +
+      reading +
+      '</ul><ol>' +
+      items.map(answerNotes).join('') +
+      '</ol>'
     )
   }
   return '<ul>' + links.map(link).join('') + '</ul>'
@@ -308,3 +335,26 @@ await writeFile(
     'interviewer-offline-' + packId,
   ),
 )
+
+const interpreters = [
+  'JSCPP',
+  'fengari-web',
+  'fengari',
+  'skulpt',
+  'coffeescript',
+  'sucrase',
+  'lodash',
+  'printf',
+  'ts-interface-checker',
+  'lines-and-columns',
+  '@jridgewell/gen-mapping',
+  '@jridgewell/trace-mapping',
+  '@jridgewell/sourcemap-codec',
+  '@jridgewell/resolve-uri',
+]
+const notices = await Promise.all(
+  interpreters.map(
+    async (id) => id + '\n' + (await readFile('node_modules/' + id + '/LICENSE', 'utf8')),
+  ),
+)
+await writeFile('dist/runner-licenses.txt', notices.join('\n\n'))

@@ -1,3 +1,4 @@
+import { demoCv, demoJob, reviewLines, skillPrompt, downloadReview } from './evidence'
 import { useState, useEffect } from 'react'
 import { uploadCv, request } from '../api'
 import { companies, practice } from './catalog'
@@ -49,6 +50,7 @@ export function Resume({ onMock }) {
       setBusy(false)
     }
   }
+  const lines = report ? reviewLines(cv) : []
   const action = bullet
     .trim()
     .replace(/^(?:i |responsible for )/i, '')
@@ -56,7 +58,9 @@ export function Resume({ onMock }) {
   const roleName = role.trim() || '[target role]'
   const summary = report?.skills.slice(0, 4).join(', ')
   const evidence = action
-    ? action.charAt(0).toUpperCase() + action.slice(1) + (outcome.trim() ? ' — ' + outcome.trim() : '')
+    ? action.charAt(0).toUpperCase() +
+      action.slice(1) +
+      (outcome.trim() ? ' — ' + outcome.trim() : '')
     : ''
   return (
     <div className="split">
@@ -64,20 +68,38 @@ export function Resume({ onMock }) {
         className="sheet"
         onSubmit={(e) => {
           e.preventDefault()
-          if (cv.trim().length < 20) return setError('Include at least 20 characters of resume text.')
+          if (cv.trim().length < 20)
+            return setError('Include at least 20 characters of resume text.')
           setError('')
           setReport(resumeReview(cv, jd))
           track('resume_checked')
         }}
       >
+        {!cv && !jd && (
+          <button
+            type="button"
+            className="btn"
+            disabled={busy}
+            onClick={() => {
+              setCv(demoCv)
+              setJd(demoJob)
+              setError('')
+              setReport(resumeReview(demoCv, demoJob))
+            }}
+          >
+            Try a sample resume + job description
+          </button>
+        )}
+        <small>
+          Choosing a PDF immediately sends it to our server for text extraction. This check does not
+          save the PDF to your profile. Remove sensitive details first. Paste text or choose TXT to
+          check locally.
+        </small>
         <label>
           Resume file · PDF or TXT
           <input type="file" accept=".pdf,.txt" disabled={busy} onChange={upload} />
         </label>
-        <small>
-          PDF text is extracted on our server. Pasted text and TXT checks stay in this tab until you
-          start a mock.
-        </small>
+
         <label>
           Resume text
           <textarea
@@ -135,6 +157,7 @@ export function Resume({ onMock }) {
         {report ? (
           <>
             <h2>Checklist · {report.score}/100</h2>
+            <small>Each of the six checks counts equally. Job keyword overlap is separate.</small>
             <progress value={report.score} max="100" />
             {report.checks.map(([title, pass, fix]) => (
               <div key={title}>
@@ -153,17 +176,37 @@ export function Resume({ onMock }) {
                   : 'Job keyword match · ' + report.match + '%'}
                 {report.missing.length > 0 && (
                   <small>
-                    Missing keywords · {report.missing.join(', ')}. Only add skills you can demonstrate.
+                    Missing keywords · {report.missing.join(', ')}. Only add skills you can
+                    demonstrate.
                   </small>
                 )}
               </p>
             )}
+            {report.missing.length > 0 && (
+              <div>
+                <h3>Build evidence for gaps</h3>
+                <small>
+                  Practice examples only. Add a claim after doing and verifying the work.
+                </small>
+                {report.missing.map((s) => (
+                  <details key={s}>
+                    <summary>{s} · example and interview prompt</summary>
+                    <p>{skillPrompt(s)[0]}</p>
+                    <b>{skillPrompt(s)[1]}</b>
+                  </details>
+                ))}
+              </div>
+            )}
+            <button className="btn" onClick={() => downloadReview(report, lines)}>
+              Download review (.txt)
+            </button>
+            <small>The download includes reviewed resume lines.</small>
             <button className="btn primary" onClick={() => onMock(cv, jd)}>
               Use in mock setup
             </button>
             <small>
-              Starting a full mock saves the setup in this browser and sends it to your interview account
-              or guest session.
+              Starting a full mock saves the setup in this browser and sends it to your interview
+              account or guest session.
             </small>
             <button className="text-btn" onClick={() => window.print()}>
               <Printer size={17} />
@@ -174,8 +217,8 @@ export function Resume({ onMock }) {
           <>
             <h2>What gets checked?</h2>
             <p>
-              Contact details, education, projects, technical skills, personal contribution and evidence.
-              Add a job description to see which skills overlap.
+              Contact details, education, projects, technical skills, personal contribution and
+              evidence. Add a job description to see which skills overlap.
             </p>
           </>
         )}
@@ -186,6 +229,30 @@ export function Resume({ onMock }) {
       </aside>
       {report && (
         <section className="sheet wide">
+          <h2>Strengthen your project bullets</h2>
+          {lines.length ? (
+            lines.map(({ line, advice }, i) => (
+              <div className="hint" key={i}>
+                <strong>{line}</strong>
+                <p>{advice}</p>
+                <button
+                  className="text-btn"
+                  onClick={() => {
+                    setBullet(line)
+                    setOutcome('')
+                    document.getElementById('resume-action')?.focus()
+                  }}
+                >
+                  Edit this bullet below
+                </button>
+              </div>
+            ))
+          ) : (
+            <p>
+              To review individual lines, put each project action on a new line starting with a
+              bullet or dash.
+            </p>
+          )}
           <h2>Draft your application</h2>
           <p>Fill in a real example. These editable templates use your details.</p>
           <label>
@@ -195,6 +262,7 @@ export function Resume({ onMock }) {
           <label>
             Action (start with a verb)
             <input
+              id="resume-action"
               placeholder="Built a stock check for library loans"
               value={bullet}
               onChange={(e) => setBullet(e.target.value)}
@@ -359,8 +427,8 @@ export function Planner({ user }) {
             </button>
           </div>
           <p>
-            {Object.values(plan.done).filter(Boolean).length} of {rows.length} days done · {plan.minutes}{' '}
-            min/day {plan.date && ' · Interview ' + plan.date}
+            {Object.values(plan.done).filter(Boolean).length} of {rows.length} days done ·{' '}
+            {plan.minutes} min/day {plan.date && ' · Interview ' + plan.date}
           </p>
           <small>Future drills prioritise recent weak skills. Tick a day to lock its topic.</small>
           <div className="sheet lines">
@@ -371,7 +439,10 @@ export function Planner({ user }) {
                   aria-label={'Day ' + (i + 1) + ' complete'}
                   aria-pressed={!!done}
                   onClick={() =>
-                    change({ ...plan, done: { ...plan.done, [i]: done ? false : mock ? true : q.id } })
+                    change({
+                      ...plan,
+                      done: { ...plan.done, [i]: done ? false : mock ? true : q.id },
+                    })
                   }
                 >
                   {done ? <CheckCircle /> : <Circle />}

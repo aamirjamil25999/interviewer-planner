@@ -1,3 +1,4 @@
+import Example from '../learn/Example'
 import { ArrowUpRight } from 'lucide-react'
 import { route } from './Nav'
 import { companyGuides } from '../learn/paths'
@@ -46,6 +47,10 @@ export function Hub(props) {
           <a href={'/' + companyGuides[company.id]}>Read the {company.name} practice guide →</a>
         )}
         <div className="row">
+          {company.id === 'tcs' && <a href="/tcs-nqt-mock-test">TCS NQT mini-mock</a>}
+          <a href={'/placement-test?company=' + company.id}>
+            Start a {company.name} placement mock
+          </a>
           <a href="/aptitude">Aptitude round</a>
           <a href="/coding-practice">Coding lab</a>
           <a href="/interview-experiences">Interview experiences</a>
@@ -91,6 +96,7 @@ export function Hub(props) {
           <a href="/interview-questions/hr">HR interview questions and answers</a>
         </details>
       )}
+      <Example slug={section} />
     </main>
   )
 }

@@ -9,7 +9,11 @@ export const routes = {
   ],
   'dsa-sheet': [
     'DSA practice sheet',
-    'Solve JavaScript problems by topic, run tests and revisit tricky cases.',
+    'Solve coding problems by topic, run tests and revisit tricky cases.',
+  ],
+  'tcs-nqt-mock-test': [
+    'Free TCS NQT mock test for freshers',
+    'Practise numerical, reasoning, verbal and advanced aptitude questions with a timed coding task. Review each answer and retry weak topics.',
   ],
   'placement-test': ['Placement mock test', 'Practise six timed rounds from aptitude to HR.'],
   opportunities: [
@@ -28,12 +32,18 @@ export const routes = {
     'Career roadmaps',
     'Choose a career path and build a portfolio one step at a time.',
   ],
-  'project-lab': ['Project & viva lab', 'Get a project brief or practise explaining your own project.'],
+  'project-lab': [
+    'Project & viva lab',
+    'Get a project brief or practise explaining your own project.',
+  ],
   'github-review': [
     'GitHub portfolio review',
     'Review public repositories and make a checklist for recruiters.',
   ],
-  'study-room': ['Study room', 'Start a shared focus timer or send a question challenge to a friend.'],
+  'study-room': [
+    'Study room',
+    'Start a shared focus timer or send a question challenge to a friend.',
+  ],
   'interview-tomorrow': ['Interview tomorrow', 'Run a focused revision session with a deadline.'],
   discussion: [
     'Student forum',
