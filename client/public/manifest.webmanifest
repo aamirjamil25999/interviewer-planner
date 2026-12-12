@@ -1,6 +1,6 @@
 {
-  "name": "Interviewer Planner",
-  "short_name": "Interview Prep",
+  "name": "InterviewPlanner.top",
+  "short_name": "InterviewPlanner",
   "description": "Mock interviews, study guides and placement practice.",
   "start_url": "/student-hub",
   "scope": "/",

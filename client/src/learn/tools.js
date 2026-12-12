@@ -1,4 +1,6 @@
+import { workshops } from './workshops.js'
 export const tools = {
+  ...workshops,
   'study-guides': ['Study guides', 'Pick a guide, work through a scenario and practise your answer.'],
   'cgpa-calculator': [
     'CGPA calculator',

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   define: {
+    __NETLIFY__: JSON.stringify(process.env.PLANNER_SITE === 'netlify'),
     __PREVIEW__: JSON.stringify(
       (process.env.VERCEL_ENV === 'preview' || process.env.SITE_ENV === 'preview') && !process.env.PREVIEW_DATABASE_URL,
     ),
@@ -10,7 +11,7 @@ export default defineConfig({
   plugins: [react()],
   worker: { format: 'es' },
   server: {
-    fs: { allow: ['.', '../server/questions.js', '../server/roles.js'] },
+    fs: { allow: ['.', '../server/questions.js', '../server/editorial.js', '../server/roles.js'] },
     host: '127.0.0.1',
     port: 5173,
     strictPort: true,

@@ -1,3 +1,4 @@
+import { libraryRoutes } from './library.js'
 import { hosted } from './runtime.js'
 import { accountRoutes } from './account.js'
 import { publicInterview, averageScore } from './interviewView.js'
@@ -131,6 +132,7 @@ app.use('/api', (req, res, next) => {
   if (temporary && req.path === '/activity') return res.sendStatus(204)
   ready().then(() => next(), next)
 })
+libraryRoutes(api, { requireUser, publicUser })
 accountRoutes(api, { requireUser, clearSession })
 community(app, { q, one, many, requireUser, publicUser })
 

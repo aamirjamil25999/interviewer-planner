@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import { route } from './Nav'
-import { pages, companies, findQuestion } from './catalog'
+import { companyGuides } from '../learn/paths'
+import { pages, companies, findQuestion, hr } from './catalog'
 import { Practice, Library, QuestionList } from './Practice'
 import { Resume, Planner, Aptitude } from './Tools'
 import { Stories, Campus } from './Community'
@@ -41,6 +42,9 @@ export function Hub(props) {
           material.
         </p>
         <QuestionList items={company.ids.map(findQuestion)} />
+        {companyGuides[company.id] && (
+          <a href={'/' + companyGuides[company.id]}>Read the {company.name} practice guide →</a>
+        )}
         <div className="row">
           <a href="/aptitude">Aptitude round</a>
           <a href="/coding-practice">Coding lab</a>
@@ -48,7 +52,7 @@ export function Hub(props) {
         </div>
       </>
     ) : (
-      <div className="sheet lines">
+      <div className="sheet lines company-list">
         {companies.map((c) => (
           <div key={c.id}>
             <a href={'/company/' + c.id}>
@@ -58,6 +62,11 @@ export function Hub(props) {
               <small>{c.guide}</small>
             </a>
             <ArrowUpRight />
+            {companyGuides[c.id] && (
+              <a className="company-guide" href={'/' + companyGuides[c.id]}>
+                Read {c.name} guide
+              </a>
+            )}
           </div>
         ))}
       </div>
@@ -68,6 +77,20 @@ export function Hub(props) {
       <h1>{page[0]}</h1>
       {section !== 'practice' && <p className="lede">{page[1]}</p>}
       {screens[section]}
+      {section === 'hindi-mock-interview' && (
+        <details className="sheet">
+          <summary>HR questions in Hindi and Hinglish</summary>
+          <ol>
+            {hr.map((q) => (
+              <li key={q.id}>
+                <p lang="hi">{q.hi}</p>
+                <p>{q.mix}</p>
+              </li>
+            ))}
+          </ol>
+          <a href="/interview-questions/hr">HR interview questions and answers</a>
+        </details>
+      )}
     </main>
   )
 }

@@ -16,7 +16,7 @@ export default function Scorecard({ score }) {
       ctx.font = font
       ctx.fillText(text, 540, y, 960)
     }
-    line('Interviewer Planner', 115, '48px Georgia')
+    line('InterviewPlanner.top', 115, '48px Georgia')
     line('MOCK INTERVIEW', 245, 'bold 32px sans-serif', '#ffcf88')
     ctx.lineWidth = 18
     for (const [n, colour] of [

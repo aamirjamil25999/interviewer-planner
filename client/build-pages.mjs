@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto'
+import { brand, startingPoints } from './src/search.js'
+import { companyGuides, topicGuides } from './src/learn/paths.js'
 import { drills } from './src/learn/drills.js'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -6,6 +8,7 @@ import { pages, questions, topics, companies, findQuestion, practice } from './s
 
 import { publishing, indexable } from './publishing.js'
 import { guidePages, guides, information } from './src/learn/guides.js'
+import { workshops, starFields, letterFields, tasks } from './src/learn/workshops.js'
 import { tools, formulas } from './src/learn/tools.js'
 const { base, preview, client, adsTxt, google } = publishing(process.env)
 Object.assign(pages, guidePages)
@@ -19,9 +22,58 @@ const esc = (s) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 const link = (path) => '<li><a href="' + path + '">' + esc(pages[path][0]) + '</a></li>'
+function answerNotes(q) {
+  return (
+    '<li><a href="' +
+    practice(q.id) +
+    '">' +
+    esc(q.topic) +
+    '</a><p>' +
+    esc(q.prompt) +
+    '</p><details><summary>Answer notes for ' +
+    esc(q.topic) +
+    '</summary>' +
+    (q.example ? '<p>' + esc(q.example) + '</p>' : '') +
+    '<ul>' +
+    q.concepts.map((c) => '<li>' + esc(c.fix) + '</li>').join('') +
+    '</ul>' +
+    (q.stretch ? '<p>' + esc(q.stretch) + '</p>' : '') +
+    '</details></li>'
+  )
+}
+function structuredData(path, title) {
+  if (!base || !indexable(path)) return ''
+  const home = {
+    '@type': 'WebSite',
+    name: brand,
+    alternateName: 'InterviewPlanner',
+    url: base + '/',
+  }
+  const trail = [['/', brand]]
+  if (guides[path.slice(1)]) trail.push(['/study-guides', 'Study guides'])
+  if (path.startsWith('/interview-questions/'))
+    trail.push(['/interview-questions', 'Interview questions'])
+  trail.push([path, title])
+  const crumbs = {
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map(([href, name], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: base + href,
+    })),
+  }
+  const data = { '@context': 'https://schema.org', ...(path === '/' ? home : crumbs) }
+  return (
+    '<script type="application/ld+json">' +
+    JSON.stringify(data).replaceAll('<', '\\u003c') +
+    '</script>'
+  )
+}
 function content(path) {
   const [, type, id] = path.split('/')
   if (guidePages[path]) {
+    const topic = Object.keys(topicGuides).find((key) => topicGuides[key].includes(type))
     const drill = drills[type]
     const exercise = drill
       ? '<section><h2>' +
@@ -41,14 +93,49 @@ function content(path) {
       (guides[type] ? '<p>Independent practice material. No employer endorsement.</p>' : '') +
       sections.map(([h, p]) => '<h2>' + esc(h) + '</h2><p>' + esc(p) + '</p>').join('') +
       exercise +
+      (guides[type] ? '<a href="' + practice(guides[type][2]) + '">Practise an answer</a> ' : '') +
+      (topic
+        ? '<a href="/interview-questions/' + topic + '">More questions on this topic</a> '
+        : '') +
       '<a href="/study-guides">Study guides</a>'
     )
   }
-  if (Object.hasOwn(formulas, type)) return formulas[type].map((x) => '<p>' + esc(x) + '</p>').join('')
+  if (Object.hasOwn(workshops, type)) {
+    if (type === 'interview-readiness')
+      return (
+        '<h2>Eight practice steps</h2><ol>' +
+        tasks
+          .map(
+            ([step, label, url]) =>
+              '<li>' + esc(step) + ' <a href="' + url + '">' + esc(label) + '</a></li>',
+          )
+          .join('') +
+        '</ol><p>Each step counts equally. This self-assessment cannot predict selection.</p>'
+      )
+    const fields = type === 'star-answer-builder' ? starFields : letterFields
+    return (
+      '<h2>Worked example</h2>' +
+      fields
+        .map(([title, example]) => '<h3>' + esc(title) + '</h3><p>' + esc(example) + '</p>')
+        .join('')
+    )
+  }
+  if (Object.hasOwn(formulas, type))
+    return formulas[type].map((x) => '<p>' + esc(x) + '</p>').join('')
   if (path === '/')
     return (
-      '<h2>Prepare for your interview</h2><p>Choose a role, try a mock and review which points you covered. Try HR questions in English, Hindi or Hinglish. Feedback uses a checklist and cannot predict hiring decisions.</p><ul>' +
+      '<h2>What would you like to practise?</h2><ul>' +
+      startingPoints
+        .map(
+          ([url, label, desc]) =>
+            '<li><a href="' + url + '">' + esc(label) + '</a><p>' + esc(desc) + '</p></li>',
+        )
+        .join('') +
+      '</ul><h2>Study resources</h2><ul>' +
       [
+        '/interview-readiness',
+        '/star-answer-builder',
+        '/cover-letter-generator',
         '/student-hub',
         '/study-guides',
         '/interview-questions',
@@ -70,6 +157,16 @@ function content(path) {
         .join('') +
       '</ul>'
     )
+  if (path === '/hindi-mock-interview') {
+    return (
+      '<h2>HR questions in Hindi and Hinglish</h2><ol>' +
+      questions
+        .filter((q) => q.skill === 'hr')
+        .map((q) => '<li><p lang="hi">' + esc(q.hi) + '</p><p>' + esc(q.mix) + '</p></li>')
+        .join('') +
+      '</ol><a href="/interview-questions/hr">HR interview questions and answers</a>'
+    )
+  }
   if (type === 'practice') {
     const q = findQuestion(id)
     return (
@@ -88,18 +185,35 @@ function content(path) {
     links = id
       ? companies.find((c) => c.id === id).ids.map(practice)
       : companies.map((c) => '/company/' + c.id)
-  if (type === 'interview-questions')
-    links = id
-      ? questions.filter((q) => q.skill === id).map((q) => practice(q.id))
-      : topics.map((t) => '/interview-questions/' + t.id)
+  if (type === 'company') {
+    const reading = id ? [companyGuides[id]].filter(Boolean) : Object.values(companyGuides)
+    links.push(...reading.map((key) => '/' + key))
+  }
+  if (type === 'interview-questions') {
+    const related = id ? '<a href="/interview-questions">All topics</a>' : ''
+    const reading = (topicGuides[id] || []).map((key) => link('/' + key)).join('')
+    const nav = topics.map((t) => link('/interview-questions/' + t.id)).join('')
+    const items = questions.filter((q) => !id || q.skill === id)
+    return (
+      related + '<ul>' + nav + reading + '</ul><ol>' + items.map(answerNotes).join('') + '</ol>'
+    )
+  }
   return '<ul>' + links.map(link).join('') + '</ul>'
 }
 for (const [path, [title, description]] of Object.entries(pages)) {
-  const name = esc(title + ' | Interviewer Planner')
+  const name = esc(path === '/' ? brand + ' | ' + title : title + ' | ' + brand)
   const meta =
     (preview || !indexable(path) ? '<meta name="robots" content="noindex">' : '') +
-    (path === '/' && google ? '<meta name="google-site-verification" content="' + google + '">' : '') +
-    (path === '/' && client ? '<meta name="google-adsense-account" content="' + client + '">' : '') +
+    (path === '/' && google
+      ? '<meta name="google-site-verification" content="' + google + '">'
+      : '') +
+    (path === '/' && client
+      ? '<meta name="google-adsense-account" content="' + client + '">'
+      : '') +
+    structuredData(path, title) +
+    '<meta property="og:site_name" content="' +
+    brand +
+    '">' +
     '<title>' +
     name +
     '</title><meta name="description" content="' +
@@ -119,11 +233,11 @@ for (const [path, [title, description]] of Object.entries(pages)) {
         '">'
       : '')
   const html = template
-    .replace('<title>Interviewer Planner</title>', () => meta)
+    .replace('<title>InterviewPlanner.top</title>', () => meta)
     .replace(
       '<div id="root"></div>',
       () =>
-        '<div id="root"><main class="wrap"><a href="/">Interviewer Planner</a><h1>' +
+        '<div id="root"><main class="wrap"><a href="/">InterviewPlanner.top</a><h1>' +
         esc(title) +
         '</h1><p>' +
         esc(description) +
@@ -148,7 +262,10 @@ if (base && !preview)
 await writeFile(
   'dist/robots.txt',
   'User-agent: *\nDisallow: /admin\nDisallow: /api/\n' +
-    (base && !preview ? 'Sitemap: ' + base + '/sitemap.xml\n' : ''),
+    (base && !preview ? 'Sitemap: ' + base + '/sitemap.xml\n' : '') +
+    (base && !preview && process.env.PLANNER_SITE === 'netlify'
+      ? 'Sitemap: ' + base + '/library/sitemap.xml\n'
+      : ''),
 )
 console.log(
   Object.keys(pages).length +
@@ -159,8 +276,8 @@ console.log(
 await writeFile(
   'dist/admin.html',
   template.replace(
-    '<title>Interviewer Planner</title>',
-    '<meta name="robots" content="noindex"><title>Admin | Interviewer Planner</title>',
+    '<title>InterviewPlanner.top</title>',
+    '<meta name="robots" content="noindex"><title>Admin | InterviewPlanner.top</title>',
   ),
 )
 
@@ -178,7 +295,7 @@ const pack = Object.entries(guides)
   .join('')
 await writeFile(
   'dist/offline.html',
-  '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="UTF-8"><meta name="robots" content="noindex"><title>Offline revision · Interviewer Planner</title><style>body{margin:auto;padding:1rem;max-width:700px;font:17px/1.6 system-ui;background:#f6f1e6;color:#183d31}a{color:inherit}summary{padding:1rem 0;font-weight:600;cursor:pointer}details{border-top:1px solid #a3bab3}h2{font-size:21px}</style></head><body data-offline-pack><h1>Offline revision pack</h1><p>Read these guides and practise the cases here. Interactive tools require a connection.</p><a href="/student-hub">Return to the student hub</a>' +
+  '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="UTF-8"><meta name="robots" content="noindex"><title>Offline revision · InterviewPlanner.top</title><style>body{margin:auto;padding:1rem;max-width:700px;font:17px/1.6 system-ui;background:#f6f1e6;color:#183d31}a{color:inherit}summary{padding:1rem 0;font-weight:600;cursor:pointer}details{border-top:1px solid #a3bab3}h2{font-size:21px}</style></head><body data-offline-pack><h1>Offline revision pack</h1><p>Read these guides and practise the cases here. Interactive tools require a connection.</p><a href="/student-hub">Return to the student hub</a>' +
     pack +
     '</body></html>',
 )

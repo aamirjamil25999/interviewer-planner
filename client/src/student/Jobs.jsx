@@ -59,7 +59,7 @@ function calendar(item) {
   const text = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Interviewer Planner//Jobs//EN',
+    'PRODID:-//InterviewPlanner.top//Jobs//EN',
     'BEGIN:VEVENT',
     'UID:' + item.id + '@interviewer-planner',
     'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',

@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 // Bake only the deployment context into the function, never credentials.
 const production = process.env.CONTEXT === 'production'
-const env = { ...process.env, SITE_ENV: production ? 'production' : 'preview' }
+const env = { ...process.env, PLANNER_SITE: "netlify", SITE_ENV: production ? 'production' : 'preview' }
 delete env.VERCEL_ENV
 execFileSync('npm', ['run', 'build', '--prefix', 'client'], { env, stdio: 'inherit' })
 const headers = JSON.parse(await readFile('vercel.json', 'utf8')).headers

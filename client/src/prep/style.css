@@ -427,3 +427,61 @@
     box-shadow: none;
   }
 }
+
+.study-paths > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  column-gap: 32px;
+}
+.study-paths a {
+  color: var(--green-deep);
+  padding: 19px 0;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+.study-paths a:hover strong,
+.study-paths a:focus-visible strong {
+  text-decoration: underline;
+}
+.study-paths a > span {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.prep .lines > .question-with-notes {
+  flex-wrap: wrap;
+}
+.prep .lines .question-with-notes > a {
+  min-width: min(155px, 100%);
+}
+.answer-notes {
+  flex: 1 0 100%;
+  line-height: 1.55;
+}
+.answer-notes summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--green-deep);
+}
+.answer-notes ul {
+  padding-inline-start: 22px;
+}
+
+.prep .company-list .company-guide {
+  flex: 0 0 auto;
+  font-size: 15px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--tint);
+}
+@media (max-width: 680px) {
+  .prep .company-list > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .prep .company-list .company-guide {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

@@ -85,7 +85,7 @@ function Report() {
   return (
     <>
       <article className="sheet printable">
-        <p className="eyebrow">Interviewer Planner · Weekly report</p>
+        <p className="eyebrow">InterviewPlanner.top · Weekly report</p>
         <h2>
           {days[0].date} – {days[6].date}
         </h2>

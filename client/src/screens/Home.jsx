@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createInterview, getInterview, getProgress, listInterviews } from '../api'
 import { LEVELS, ROUNDS, SKILL_LABELS } from '../meta'
+import { startingPoints } from '../search'
 import {Welcome} from '../prep/Nav'
 import {ROLES as roleOptions} from '../../../server/roles.js'
 import {companies,tracks} from '../prep/options'
@@ -425,6 +426,19 @@ export default function Home({ booting, user, onStart, onEditProfile, onOpen, on
           </div>
         </aside>
       )}
+
+      <section className="home-section study-paths" aria-labelledby="study-paths">
+        <p className="eyebrow">Interview preparation</p>
+        <h2 id="study-paths">What would you like to practise?</h2>
+        <div>
+          {startingPoints.map(([url, title, description]) => (
+            <a href={url} key={url}>
+              <strong>{title} <span aria-hidden="true">↗</span></strong>
+              <span>{description}</span>
+            </a>
+          ))}
+        </div>
+      </section>
 
       <details className="how-block" id="how">
         <summary>How it works</summary>

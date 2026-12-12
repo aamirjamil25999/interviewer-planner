@@ -36,6 +36,9 @@ const Jobs = lazy(() => import('./Jobs'))
 const Stories = lazy(() => import('../prep/Community').then((m) => ({ default: m.Stories })))
 import { tools } from '../learn/tools'
 const icons = {
+  'cover-letter-generator': FileText,
+  'star-answer-builder': MessageCircle,
+  'interview-readiness': BookOpenCheck,
   'study-guides': BookOpenCheck,
   'salary-calculator': IndianRupee,
   'cgpa-calculator': Calculator,
@@ -99,6 +102,9 @@ function Dashboard() {
       'Study & track',
       [
         'study-guides',
+        'interview-readiness',
+        'star-answer-builder',
+        'cover-letter-generator',
         'placement-challenge',
         'weekly-report',
         'quiz-battle',
