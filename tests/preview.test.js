@@ -30,6 +30,15 @@ test('isolated preview sessions and write protections', async (t) => {
   }
   assert.equal((await request('health', null, 200)).data.temporary, true)
   assert.equal((await request('auth/me', null, 200)).data.user, null)
+  const count = (event) =>
+    fetch('http://' + host + '/api/activity', {
+      method: 'POST',
+      headers: { origin: 'https://' + host, 'content-type': 'application/json' },
+      body: JSON.stringify(event),
+    })
+  assert.equal((await count({ event: 'guide_answered' })).status, 204)
+  assert.equal((await count({ event: 'sql_pass', text: 'extra' })).status, 400)
+  assert.equal((await count({ event: 'unregistered' })).status, 400)
   const payload = {
     candidateName: 'Demo',
     role: 'Developer',
@@ -72,6 +81,31 @@ test('isolated preview sessions and write protections', async (t) => {
   )
   assert.equal((await request('auth/me', null, 200, active)).data.user.id, login.data.user.id)
   await request('auth/send-link', { purpose: 'verify' }, 503, active)
+  await request('contest', null, 401)
+  await request('contest', { action: 'share', score: 75 }, 403, active)
+  await request('groups', { create: true }, 200, active)
+  const group = (await request('groups', null, 200, active)).data
+  const { alias, week, rows } = (await request('contest', null, 200, active)).data
+  assert.deepEqual(rows, [])
+  const publish = { alias, week, action: 'share', score: 75 }
+  await request('contest', { ...publish, score: 101 }, 403, active)
+  const shared = (await request('contest', publish, 200, active)).data.rows
+  assert.deepEqual(shared, [{ alias, score: 75, position: 1 }])
+  assert.deepEqual(
+    (await request('contest', { ...publish, score: 30 }, 200, active)).data.rows,
+    shared,
+  )
+  const peer = await request('auth/signup', { ...registration, email: 'other@example.test' }, 201)
+  const peerSession = { cookie: peer.cookie.split(';')[0] }
+  await request('groups', { create: true }, 200, peerSession)
+  assert.deepEqual((await request('contest', null, 200, peerSession)).data.rows, [])
+  await request('groups', { code: group.code }, 200, peerSession)
+  assert.deepEqual((await request('contest', null, 200, peerSession)).data.rows, shared)
+  await request('contest', { alias, week, action: 'remove' }, 200, active)
+  assert.deepEqual((await request('contest', null, 200, peerSession)).data.rows, [])
+  await request('contest', publish, 200, active)
+  await request('groups', { leave: true }, 200, active)
+  assert.deepEqual((await request('contest', null, 200, peerSession)).data.rows, [])
   const { issue, redeem } = await import('../server/account.js')
   let link
   const fake = async (address, purpose, token) => {

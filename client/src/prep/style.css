@@ -34,6 +34,8 @@
 }
 .prepnav details div {
   position: absolute;
+  max-height: min(65vh, 540px);
+  overflow-y: auto;
   right: 0;
   top: 30px;
   display: grid;
@@ -486,14 +488,139 @@
   }
 }
 
-.prep .case-line, .prep .hint, .prep .code {overflow-wrap:anywhere; min-width:0}
-.prep .code {line-height:1.6; font-size:15px; tab-size:2; font-family:ui-monospace,monospace}
-.prep .sheet select {max-width:100%}
-.prep .nqt-clock{position:sticky;top:8px;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;box-shadow:var(--shadow)}
-.prep .tool-example p {max-width:80ch;overflow-wrap:anywhere}
-@media (max-width:660px){
-  .prep .sheet {min-width:0;max-width:100%;padding:16px}
-  .prep input[type="file"] {width:100%;min-width:0}
-  .prep label,.prep .row > * {min-width:0;max-width:100%}
-  .prep .sheet .sheet {box-shadow:none;padding:12px}
+.prep .case-line,
+.prep .hint,
+.prep .code {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.prep .code {
+  line-height: 1.6;
+  font-size: 15px;
+  tab-size: 2;
+  font-family: ui-monospace, monospace;
+}
+.prep .sheet select {
+  max-width: 100%;
+}
+.prep .nqt-clock {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 18px;
+  box-shadow: var(--shadow);
+}
+.prep .tool-example p {
+  max-width: 80ch;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 660px) {
+  .prep .sheet {
+    min-width: 0;
+    max-width: 100%;
+    padding: 16px;
+  }
+  .prep input[type='file'] {
+    width: 100%;
+    min-width: 0;
+  }
+  .prep label,
+  .prep .row > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .prep .sheet .sheet {
+    box-shadow: none;
+    padding: 12px;
+  }
+}
+
+.prep .plan-choices {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.prep .plan-choices legend {
+  margin-bottom: 10px;
+}
+.plan-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.plan-options label {
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 5px;
+  padding: 17px;
+  background: var(--field);
+  border: 1px solid var(--field-border);
+  border-radius: 16px;
+  cursor: pointer;
+}
+.plan-options input {
+  grid-area: 1 / 2;
+  padding: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--green-deep);
+}
+.plan-options label:has(:checked) {
+  border-color: var(--green);
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.plan-options label:has(:focus-visible) {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+.plan-options strong {
+  font:
+    560 26px/1.15 Fraunces,
+    Georgia,
+    serif;
+}
+.plan-options span,
+.plan-options small {
+  grid-column: 1/-1;
+}
+.plan-options span {
+  color: var(--green-deep);
+  font-weight: 570;
+}
+@media (max-width: 760px) {
+  .plan-options {
+    grid-template-columns: 1fr;
+  }
+  .plan-options label {
+    padding: 14px;
+  }
+  .plan-options strong {
+    font-size: 22px;
+  }
+}
+
+.prep .practice-filter {
+  width: auto;
+  max-width: 100%;
+}
+.prep .hr-set {
+  max-width: 38rem;
+  margin-block: 1rem;
+}
+.prep .hr-set select {
+  max-width: 100%;
+}
+.prep .answer-notes p {
+  white-space: pre-wrap;
+}
+.prep .bar .selected {
+  background: var(--green-deep);
+  color: var(--on-primary);
 }

@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { hr, questions, companies, findQuestion, pages, practice } from '../client/src/prep/catalog.js'
+import {
+  hr,
+  questions,
+  companies,
+  findQuestion,
+  pages,
+  practice,
+} from '../client/src/prep/catalog.js'
 import {
   check,
   speechStats,
@@ -24,7 +31,10 @@ test('all catalog links and company packs resolve', () => {
 test('checklist separates team statements from personal evidence', () => {
   assert.equal(check(hr[0], 'We built a library app').filter((i) => i.quote).length, 0)
   assert.equal(check(hr[0], hr[0].example).filter((i) => i.quote).length, 3)
-  assert.equal(check(hr[0], 'समस्या के लिए मैंने एक ऐप बनाया और टेस्ट किया').filter((i) => i.quote).length, 3)
+  assert.equal(
+    check(hr[0], 'समस्या के लिए मैंने एक ऐप बनाया और टेस्ट किया').filter((i) => i.quote).length,
+    3,
+  )
   assert.equal(
     check(hr[0], 'Maine problem ko fix kiya aur result check kiya').filter((i) => i.quote).length,
     3,
@@ -44,9 +54,9 @@ test('JD match handles aliases and language names without false substring matche
   assert.equal(report.match, 50)
   assert.equal(resumeReview('SQL', '').match, null)
 })
-test('plans cover all roles, leap days and 7/15/30 day variants', () => {
+test('plans cover all roles, leap days and 7/15/30/90 day variants', () => {
   for (const role of Object.keys(tracks))
-    for (const days of [7, 15, 30]) {
+    for (const days of [7, 15, 30, 90]) {
       const plan = schedule({ role, start: '2024-02-28', days }, [])
       assert.equal(plan.length, days)
       assert(plan.at(-1).mock)

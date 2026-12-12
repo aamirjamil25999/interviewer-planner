@@ -43,7 +43,7 @@ test('first round, partial score, retest and skipped items', () => {
   }
 })
 test('tool examples have specific instructions and unique content', () => {
-  assert.equal(Object.keys(examples).length, 17)
-  assert.equal(new Set(Object.values(examples).map((e) => e[1])).size, 17)
+  assert.equal(Object.keys(examples).length, 19)
+  assert.equal(new Set(Object.values(examples).map((e) => e[1])).size, 19)
   assert(pages['/tcs-nqt-mock-test'])
 })

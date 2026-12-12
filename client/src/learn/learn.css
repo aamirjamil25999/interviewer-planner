@@ -106,3 +106,16 @@
 .workshop .tick {
   margin: 0;
 }
+
+.reader .reader-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 12px;
+  background: var(--tint);
+  padding: 16px;
+  line-height: 1.6;
+}
+.reader section p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

@@ -10,6 +10,11 @@ export default function Coding() {
   const [index, setIndex] = useState(0)
   return (
     <>
+      <div className="row">
+        <a href="/daily-coding-challenge">Today’s coding challenge</a>
+        <a href="/weekly-coding-contest">Weekly contest</a>
+        <a href="/dsa-sheet">Revision sheet</a>
+      </div>
       <select aria-label="Problem" value={index} onChange={(e) => setIndex(+e.target.value)}>
         {tasks.map(([name], i) => (
           <option key={name} value={i}>
@@ -24,6 +29,7 @@ export default function Coding() {
 export function Editor({
   onResult,
   exam = false,
+  onEdit,
   task: [name, prompt, cases, hint, answer, cost],
 }) {
   const [lang, choose] = useState(() => {
@@ -35,7 +41,7 @@ export function Editor({
   function edit(text) {
     const next = { ...edits, [lang]: text }
     setEdits(next)
-    if (exam) onResult(0)
+    if (exam) (onEdit || onResult)(0)
     else drafts.set(name, next)
     clear()
   }
@@ -69,7 +75,7 @@ export function Editor({
               onChange={(e) => {
                 choose(e.target.value)
                 save('coding-language', e.target.value)
-                if (exam) onResult(0)
+                if (exam) (onEdit || onResult)(0)
                 clear()
               }}
             >

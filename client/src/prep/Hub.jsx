@@ -2,7 +2,7 @@ import Example from '../learn/Example'
 import { ArrowUpRight } from 'lucide-react'
 import { route } from './Nav'
 import { companyGuides } from '../learn/paths'
-import { pages, companies, findQuestion, hr } from './catalog'
+import { pages, companies, findQuestion, hr, practice } from './catalog'
 import { Practice, Library, QuestionList } from './Practice'
 import { Resume, Planner, Aptitude } from './Tools'
 import { Stories, Campus } from './Community'
@@ -90,6 +90,7 @@ export function Hub(props) {
               <li key={q.id}>
                 <p lang="hi">{q.hi}</p>
                 <p>{q.mix}</p>
+                <a href={practice(q.id)}>Practise {q.topic}</a>
               </li>
             ))}
           </ol>

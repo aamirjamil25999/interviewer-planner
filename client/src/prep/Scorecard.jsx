@@ -2,7 +2,9 @@ import { Share } from './Practice'
 import { stats } from './logic'
 
 // Keep exports independent of private interview data and identifiers.
-export default function Scorecard({ score }) {
+export default function Scorecard({ score, contest = false }) {
+  const path = contest ? '/weekly-coding-contest' : '/daily-challenge'
+  const title = contest ? 'WEEKLY CODING CONTEST' : 'MOCK INTERVIEW'
   function download() {
     const canvas = document.createElement('canvas')
     canvas.width = 1080
@@ -17,7 +19,7 @@ export default function Scorecard({ score }) {
       ctx.fillText(text, 540, y, 960)
     }
     line('InterviewPlanner.top', 115, '48px Georgia')
-    line('MOCK INTERVIEW', 245, 'bold 32px sans-serif', '#ffcf88')
+    line(title, 245, 'bold 32px sans-serif', '#ffcf88')
     ctx.lineWidth = 18
     for (const [n, colour] of [
       [100, '#387160'],
@@ -31,8 +33,13 @@ export default function Scorecard({ score }) {
     line(String(score), 545, 'bold 144px Georgia')
     line('out of 100', 614, '34px sans-serif')
     line(stats().streak + ' day practice streak', 807, '42px Georgia')
-    line('Try the daily challenge', 927, 'bold 38px sans-serif', '#ffcf88')
-    line(location.host + '/daily-challenge', 993, '34px sans-serif')
+    line(
+      contest ? 'Try this week’s problems' : 'Try the daily challenge',
+      927,
+      'bold 38px sans-serif',
+      '#ffcf88',
+    )
+    line(location.host + path, 993, '34px sans-serif')
     const a = document.createElement('a')
     a.href = canvas.toDataURL('image/png')
     a.download = 'practice-score.png'
@@ -41,9 +48,16 @@ export default function Scorecard({ score }) {
   return (
     <div className="prep row">
       <Share
-        path="/daily-challenge"
+        path={path}
+        whatsapp
         label="Share score"
-        text={'I scored ' + score + '/100 in a practice mock. Try today’s question!'}
+        text={
+          'I scored ' +
+          score +
+          (contest
+            ? '/100 on the weekly coding practice. Your turn!'
+            : '/100 in a practice mock. Try today’s question!')
+        }
       />
       <button className="btn" onClick={download}>
         Save scorecard

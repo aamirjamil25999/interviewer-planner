@@ -1,4 +1,32 @@
 export const routes = {
+  'six-month-placement-plan': [
+    'Six-month placement preparation plan',
+    'Follow a 26-week checklist for campus placements. Practise a task, create a sample of your work and retest yourself each week.',
+  ],
+  'self-introduction-practice': [
+    'Self-introduction practice for freshers',
+    'Try a 30 or 60-second introduction for BCom, BCA or engineering roles. Compare two attempts and keep the stronger details.',
+  ],
+  'project-viva-practice': [
+    'Project viva practice with follow-up questions',
+    'Explain your own contribution, defend a decision and back it up with a test. Rehearse a short version before a technical follow-up.',
+  ],
+  'excel-interview-practice': [
+    'Excel interview practice for freshers',
+    'Work through 12 spreadsheet challenges with sample invoices, inventory and expense tables. Pick a formula, calculate the result and explain it aloud.',
+  ],
+  'daily-coding-challenge': [
+    'Daily coding challenge',
+    'Solve a new coding problem each day in your browser. Run examples, check edge cases and build a practice streak.',
+  ],
+  'weekly-coding-contest': [
+    'Weekly coding contest',
+    'Join a free 30-minute coding contest for students. Try three problems and share your best score with a private campus group.',
+  ],
+  'interview-preparation-pdf': [
+    'Free interview preparation PDFs',
+    'Download question sets and sample resumes for offline practice. Each workbook includes worked answers and prompts for revision.',
+  ],
   'student-hub': [
     'Student dashboard',
     'See your next task, track applications and revisit weak topics.',

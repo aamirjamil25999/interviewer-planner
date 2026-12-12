@@ -4,18 +4,35 @@ export const examples = {
     'From a duty to a result',
     '“Worked on a database” leaves the reader guessing. Try “Built a Python reservation check and wrote 18 tests for duplicate loans.” Use your own evidence. Compare the sample CV with the job description before trying your own.',
     'resume-builder',
+    'resume-for-freshers-without-internship',
     'how-to-explain-a-project-in-interview',
+    'interview-planner',
   ],
   'interview-planner': [
-    'Plan a short revision week',
-    'If your interview is on Friday, explain one project on Monday, try a technical question on Tuesday and use Wednesday for a mock. Reserve Thursday for the two points you missed.',
+    'A 7-day plan for a frontend interview',
+    'Start with a one-minute introduction. On days 2 to 5, trace a JavaScript comparison, a closure, variable scope and the event loop. On day 6, explain why the team should hire you. Finish with a mock on day 7 and note one answer to improve. Your topics can change with your company choice and recent results.',
+    'self-introduction-for-interview',
+    'six-month-placement-plan',
     'interview-questions',
-    'placement-test',
+  ],
+  'daily-coding-challenge': [
+    'Test one edge case before submitting',
+    'If a task asks for the second largest distinct number, compare [9, 9, 5] with [9, 9]. The first has a runner-up of 5. For the second, use the value specified by the problem when no runner-up exists. Write down both predictions before running the tests. A full pass counts once per day on this device. Problems rotate at midnight in India.',
+    'dsa-sheet',
+    'weekly-coding-contest',
+  ],
+  'weekly-coding-contest': [
+    'How your three submissions are scored',
+    'Try spending eight minutes on each problem and six minutes reviewing failing cases. You can switch tasks without losing your draft. Passing 100%, 75% and 50% of the tests earns 75 points overall. Skipping the last task instead gives 58, rounded from 175 divided by three. The set changes on Mondays in India.',
+    'daily-coding-challenge',
+    'coding-practice',
+    'campus',
   ],
   'coding-practice': [
     'Trace an example before coding',
     'For [3, 2, 3], keep the first 3, keep 2 and skip the repeated 3. Return [3, 2] without sorting. Run examples first, then submit to check empty input and other edge cases.',
     'dsa-sheet',
+    'daily-coding-challenge',
     'sql-lab',
   ],
   aptitude: [
@@ -28,6 +45,7 @@ export const examples = {
     'Write a specific project entry',
     'Use a short title like “Campus library tracker”. Under it, describe the duplicate loan problem, the check you implemented and one test you ran. Preview the PDF to confirm dates and links fit.',
     'resume-checker',
+    'interview-preparation-pdf',
     'project-lab',
   ],
   'dsa-sheet': [
@@ -41,6 +59,7 @@ export const examples = {
     'Choose a company focus and reserve 130 minutes. Quantitative, logical and verbal rounds lead into coding, technical and HR practice. Submit all code tests before leaving the coding round. Review missed topics after the test.',
     'tcs-nqt-mock-test',
     'company',
+    'interview-planner',
   ],
   'tcs-nqt-mock-test': [
     'Warm-up before the timer',
@@ -57,6 +76,7 @@ export const examples = {
   speaking: [
     'Practise a concise update',
     'Try “The form is ready. I found one problem with saved drafts. Can we review it today?” Give a status, a blocker and a request. Read your transcript once before retrying.',
+    'self-introduction-practice',
     'conversation-lab',
     'hindi-mock-interview',
   ],
@@ -65,11 +85,13 @@ export const examples = {
     'For a backend role, plan a small booking API. Add a duplicate booking test and document the response. Explain one trade-off before moving on to another framework.',
     'project-lab',
     'github-review',
+    'interview-planner',
   ],
   'project-lab': [
     'Prepare a project viva',
     'Start with one user problem. For a shared booking calendar, show how you handled two students picking the same slot. Explain how you reproduced the conflict and checked the fix.',
     'how-to-explain-a-project-in-interview',
+    'project-viva-practice',
     'github-review',
   ],
   'github-review': [
@@ -100,6 +122,7 @@ export const examples = {
     'Predict a JOIN result',
     'Applicants include Asha (1) and Riya (2). Interviews include (1, HR) and (1, Tech). SELECT a.name, i.round FROM applicants a JOIN interviews i ON a.id = i.applicant_id WHERE a.id <= 2 ORDER BY i.round returns Asha twice, HR then Tech. Why is Riya missing? An inner join needs a match. Try a LEFT JOIN to retain her.',
     'interview-questions/sql',
+    'interview-preparation-pdf',
     'coding-practice',
   ],
 }

@@ -1,3 +1,4 @@
+import { resumes } from './downloads'
 import { useState } from 'react'
 import { read, save, resumeReview } from '../prep/logic'
 import { portfolio } from '../learn/metrics'
@@ -13,7 +14,10 @@ const fields = [
   'Achievements',
 ]
 function Resume({ onMock }) {
-  const [data, set] = useState({}),
+  const sample = resumes.find(
+    ([key]) => key === new URLSearchParams(location.search).get('template'),
+  )
+  const [data, set] = useState(() => sample?.[2] || {}),
     [style, theme] = useState('Classic')
   const [action, A] = useState(''),
     [tools, T] = useState(''),
@@ -27,12 +31,27 @@ function Resume({ onMock }) {
     <div className="pair split">
       <section className="sheet">
         <label>
-          Template
+          Layout
           <select value={style} onChange={(e) => theme(e.target.value)}>
             <option>Classic</option>
             <option>Compact</option>
           </select>
         </label>
+        <div className="row">
+          {resumes.map(([id, title, example]) => (
+            <button
+              className="text-btn"
+              key={id}
+              onClick={() => {
+                if (!cv || confirm('Replace the current draft with a fictional sample?'))
+                  set(example)
+              }}
+            >
+              Try {title.toLowerCase()} sample
+            </button>
+          ))}
+        </div>
+        <small>Replace every sample detail with your own before sharing or starting a mock.</small>
         {fields.map((label, i) => (
           <label key={label}>
             {label}
@@ -117,7 +136,9 @@ function Resume({ onMock }) {
           >
             Download portfolio website
           </button>
-          <small>Includes all filled fields. Review contact details before sharing the HTML file.</small>
+          <small>
+            Includes all filled fields. Review contact details before sharing the HTML file.
+          </small>
           <button className="btn" disabled={!cv} onClick={() => onMock(cv, '')}>
             Prepare mock
           </button>
@@ -295,7 +316,9 @@ function Paths({ project }) {
             <p>4. How did you handle {tests.toLowerCase()}?</p>
             <p>
               5.{' '}
-              {outcome ? 'How can you demonstrate “' + outcome + '”?' : 'How would you measure success?'}
+              {outcome
+                ? 'How can you demonstrate “' + outcome + '”?'
+                : 'How would you measure success?'}
             </p>
             <a href="/practice/explain-your-project">Check your project explanation</a>
           </section>
@@ -337,7 +360,9 @@ function Github() {
     msg('')
     try {
       const res = await fetch(
-        'https://api.github.com/users/' + encodeURIComponent(name) + '/repos?sort=updated&per_page=30',
+        'https://api.github.com/users/' +
+          encodeURIComponent(name) +
+          '/repos?sort=updated&per_page=30',
         { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(12000) },
       )
       if (!res.ok)

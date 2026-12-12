@@ -1,0 +1,135 @@
+.excel-selector,
+.excel-layout {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.excel-selector {
+  align-items: center;
+  margin-block: 24px;
+}
+.excel-selector progress {
+  display: block;
+  height: 10px;
+  margin-block: 8px;
+}
+.excel-heading h2 {
+  scroll-margin-top: 20px;
+}
+.excel-layout {
+  align-items: start;
+}
+.prep .excel-layout .sheet {
+  margin: 0;
+}
+.excel-review {
+  grid-column: 1/-1;
+}
+.excel-grid {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.excel-grid table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.excel-grid th,
+.excel-grid td {
+  padding: 10px 9px;
+  white-space: nowrap;
+  text-align: left;
+  border: 1px solid var(--line);
+}
+.excel-grid th {
+  background: var(--tint);
+  color: var(--green-deep);
+  font-weight: 600;
+}
+.excel-grid thead tr:first-child th,
+.excel-grid th[scope='row'] {
+  text-align: center;
+  background: var(--secondary);
+  color: var(--on-secondary);
+}
+.excel-grid .excel-num {
+  text-align: right;
+}
+.excel-task fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.excel-task legend {
+  margin-bottom: 10px;
+}
+.student .excel-task .excel-option {
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: var(--field);
+  border: 1px solid var(--field-border);
+  border-radius: 12px;
+}
+.excel-option input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--green);
+}
+.student .excel-task .excel-option:has(:checked) {
+  border-color: var(--green);
+  background: var(--tint);
+}
+.excel-lab code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font:
+    14px/1.55 ui-monospace,
+    monospace;
+}
+.excel-lab details summary {
+  cursor: pointer;
+  color: var(--green-deep);
+  font-weight: 550;
+}
+.excel-lab details[open] > p {
+  margin-top: 10px;
+}
+.excel-feedback {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--secondary);
+}
+.excel-feedback.is-correct {
+  background: var(--tint);
+  color: var(--green-deep);
+}
+.excel-oral,
+.excel-worked {
+  display: grid;
+  gap: 10px;
+}
+.excel-worked {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.excel-review > button {
+  justify-self: start;
+}
+.excel-lab .eyebrow {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .excel-selector,
+  .excel-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}

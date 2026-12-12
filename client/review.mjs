@@ -1,4 +1,5 @@
 import { readFile, readdir } from 'node:fs/promises'
+import { PDFDocument } from 'pdf-lib'
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -7,6 +8,7 @@ import { guides, information } from './src/learn/guides.js'
 import { drills } from './src/learn/drills.js'
 import { articles } from './src/learn/paths.js'
 import { tools } from './src/learn/tools.js'
+import { planOptions, mockLabel } from './src/prep/planOptions.js'
 import { brand, startingPoints } from './src/search.js'
 import { pages, questions } from './src/prep/catalog.js'
 
@@ -24,6 +26,11 @@ const routes = new Set([
 const sitemap = files.includes('sitemap.xml') ? await readFile('dist/sitemap.xml', 'utf8') : ''
 if (preview) assert.equal(sitemap, '')
 assert.equal(files.includes('ads.txt') ? await readFile('dist/ads.txt', 'utf8') : '', adsTxt)
+for (const id of ['hr', 'java', 'python', 'sql', 'analyst-resume', 'developer-resume']) {
+  const pdf = await PDFDocument.load(await readFile('dist/resources/' + id + '.pdf'))
+  const count = pdf.getPageCount()
+  assert(id.endsWith('-resume') ? count === 1 : count > 5, 'Check page count for ' + id)
+}
 const sections = new Set()
 const searchTitles = new Set()
 for (const key of candidates) assert(Object.hasOwn(guides, key))
@@ -59,6 +66,17 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   assert(routes.delete(route), name)
   assert(html.includes('<h1>') && html.includes('name="description"'), name)
   assert.equal(html.includes('content="noindex"'), preview || !indexable(route), name)
+  if (route === '/' || route === '/interview-planner') {
+    assert.match(html, /<title>[^<]*interview planner\b/i)
+    assert.match(html, /<h1>[^<]*interview planner\b/i)
+    assert(!html.toLowerCase().includes('interviewer planner'))
+  }
+  if (route === '/interview-planner') {
+    for (const { days, mocks } of planOptions)
+      assert(html.includes(days + ' days · ' + mockLabel(mocks)))
+  } else if (route === '/' || guides[route.slice(1)] || route.startsWith('/interview-questions')) {
+    assert(html.includes('href="/interview-planner"'), 'Missing planner link on ' + route)
+  }
   const schema = html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)?.[1]
   assert.equal(!!schema, !!base && indexable(route), name)
   if (schema) {
@@ -93,9 +111,10 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   if (sitemap)
     assert.equal(sitemap.includes('<loc>' + base + route + '</loc>'), indexable(route), name)
   for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) {
+    if (href.startsWith('/resources/')) assert(files.includes(href.slice(1)), href)
     if (href.startsWith('/#') || href.startsWith('/assets/') || href.includes('.')) continue
     assert(
-      files.includes(href === '/' ? 'index.html' : href.slice(1) + '.html'),
+      files.includes(href === '/' ? 'index.html' : href.slice(1).split('?')[0] + '.html'),
       'Broken internal route ' + href,
     )
   }

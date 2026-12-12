@@ -1,6 +1,6 @@
 import { randomUUID, randomBytes } from 'node:crypto'
 
-export function community(app, { q, many, one, requireUser, publicUser }) {
+export function community(app, { q, many, one, requireUser, publicUser, temporary }) {
   const route = (method, path, action) =>
     app[method]('/api/' + path, async (req, res) => {
       try {
@@ -22,10 +22,20 @@ export function community(app, { q, many, one, requireUser, publicUser }) {
     'share_opened',
     'link_copied',
     'shared_visit',
+    'guide_answered',
+    'course_week_done',
+    'pdf_clicked',
+    'excel_pass',
+    'sql_pass',
+    'daily_pass',
+    'contest_complete',
+    'rehearsal_review',
+    'rehearsal_retry',
   ])
   app.post('/api/activity', async (req, res) => {
     const event = req.body?.event
-    if (!events.has(event)) return res.sendStatus(400)
+    if (!events.has(event) || Object.keys(req.body).length !== 1) return res.sendStatus(400)
+    if (temporary) return res.sendStatus(204)
     try {
       await q(
         'INSERT INTO prep_events(event) VALUES(?) ON CONFLICT(day,event) DO UPDATE SET total=prep_events.total+1',
@@ -50,7 +60,8 @@ export function community(app, { q, many, one, requireUser, publicUser }) {
   })
   app.get('/api/stories', async (_, res) => {
     try {
-      const stories = await many(`SELECT s.id, s.parent, s.company,s.role,s.outcome,s.body,s.created,
+      const stories =
+        await many(`SELECT s.id, s.parent, s.company,s.role,s.outcome,s.body,s.created,
    (SELECT count(*)::int FROM prep_votes v WHERE v.story=s.id) AS votes
    FROM prep_stories s WHERE s.status='published' ORDER BY created DESC LIMIT 200`)
       res.json({ stories })
@@ -71,9 +82,10 @@ export function community(app, { q, many, one, requireUser, publicUser }) {
       return { error: 'Write 15–1800 characters without contact details or links.' }
     if (b.parent) {
       if (
-        !(await one("SELECT id FROM prep_stories WHERE id=? AND status='published' AND parent IS NULL", [
-          b.parent,
-        ]))
+        !(await one(
+          "SELECT id FROM prep_stories WHERE id=? AND status='published' AND parent IS NULL",
+          [b.parent],
+        ))
       )
         return null
     } else if (
@@ -140,6 +152,47 @@ export function community(app, { q, many, one, requireUser, publicUser }) {
     )
     return { ok: true }
   })
+  async function board(user, body) {
+    const me = await one(
+      `SELECT alias, code,
+      to_char(date_trunc('week',now() AT TIME ZONE 'Asia/Kolkata'),'YYYY-MM-DD') AS week
+      FROM prep_members WHERE member=?`,
+      [user.id],
+    )
+    if (!me) return body ? null : { rows: [] }
+    if (body) {
+      if (body.alias !== me.alias || body.week !== me.week)
+        return { error: 'Your group or contest changed. Refresh and try again.' }
+      if (body.action === 'remove') {
+        await q('DELETE FROM prep_contest WHERE member=? AND alias=?', [user.id, me.alias])
+      } else if (
+        body.action === 'share' &&
+        Number.isInteger(body.score) &&
+        body.score >= 0 &&
+        body.score <= 100
+      ) {
+        await q(
+          `INSERT INTO prep_contest(member,alias,week_start,score)
+          SELECT member,alias,?::text,?::smallint FROM prep_members WHERE member=? AND alias=?
+          ON CONFLICT(member) DO UPDATE SET
+          score=CASE WHEN prep_contest.week_start=excluded.week_start AND prep_contest.alias=excluded.alias
+            THEN greatest(prep_contest.score,excluded.score) ELSE excluded.score END,
+          alias=excluded.alias,week_start=excluded.week_start`,
+          [me.week, body.score, user.id, me.alias],
+        )
+      } else return null
+    }
+    const rows = await many(
+      `SELECT m.alias,c.score,rank() OVER(ORDER BY c.score DESC)::int AS position
+      FROM prep_members self JOIN prep_members m ON m.code=self.code
+      JOIN prep_contest c ON c.member=m.member AND c.alias=m.alias
+      WHERE self.member=? AND self.alias=? AND c.week_start=? ORDER BY c.score DESC,m.alias`,
+      [user.id, me.alias, me.week],
+    )
+    return { alias: me.alias, week: me.week, rows }
+  }
+  route('get', 'contest', (user) => board(user))
+  route('post', 'contest', board)
   route('get', 'groups', async (user) => {
     const me = await one('SELECT code,alias FROM prep_members WHERE member=?', [user.id])
     if (!me) return { members: [] }

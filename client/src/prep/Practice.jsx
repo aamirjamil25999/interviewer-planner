@@ -4,12 +4,12 @@ import { topicGuides, readingLabels } from '../learn/paths'
 import { topics, questions, hr, practice, findQuestion } from './catalog'
 import { track, check, daily, speechStats, record, read, save, stats } from './logic'
 
-export function Share({ path, text = '', label = 'Challenge a friend' }) {
+export function Share({ path, text = '', label = 'Challenge a friend', whatsapp = false }) {
   const [note, set] = useState('')
+  const target = new URL(path, location.origin)
+  target.searchParams.set('from', 'friend')
+  const url = target.href
   async function send() {
-    const target = new URL(path, location.origin)
-    target.searchParams.set('from', 'friend')
-    const url = target.href
     try {
       if (navigator.share) {
         track('share_opened')
@@ -28,6 +28,15 @@ export function Share({ path, text = '', label = 'Challenge a friend' }) {
       <button type="button" className="btn" onClick={send}>
         <Share2 size={16} /> {label}
       </button>
+      {whatsapp && (
+        <a
+          href={'https://wa.me/?text=' + encodeURIComponent([text, url].filter(Boolean).join(' '))}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Share on WhatsApp ↗
+        </a>
+      )}
       {note && <small role="status">{note}</small>}
     </>
   )
@@ -62,7 +71,14 @@ export function QuestionList({ items, notes = false }) {
           {notes && (
             <details className="answer-notes">
               <summary>Answer notes for {q.topic}</summary>
+              {q.hi && <p lang="hi">{q.hi}</p>}
+              {q.mix && <p>{q.mix}</p>}
               {q.example && <p>{q.example}</p>}
+              {q.exampleHi && (
+                <p>
+                  <b>Hinglish</b> · {q.exampleHi}
+                </p>
+              )}
               <ul>
                 {q.concepts.map((c) => (
                   <li key={c.label}>{c.fix}</li>
@@ -79,16 +95,29 @@ export function QuestionList({ items, notes = false }) {
 export function Library({ topic }) {
   const [term, set] = useState('')
   const [saved, show] = useState(false)
-  const filtered = questions.filter(
+  const [limit, showMore] = useState(15)
+  const [status, setStatus] = useState('All')
+  const [history] = useState(() => new Map(read('activity').map((item) => [item.id, item.score])))
+  const bookmarks = read('saved')
+  const pool = questions.filter((q) => !topic || q.skill === topic)
+  const tried = pool.filter((q) => history.has(q.id)).length
+  const filtered = pool.filter(
     (q) =>
-      (!topic || q.skill === topic) &&
-      (!saved || read('saved').includes(q.id)) &&
-      (q.prompt + ' ' + q.topic + ' ' + q.skill).toLowerCase().includes(term.toLowerCase()),
+      (status === 'All' ||
+        (status === 'New' && !history.has(q.id)) ||
+        (status === 'Review' && history.get(q.id) < 100) ||
+        (status === 'Completed' && history.get(q.id) === 100)) &&
+      (!saved || bookmarks.includes(q.id)) &&
+      [q.prompt, q.topic, q.skill, q.mix, q.hi]
+        .join(' ')
+        .toLowerCase()
+        .includes(term.trim().toLowerCase()),
   )
   return (
     <>
       <div className="bar">
         {topic && <a href="/interview-questions">All topics</a>}
+        <a href="/interview-planner">Interview planner</a>
         {topics.map((t) => (
           <a
             className={topic === t.id ? 'selected' : ''}
@@ -105,13 +134,39 @@ export function Library({ topic }) {
           aria-label="Search questions"
           placeholder="Search topics and questions"
           value={term}
-          onChange={(e) => set(e.target.value)}
+          onChange={(e) => {
+            set(e.target.value)
+            showMore(15)
+          }}
         />
+        <select
+          className="practice-filter"
+          aria-label="Practice status"
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value)
+            showMore(15)
+          }}
+        >
+          <option value="All">All questions</option>
+          <option value="New">Not tried</option>
+          <option value="Review">Needs review</option>
+          <option value="Completed">All cues covered</option>
+        </select>
         <button className="btn" onClick={() => show(!saved)}>
           {saved ? 'Show all' : 'Saved only'}
         </button>
       </div>
-      {topic === 'sql' && <a href="/sql-lab">Run eight SQL challenges with sample tables →</a>}
+      <div className="row between">
+        <small role="status">
+          {tried} of {pool.length} tried on this device · {filtered.length} matching questions
+        </small>
+        <a href="/interview-preparation-pdf">Download revision PDFs</a>
+      </div>
+      {topic === 'hr' && (
+        <a href="/hindi-mock-interview">Try a five-question bilingual HR round →</a>
+      )}
+      {topic === 'sql' && <a href="/sql-lab">Run 100 SQL challenges with sample tables →</a>}
       {topic === 'python' && <a href="/coding-practice">Try Python in the coding playground →</a>}
       {topicGuides[topic] && (
         <nav className="row" aria-label="Related guides">
@@ -123,7 +178,14 @@ export function Library({ topic }) {
         </nav>
       )}
       {filtered.length ? (
-        <QuestionList items={filtered} notes />
+        <>
+          <QuestionList items={filtered.slice(0, limit)} notes />
+          {limit < filtered.length && (
+            <button className="btn" onClick={() => showMore((n) => n + 15)}>
+              Show more questions · {filtered.length - limit} left
+            </button>
+          )}
+        </>
       ) : (
         <p>No matching questions. Try another search or save a question first.</p>
       )}
@@ -249,12 +311,14 @@ export function Practice({ id, language = false }) {
   const [lang, setLang] = useState(language ? 'mix' : 'en')
   const [results, setResults] = useState([])
   const [today] = useState(daily)
-  const q = language ? hr[step] : id ? findQuestion(id) : today
-  if (language && step === hr.length)
+  const [setIndex, setRound] = useState(0)
+  const round = hr.slice(setIndex * 5, setIndex * 5 + 5)
+  const q = language ? round[step] : id ? findQuestion(id) : today
+  if (language && step === round.length)
     return (
       <section className="sheet">
         <h2>Round complete · {results.reduce((a, b) => a + b, 0)} / 15 cues</h2>
-        {hr.map((item, i) => (
+        {round.map((item, i) => (
           <a href={practice(item.id)} key={item.id}>
             {item.topic} · {results[i]} / 3
           </a>
@@ -273,6 +337,17 @@ export function Practice({ id, language = false }) {
           >
             Restart
           </button>
+          <button
+            className="btn"
+            onClick={() => {
+              setResults([])
+              advance(0)
+              setLang('mix')
+              setRound((setIndex + 1) % (hr.length / 5))
+            }}
+          >
+            Next set
+          </button>
           <a href="/?round=screen#practice">Full English mock</a>
         </div>
       </section>
@@ -283,17 +358,41 @@ export function Practice({ id, language = false }) {
     window.scrollTo(0, 0)
   }
   return (
-    <Attempt
-      key={q.id}
-      q={q}
-      lang={lang}
-      setLang={setLang}
-      language={language}
-      next={language ? finish : null}
-    />
+    <>
+      {language && step === 0 && (
+        <label className="hr-set">
+          Choose five HR questions
+          <select
+            value={setIndex}
+            onChange={(e) => {
+              setRound(+e.target.value)
+              setLang('mix')
+            }}
+          >
+            {hr
+              .filter((_, i) => i % 5 === 0)
+              .map((item, i) => (
+                <option key={item.id} value={i}>
+                  Set {i + 1} · {item.topic}
+                </option>
+              ))}
+          </select>
+          <small>Changing sets starts a new draft.</small>
+        </label>
+      )}
+      <Attempt
+        position={step + 1}
+        key={q.id}
+        q={q}
+        lang={lang}
+        setLang={setLang}
+        language={language}
+        next={language ? finish : null}
+      />
+    </>
   )
 }
-function Attempt({ q, language, next, lang, setLang }) {
+function Attempt({ q, language, next, lang, setLang, position }) {
   const [text, setText] = useState(''),
     [error, setError] = useState('')
   const [result, setResult] = useState(null),
@@ -390,7 +489,7 @@ function Attempt({ q, language, next, lang, setLang }) {
         <div className="row between">
           <strong>
             {language
-              ? 'HR round · ' + (hr.indexOf(q) + 1) + ' / ' + hr.length
+              ? 'HR round · ' + position + ' / 5'
               : topics.find((t) => t.id === q.skill).label + ' · 60 seconds'}
           </strong>
           <BookmarkButton id={q.id} />
@@ -485,9 +584,9 @@ function Attempt({ q, language, next, lang, setLang }) {
                   {item.quote
                     ? '“' + item.quote + '”'
                     : lang === 'hi'
-                      ? guidance[hr.indexOf(q)][i]
+                      ? guidance[hr.indexOf(q)]?.[i] || item.fix
                       : lang === 'mix'
-                        ? mixed[hr.indexOf(q)][i]
+                        ? mixed[hr.indexOf(q)]?.[i] || item.fix
                         : item.fix}
                 </p>
               </div>
@@ -529,7 +628,7 @@ function Attempt({ q, language, next, lang, setLang }) {
                 </div>
                 <p>
                   {result.items.find((x) => !x.quote)?.fix ||
-                    'Keep all three cues and make your example more specific.'}
+                    'Keep all the cues and make your example more specific.'}
                 </p>
               </section>
             )}
@@ -544,7 +643,7 @@ function Attempt({ q, language, next, lang, setLang }) {
               </button>
               {next ? (
                 <button className="btn" onClick={() => next(result.count)}>
-                  {q === hr.at(-1) ? 'See round summary' : 'Next HR question'}
+                  {position === 5 ? 'See round summary' : 'Next HR question'}
                 </button>
               ) : (
                 <a
@@ -595,8 +694,19 @@ function Attempt({ q, language, next, lang, setLang }) {
           </p>
         )}
         <details key={result ? 'review' : 'study'} open={!!result}>
-          <summary>{q.example ? 'Example in English' : 'Answer guide'}</summary>
+          <summary>
+            {q.exampleHi
+              ? 'Examples in English and Hinglish'
+              : q.example
+                ? 'Example in English'
+                : 'Answer guide'}
+          </summary>
           {q.example && <p>{q.example}</p>}
+          {q.exampleHi && (
+            <p>
+              <b>Hinglish</b> · {q.exampleHi}
+            </p>
+          )}
           <ul>
             {q.concepts.map((c) => (
               <li key={c.label}>{c.fix}</li>

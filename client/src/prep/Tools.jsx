@@ -1,3 +1,5 @@
+import { CalendarReminder } from '../student/Reminders'
+import { planOptions, mockLabel, deadlineHint } from './planOptions'
 import { demoCv, demoJob, reviewLines, skillPrompt, downloadReview } from './evidence'
 import { useState, useEffect } from 'react'
 import { uploadCv, request } from '../api'
@@ -185,6 +187,7 @@ export function Resume({ onMock }) {
             {report.missing.length > 0 && (
               <div>
                 <h3>Build evidence for gaps</h3>
+                <a href="/project-viva-practice">Practise explaining your own project →</a>
                 <small>
                   Practice examples only. Add a claim after doing and verifying the work.
                 </small>
@@ -336,7 +339,7 @@ export function Planner({ user }) {
     e.preventDefault()
     const data = Object.fromEntries(new FormData(e.target))
     const start = dayKey()
-    const days = Math.min(+data.days, data.date ? dayNumber(data.date) - dayNumber(start) : 30)
+    const days = Math.min(+data.days, data.date ? dayNumber(data.date) - dayNumber(start) : 90)
     const company = companies.find((c) => c.id === data.company)
     track('plan_created')
     change({ ...data, days, start, ids: company?.ids || [], done: {} })
@@ -385,30 +388,41 @@ export function Planner({ user }) {
               </select>
             </label>
           </div>
+          <fieldset className="plan-choices">
+            <legend>Plan length</legend>
+            <div className="plan-options">
+              {planOptions.map(({ days, mocks, tip }) => (
+                <label key={days}>
+                  <input
+                    type="radio"
+                    name="days"
+                    value={days}
+                    defaultChecked={days === 7}
+                    required
+                  />
+                  <strong>{days} days</strong>
+                  <span>{mockLabel(mocks)}</span>
+                  <small>{tip}</small>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div className="pair">
-            <label>
-              Plan length
-              <select name="days">
-                {[7, 15, 30].map((n) => (
-                  <option value={n} key={n}>
-                    {n} days
-                  </option>
-                ))}
-              </select>
-            </label>
             <label>
               Minutes per day
               <input name="minutes" type="number" min="10" max="240" required defaultValue="30" />
             </label>
+            <label>
+              Interview date (optional)
+              <input
+                type="date"
+                name="date"
+                aria-describedby="plan-deadline"
+                min={new Date((dayNumber(dayKey()) + 1) * 86400000).toISOString().slice(0, 10)}
+              />
+            </label>
           </div>
-          <label>
-            Interview date (optional, shortens your plan)
-            <input
-              type="date"
-              name="date"
-              min={new Date((dayNumber(dayKey()) + 1) * 86400000).toISOString().slice(0, 10)}
-            />
-          </label>
+          <small id="plan-deadline">{deadlineHint}</small>
           <button className="btn primary">Create plan</button>
         </form>
       ) : (
@@ -432,8 +446,8 @@ export function Planner({ user }) {
           </p>
           <small>Future drills prioritise recent weak skills. Tick a day to lock its topic.</small>
           <div className="sheet lines">
-            {rows.map(({ date, question: q, done, mock }, i) => (
-              <div key={date}>
+            {rows.map(({ date, question: q, done, mock, revisit }, i) => (
+              <div key={i}>
                 <button
                   className="text-btn"
                   aria-label={'Day ' + (i + 1) + ' complete'}
@@ -465,9 +479,11 @@ export function Planner({ user }) {
                   <small>
                     {mock
                       ? 'Save the last few minutes to review your report.'
-                      : 'Practise for ' +
-                        Math.ceil(plan.minutes * 0.6) +
-                        ' minutes, then review and retry.'}
+                      : revisit
+                        ? 'Retry from memory. Give a different example and check the follow-up.'
+                        : 'Practise for ' +
+                          Math.ceil(plan.minutes * 0.6) +
+                          ' minutes, then review and retry.'}
                   </small>
                 </a>
               </div>
@@ -475,6 +491,10 @@ export function Planner({ user }) {
           </div>
         </>
       )}
+      <a href="/six-month-placement-plan">
+        Preparing for a full semester? Open the 26-week checklist →
+      </a>
+      <CalendarReminder plan />
     </>
   )
 }

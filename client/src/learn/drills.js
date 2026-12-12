@@ -1,5 +1,7 @@
 // Each case has its own decision and explanation, visible even without JavaScript.
+import { fieldDrills } from './fieldGuides.js'
 export const drills = {
+  ...fieldDrills,
   'wipro-interview-preparation': [
     'Triage a second report',
     'Two students report an empty receipt. One can open the receipt on desktop. The other has no entry in History.',
