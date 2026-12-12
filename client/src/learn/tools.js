@@ -1,7 +1,10 @@
 import { workshops } from './workshops.js'
 export const tools = {
   ...workshops,
-  'study-guides': ['Study guides', 'Pick a guide, work through a scenario and practise your answer.'],
+  'study-guides': [
+    'Study guides',
+    'Pick a guide, work through a scenario and practise your answer.',
+  ],
   'cgpa-calculator': [
     'CGPA calculator',
     'Calculate a credit-weighted average using your semester grades on a 10-point scale.',
@@ -27,8 +30,8 @@ export const tools = {
     'Rehearse group discussions and salary conversations with guided follow-ups.',
   ],
   'sql-lab': [
-    'SQL playground',
-    'Query a practice dataset in your browser. Nothing is sent to a live database.',
+    '100 SQL practice questions with answers',
+    'Run SQLite queries on sample tables, from filters to joins and window functions. Compare results and retry in your browser.',
   ],
   'account-security': ['Account security', 'Check email verification and manage other sessions.'],
 }

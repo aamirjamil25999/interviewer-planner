@@ -39,7 +39,9 @@ export function stats(entries = read('activity'), today = dayKey()) {
   return {
     streak,
     xp: entries.length * 10,
-    readiness: last.length ? Math.round(last.reduce((sum, e) => sum + e.score, 0) / last.length) : null,
+    readiness: last.length
+      ? Math.round(last.reduce((sum, e) => sum + e.score, 0) / last.length)
+      : null,
   }
 }
 export function check(q, text) {
@@ -150,7 +152,9 @@ export function resumeReview(cv, jd = '') {
     ['Skills', skills.length > 0, 'List tools you have actually used.'],
     [
       'Ownership',
-      /\b(built|designed|improved|implemented|created|led|managed|wrote|reduced|delivered)\b/i.test(cv),
+      /\b(built|designed|improved|implemented|created|led|managed|wrote|reduced|delivered)\b/i.test(
+        cv,
+      ),
       'Start a bullet with an action you took.',
     ],
     [
@@ -171,12 +175,21 @@ export function schedule(plan, entries) {
   const { role, days, ids = [] } = plan
   const pool = questions.filter((q) => tracks[role].includes(q.skill))
   const seen = new Set(entries.map((e) => e.id))
+  const practiced = new Set()
   const lastBySkill = new Map(entries.map((e) => [e.skill, e]))
   const weak = [...lastBySkill.values()]
     .filter((e) => e.score < 60 && pool.some((q) => q.skill === e.skill))
     .sort((a, b) => a.score - b.score)[0]
   const custom = ids.map(findQuestion).filter(Boolean)
-  const ordered = [...new Set([...custom.filter((q) => q !== hr[1]), ...pool])]
+  // Longer tracks rotate between skills so a language bank cannot crowd out SQL or DSA.
+  const bySkill = tracks[role].map((skill) => pool.filter((q) => q.skill === skill))
+  const mix =
+    days > 30
+      ? Array.from({ length: Math.max(...bySkill.map((group) => group.length)) }, (_, i) =>
+          bySkill.map((group) => group[i]).filter(Boolean),
+        ).flat()
+      : pool
+  const ordered = [...new Set([...custom.filter((q) => q !== hr[1]), ...mix])]
   let next = 0,
     prioritised = false
   return Array.from({ length: days }, (_, i) => {
@@ -197,7 +210,11 @@ export function schedule(plan, entries) {
     if (!mock && !done && seen.has(question.id) && i > 0 && i % 5 !== 0)
       question = ordered.find((q) => !seen.has(q.id)) || question
     if (done && done !== true) question = findQuestion(done) || question
-    if (!mock) seen.add(question.id)
-    return { date, question, mock, done }
+    const revisit = !mock && practiced.has(question.id)
+    if (!mock) {
+      seen.add(question.id)
+      practiced.add(question.id)
+    }
+    return { date, question, mock, done, revisit }
   })
 }

@@ -83,10 +83,8 @@ async function initialize() {
     const { PGlite } = await import('@electric-sql/pglite')
     memory = await PGlite.create()
   }
-  return one("SELECT to_regclass('account_links') AS installed").then((row) =>
-    row.installed
-      ? null
-      : q(`
+  const schema = await one("SELECT to_regclass('account_links') AS installed, to_regclass('prep_contest') AS contest")
+  if (!schema.installed) await q(`
   CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
     email TEXT NOT NULL UNIQUE,
@@ -212,8 +210,15 @@ async function initialize() {
       PRIMARY KEY(member,purpose)
     );
   `),
-        ),
-  )
+        )
+  // One optional weekly score per current group member. Never store submitted code.
+  if (!schema.contest) await q(`
+    CREATE TABLE IF NOT EXISTS prep_contest (
+      member TEXT PRIMARY KEY REFERENCES prep_members(member) ON DELETE CASCADE,
+      alias TEXT NOT NULL,
+      week_start TEXT NOT NULL,
+      score SMALLINT NOT NULL CHECK(score BETWEEN 0 AND 100)
+    )`)
 }
 
 export async function recentTemplateIds(userId) {

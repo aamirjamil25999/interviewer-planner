@@ -30,6 +30,8 @@ import { daily, dayKey, read, save, schedule, stats } from '../prep/logic'
 import { practice } from '../prep/catalog'
 import { recover, misses } from './student'
 import './student.css'
+const Arena = lazy(() => import('./Arena'))
+const Downloads = lazy(() => import('./Downloads'))
 const Practice = lazy(() => import('./PracticeTools'))
 const Career = lazy(() => import('./Career'))
 const Nqt = lazy(() => import('./Nqt'))
@@ -38,6 +40,9 @@ const Jobs = lazy(() => import('./Jobs'))
 const Stories = lazy(() => import('../prep/Community').then((m) => ({ default: m.Stories })))
 import { tools } from '../learn/tools'
 const icons = {
+  'daily-coding-challenge': Braces,
+  'weekly-coding-contest': Trophy,
+  'interview-preparation-pdf': FileText,
   'cover-letter-generator': FileText,
   'star-answer-builder': MessageCircle,
   'interview-readiness': BookOpenCheck,
@@ -68,17 +73,23 @@ const slug = route.slice(1)
 export default function Students(props) {
   const [title, desc] = routes[slug]
   const Tool =
-    slug === 'tcs-nqt-mock-test'
-      ? Nqt
-      : ['placement-test', 'dsa-sheet'].includes(slug)
-        ? Exam
-        : slug === 'discussion'
-          ? Stories
-          : slug === 'opportunities'
-            ? Jobs
-            : ['resume-builder', 'career-roadmap', 'github-review', 'project-lab'].includes(slug)
-              ? Career
-              : Practice
+    slug === 'interview-preparation-pdf'
+      ? Downloads
+      : ['daily-coding-challenge', 'weekly-coding-contest'].includes(slug)
+        ? Arena
+        : slug === 'tcs-nqt-mock-test'
+          ? Nqt
+          : ['placement-test', 'dsa-sheet'].includes(slug)
+            ? Exam
+            : slug === 'discussion'
+              ? Stories
+              : slug === 'opportunities'
+                ? Jobs
+                : ['resume-builder', 'career-roadmap', 'github-review', 'project-lab'].includes(
+                      slug,
+                    )
+                  ? Career
+                  : Practice
   return (
     <main className="wrap prep student">
       {slug !== 'student-hub' && (
@@ -108,6 +119,9 @@ function Dashboard() {
     [
       'Study & track',
       [
+        'daily-coding-challenge',
+        'weekly-coding-contest',
+        'interview-preparation-pdf',
         'study-guides',
         'interview-readiness',
         'star-answer-builder',

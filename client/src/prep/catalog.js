@@ -1,3 +1,6 @@
+import { worked } from './worked.js'
+import { hrBank, extraExamplesHi } from './hrBank.js'
+import { technicalBank } from './technicalBank.js'
 import { traces } from './traces.js'
 import { heading, intro } from '../search.js'
 import { companies } from './options.js'
@@ -72,13 +75,14 @@ const prompts = [
     'I used to give long updates. Now I practice summarising each blocker in a sentence. I ask my lead for feedback on clarity.',
   ],
 ]
-export const hr = prompts.map(([id, topic, prompt, hi, mix, criteria, example]) => ({
+const firstRound = prompts.map(([id, topic, prompt, hi, mix, criteria, example]) => ({
   id,
   topic,
   prompt,
   hi,
   mix,
   example,
+  exampleHi: extraExamplesHi[id],
   skill: 'hr',
   levels: ['beginner'],
   concepts: criteria.map((rule) => {
@@ -86,24 +90,33 @@ export const hr = prompts.map(([id, topic, prompt, hi, mix, criteria, example]) 
     return { label, aliases: words.split(','), fix }
   }),
 }))
+export const hr = [...firstRound, ...hrBank]
 export const questions = [
-  ...hr,
+  ...firstRound,
   ...traces,
   ...BANK.map((q) => ({
     ...q,
+    example: q.example || worked[q.id],
     prompt: q.prompts[0]
       .replace(/\b(a|the|one) \{domain\}/gi, '$1 shopping app')
-      .replaceAll('{domain}', 'a shopping app'),
+      .replaceAll('{domain}', 'a shopping app')
+      .replace('every a shopping app', 'every shopping app')
+      .replace(/^a shopping app/, 'A shopping app'),
   })),
+  ...hrBank,
+  ...technicalBank,
 ]
 export const topics = [{ id: 'hr', label: 'HR' }, ...SKILL_LIST]
-export const findQuestion = (id) => questions.find((q) => q.id === id)
+const lookup = new Map(questions.map((q) => [q.id, q]))
+export const findQuestion = (id) => lookup.get(id)
 export const practice = (id) => '/practice/' + id
 export const pages = {
   '/': [heading, intro],
   '/interview-questions': [
     'Interview questions and answers by topic',
-    'Explore HR and technical interview questions. Open the answer notes, practise out loud and check what you missed.',
+    'Explore ' +
+      questions.length +
+      ' HR and technical interview questions. Filter by topic, practise out loud and revisit missed points.',
   ],
   '/company': [
     'Company practice packs',
@@ -115,7 +128,7 @@ export const pages = {
   ],
   '/hindi-mock-interview': [
     'Mock interview in Hindi and Hinglish',
-    'अपनी भाषा में पाँच सवालों की तैयारी करें। Try the same answer in English afterwards.',
+    '50 सवालों में से पाँच का एक सेट चुनें। Practise in Hindi or Hinglish, then compare your English retry.',
   ],
   '/resume-checker': [
     'Resume checker for freshers',
@@ -123,11 +136,11 @@ export const pages = {
   ],
   '/interview-planner': [
     'Interview planner for freshers',
-    'Build a free 7, 15 or 30-day interview preparation plan. Choose a role, practise one question at a time and track your mock interviews.',
+    'Build a free 7, 15, 30 or 90-day interview preparation plan. Choose a role, practise one question at a time and track your mock interviews.',
   ],
   '/coding-practice': [
     'Coding playground',
-    'Run 12 practice problems in Python, JavaScript, TypeScript, C or C++ basics, Lua and CoffeeScript.',
+    'Run 30 practice problems in Python, JavaScript, TypeScript, C or C++ basics, Lua and CoffeeScript.',
   ],
   '/interview-experiences': [
     'Interview experiences',
@@ -147,6 +160,13 @@ for (const t of topics)
     t.label + ' interview questions and answers',
     'Practise ' + t.label + ' with prompts, answer checklists and follow-up questions.',
   ]
+for (const skill of ['java', 'python', 'hr']) {
+  const meta = pages['/interview-questions/' + skill]
+  meta[0] = questions.filter((q) => q.skill === skill).length + ' ' + meta[0]
+  if (skill === 'hr')
+    meta[1] =
+      'Practise HR questions in Hindi, Hinglish or English. Compare sample answers, identify evidence and prepare for follow-ups.'
+}
 for (const c of companies) pages['/company/' + c.id] = [c.name + ' interview practice', c.guide]
 for (const q of questions)
   pages[practice(q.id)] = [

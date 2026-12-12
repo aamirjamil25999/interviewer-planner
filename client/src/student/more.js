@@ -1,3 +1,4 @@
+import { additionalProblems } from './additionalProblems.js'
 import { tasks } from './problems.js'
 export const problems = [
   ...tasks.map((task, i) => [['Hashing', 'Strings', 'Dynamic programming'][i], ...task]),
@@ -145,7 +146,9 @@ export const problems = [
     'let low=Infinity,p=0\nfor(const x of input){low=Math.min(x,low);p=Math.max(p,x-low)}\nreturn p',
     'O(n) time, O(1) space',
   ],
+  ...additionalProblems,
 ]
+
 export const rounds = [
   ['Quantitative', 20],
   ['Logical', 20],
@@ -158,7 +161,12 @@ export const tests = [
   [
     ['What is 15% of 640?', ['96', '86', '106'], 0, '10% is 64 and 5% is 32.'],
     ['A 4 km walk takes 48 minutes. Speed in km/h?', ['4', '5', '6'], 1, 'Divide 4 by 0.8 hours.'],
-    ['Split 420 in the ratio 2 to 5. Larger part?', ['210', '280', '300'], 2, 'Multiply 420 by 5/7.'],
+    [
+      'Split 420 in the ratio 2 to 5. Larger part?',
+      ['210', '280', '300'],
+      2,
+      'Multiply 420 by 5/7.',
+    ],
   ],
   [
     ['Double each step. 6, 12, 24, …', ['36', '48', '54'], 1, 'Twice 24 is 48.'],
@@ -188,6 +196,11 @@ export const tests = [
       2,
       'Abundant means available in large amounts.',
     ],
-    ['Complete “Each student ___ a copy.”', ['has', 'have', 'having'], 0, 'Each takes a singular verb.'],
+    [
+      'Complete “Each student ___ a copy.”',
+      ['has', 'have', 'having'],
+      0,
+      'Each takes a singular verb.',
+    ],
   ],
 ]

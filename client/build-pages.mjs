@@ -1,3 +1,5 @@
+import { exercises, sqlExamples } from './src/learn/dataset.js'
+import { workbooks, resumes } from './src/student/downloads.js'
 import { examples } from './src/learn/examples.js'
 import { planOptions, mockLabel, deadlineHint } from './src/prep/planOptions.js'
 import { createHash } from 'node:crypto'
@@ -24,6 +26,12 @@ const esc = (s) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 const link = (path) => '<li><a href="' + path + '">' + esc(pages[path][0]) + '</a></li>'
+function workedAnswer(q) {
+  return (
+    (q.example ? '<p>' + esc(q.example) + '</p>' : '') +
+    (q.exampleHi ? '<p><b>Hinglish</b> · ' + esc(q.exampleHi) + '</p>' : '')
+  )
+}
 function answerNotes(q) {
   return (
     '<li><a href="' +
@@ -35,7 +43,7 @@ function answerNotes(q) {
     '</p><details><summary>Answer notes for ' +
     esc(q.topic) +
     '</summary>' +
-    (q.example ? '<p>' + esc(q.example) + '</p>' : '') +
+    workedAnswer(q) +
     '<ul>' +
     q.concepts.map((c) => '<li>' + esc(c.fix) + '</li>').join('') +
     '</ul>' +
@@ -73,9 +81,63 @@ function structuredData(path, title) {
 }
 function content(path) {
   const [, type, id] = path.split('/')
+  if (path === '/interview-preparation-pdf')
+    return (
+      workbooks
+        .map(
+          ([key, name, info, url]) =>
+            '<section><h2>' +
+            esc(name) +
+            '</h2><p>' +
+            esc(info) +
+            '</p><a download href="/resources/' +
+            key +
+            '.pdf">Download PDF</a> · <a href="' +
+            url +
+            '">Practise online</a></section>',
+        )
+        .join('') +
+      '<h2>Resume templates for freshers</h2><p>Replace the fictional details with your own projects and contact information.</p>' +
+      resumes
+        .map(
+          ([key, name]) =>
+            '<h3>' +
+            esc(name) +
+            '</h3><a href="/resources/' +
+            key +
+            '-resume.pdf">Download sample resume (PDF)</a> · <a href="/resume-builder?template=' +
+            key +
+            '">Edit sample resume</a>',
+        )
+        .join('') +
+      '<p><a href="/interview-planner">Plan your revision</a></p>'
+    )
   if (!id && Object.hasOwn(examples, type)) {
     const [heading, body, ...related] = examples[type]
     return (
+      (type === 'sql-lab'
+        ? '<h2>Worked SQL examples</h2>' +
+          sqlExamples
+            .map((i) => {
+              const [task, answer, note, group] = exercises[i]
+              return (
+                '<details><summary>#' +
+                (i + 1) +
+                ' · ' +
+                esc(group) +
+                '</summary><p>' +
+                esc(task) +
+                '</p><pre>' +
+                esc(answer) +
+                '</pre><p>' +
+                esc(note) +
+                '</p><a href="/sql-lab?exercise=' +
+                (i + 1) +
+                '">Practise this query</a></details>'
+              )
+            })
+            .join('')
+        : '') +
       (type === 'interview-planner'
         ? '<section><h2>Plan length</h2><ul>' +
           planOptions
@@ -172,6 +234,10 @@ function content(path) {
         '/star-answer-builder',
         '/cover-letter-generator',
         '/student-hub',
+        '/daily-coding-challenge',
+        '/weekly-coding-contest',
+        '/interview-preparation-pdf',
+        '/sql-lab',
         '/study-guides',
         '/interview-questions',
         '/resume-builder',
@@ -197,7 +263,16 @@ function content(path) {
       '<h2>HR questions in Hindi and Hinglish</h2><ol>' +
       questions
         .filter((q) => q.skill === 'hr')
-        .map((q) => '<li><p lang="hi">' + esc(q.hi) + '</p><p>' + esc(q.mix) + '</p></li>')
+        .map(
+          (q) =>
+            '<li><p lang="hi">' +
+            esc(q.hi) +
+            '</p><p>' +
+            esc(q.mix) +
+            '</p><a href="' +
+            practice(q.id) +
+            '">Practise this answer</a></li>',
+        )
         .join('') +
       '</ol><a href="/interview-questions/hr">HR interview questions and answers</a>'
     )
@@ -205,7 +280,7 @@ function content(path) {
   if (type === 'practice') {
     const q = findQuestion(id)
     return (
-      (q.example ? '<p>' + esc(q.example) + '</p>' : '') +
+      workedAnswer(q) +
       '<ul>' +
       q.concepts.map((c) => '<li>' + esc(c.fix) + '</li>').join('') +
       '</ul>' +
@@ -228,9 +303,10 @@ function content(path) {
     const related = id ? '<a href="/interview-questions">All topics</a>' : ''
     const reading = (topicGuides[id] || []).map((key) => link('/' + key)).join('')
     const nav = topics.map((t) => link('/interview-questions/' + t.id)).join('')
-    const items = questions.filter((q) => !id || q.skill === id)
+    const items = id ? questions.filter((q) => q.skill === id) : questions.slice(0, 15)
     return (
       related +
+      '<a href="/interview-preparation-pdf">Download revision PDFs</a> ' +
       ' <a href="/interview-planner">Interview planner</a> ' +
       (id === 'sql'
         ? '<a href="/sql-lab">Run SQL challenges</a>'

@@ -3,6 +3,7 @@ import { companies, hr, findQuestion, practice } from '../prep/catalog'
 import { record, dayKey, check, read, save } from '../prep/logic'
 import { Editor } from '../prep/Coding'
 import { problems, rounds, tests } from './more'
+import { placementItems } from './companyDrills'
 function DSA() {
   const [topic, filter] = useState('All'),
     [name, pick] = useState(new URLSearchParams(location.search).get('task'))
@@ -70,7 +71,7 @@ function Exam() {
     [report, R] = useState([]),
     [name, set] = useState('')
   const employer = companies[company],
-    items = tests[index],
+    items = placementItems(tests, employer.id, index),
     coding = problems[company % problems.length].slice(1)
   const prompt =
     index === 4
@@ -88,7 +89,13 @@ function Exam() {
     if (items) {
       const incorrect = items.filter((item, j) => answers[j] !== item[2])
       score = Math.round((100 * (items.length - incorrect.length)) / items.length)
-      notes = incorrect.map(([q, opts, k, why]) => q + ' ' + opts[k] + '. ' + why)
+      notes = items.map(([question, options, key, explanation], i) => ({
+        question,
+        explanation,
+        correct: answers[i] === key,
+        answer: options[key],
+        selected: options[answers[i]] ?? 'Skipped',
+      }))
     } else if (index === 3) {
       score = answers.code || 0
       notes = [coding[0] + ' · ' + coding[3]]
@@ -133,8 +140,9 @@ function Exam() {
             <a href="/tcs-nqt-mock-test">Short on time? Try the 20-minute TCS NQT mock</a>
           )}
           <small>
-            Original simulation. Company choice sets the technical focus. Answers stay on this page.
-            Refreshing ends the test.
+            Each aptitude round includes three shared questions and one{' '}
+            {employer.title.toLowerCase()} scenario. These are independent practice exercises with
+            no employer affiliation. Answers stay on this page. Refreshing ends the test.
           </small>
           <button
             className="btn primary"
@@ -168,7 +176,20 @@ function Exam() {
                 {r.title} · {r.score}%
               </h3>
               {r.notes.length ? (
-                r.notes.map((n) => <p key={n}>{n}</p>)
+                r.notes.map((n) =>
+                  typeof n === 'string' ? (
+                    <p key={n}>{n}</p>
+                  ) : (
+                    <details key={n.question} open={!n.correct}>
+                      <summary>
+                        {n.correct ? '✓' : '×'} {n.question}
+                      </summary>
+                      <p>Your choice · {n.selected}</p>
+                      {!n.correct && <p>Answer · {n.answer}</p>}
+                      <small>{n.explanation}</small>
+                    </details>
+                  ),
+                )
               ) : (
                 <p>All key points covered.</p>
               )}
@@ -217,6 +238,11 @@ function Exam() {
       {items ? (
         items.map(([q, options], i) => (
           <div key={q}>
+            {i === tests[index].length && (
+              <small>
+                {employer.name} practice · {employer.title}
+              </small>
+            )}
             <p>
               <b>{q}</b>
             </p>

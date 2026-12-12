@@ -30,7 +30,7 @@ test('planner descriptions match the full schedules for a new visitor', async ()
   const { schedule, tracks } = await import('../client/src/prep/logic.js')
   assert.deepEqual(
     planOptions.map((p) => p.days),
-    [7, 15, 30],
+    [7, 15, 30, 90],
   )
   for (const { days, mocks } of planOptions) {
     for (const role of Object.keys(tracks)) {

@@ -15,6 +15,11 @@ export const planOptions = [
     mocks: 5,
     tip: 'Practise HR and technical questions between weekly mocks. Use day 30 for a final run.',
   },
+  {
+    days: 90,
+    mocks: 13,
+    tip: 'Build a semester routine. Revisit topics in later weeks, compare weekly reports and finish on day 90.',
+  },
 ]
 export const mockLabel = (count) => count + (count === 1 ? ' mock interview' : ' mock interviews')
 export const deadlineHint =

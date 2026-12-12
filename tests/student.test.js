@@ -18,7 +18,7 @@ test('student routes have static pages and every employer has a technical questi
   )
 })
 test('all reference solutions pass published and extra cases', () => {
-  assert.equal(new Set(problems.map((p) => p[1])).size, 12)
+  assert.equal(new Set(problems.map((p) => p[1])).size, 30)
   for (const [, name, , cases, , answer] of problems) {
     for (const [input, expected] of cases) {
       const actual = runInNewContext(
@@ -46,7 +46,9 @@ test('recovery preserves completed days and assigns remaining tasks before the i
   const result = schedule(recover(plan, [], '2026-01-05'), [])
   assert.equal(result[1].question.id, 'react-keys')
   assert.equal(result[1].date, '2026-01-02')
-  assert(result.filter((r) => !r.done).every((r) => r.date >= '2026-01-05' && r.date < '2026-01-07'))
+  assert(
+    result.filter((r) => !r.done).every((r) => r.date >= '2026-01-05' && r.date < '2026-01-07'),
+  )
   assert.equal(recover(plan, [], '2026-01-07'), null)
 })
 test('job links and incomplete eligibility criteria', () => {

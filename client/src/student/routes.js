@@ -1,4 +1,16 @@
 export const routes = {
+  'daily-coding-challenge': [
+    'Daily coding challenge',
+    'Solve a new coding problem each day in your browser. Run examples, check edge cases and build a practice streak.',
+  ],
+  'weekly-coding-contest': [
+    'Weekly coding contest',
+    'Join a free 30-minute coding contest for students. Try three problems and share your best score with a private campus group.',
+  ],
+  'interview-preparation-pdf': [
+    'Free interview preparation PDFs',
+    'Download question sets and sample resumes for offline practice. Each workbook includes worked answers and prompts for revision.',
+  ],
   'student-hub': [
     'Student dashboard',
     'See your next task, track applications and revisit weak topics.',

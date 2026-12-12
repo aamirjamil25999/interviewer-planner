@@ -32,6 +32,6 @@ export const startingPoints = [
   [
     '/interview-planner',
     'Interview planner for students and freshers',
-    'Choose a 7, 15 or 30-day plan and track your preparation for a specific role.',
+    'Choose a 7, 15, 30 or 90-day plan and track your preparation for a specific role.',
   ],
 ]

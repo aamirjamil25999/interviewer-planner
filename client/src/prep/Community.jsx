@@ -81,8 +81,8 @@ function Form({ post, parent, discussion }) {
         <textarea name="body" required minLength={15} maxLength={1800} rows={4} />
       </label>
       <small>
-        Published without your username. Use your own words. Do not post copied tests, leaked questions
-        or identifying details. Submissions remain linked to your account internally.
+        Published without your username. Use your own words. Do not post copied tests, leaked
+        questions or identifying details. Submissions remain linked to your account internally.
       </small>
       <button className="btn primary">Submit for review</button>
     </form>
@@ -125,7 +125,9 @@ export function Stories({ user, login, discussion = false }) {
                 <h2>
                   {s.company} · {s.role}
                 </h2>
-                <small>{discussion ? 'Community discussion' : s.outcome + ' · Community report'}</small>
+                <small>
+                  {discussion ? 'Community discussion' : s.outcome + ' · Community report'}
+                </small>
                 <p>{s.body}</p>
                 <small>
                   <a href={'/contact?post=' + encodeURIComponent(s.id)}>Report a concern</a>
@@ -187,8 +189,8 @@ export function Moderation() {
     <section className="panel">
       <h2>Community moderation</h2>
       <p>
-        Reject personal details, links, copied exam material, confidential hiring questions, misleading
-        claims and spam. Publish only original, constructive contributions.
+        Reject personal details, links, copied exam material, confidential hiring questions,
+        misleading claims and spam. Publish only original, constructive contributions.
       </p>
       <p role="status">{message}</p>
       {items.map((i) => (
@@ -229,10 +231,12 @@ export function Campus({ user, login }) {
   return (
     <div className="split">
       <section className="sheet">
-        <h2>Weekly leaderboard</h2>
+        <h2>Weekly mock leaderboard</h2>
+        <a href="/weekly-coding-contest">Open the campus coding contest leaderboard →</a>
         <small>
-          Join one group at a time. Anyone with its code can see your random alias, completed mock count
-          and average score for the last seven days since joining. Only signed-in full mocks count.
+          Join one group at a time. Anyone with its code can see your random alias, completed mock
+          count and average score for the last seven days since joining. Only signed-in full mocks
+          count.
         </small>
         {message && <p role="alert">{message}</p>}
         {!user ? (
@@ -272,7 +276,11 @@ export function Campus({ user, login }) {
               Invite code
               <input value={code} maxLength={24} onChange={(e) => setCode(e.target.value.trim())} />
             </label>
-            <button className="btn primary" disabled={!code} onClick={() => post('groups', { code })}>
+            <button
+              className="btn primary"
+              disabled={!code}
+              onClick={() => post('groups', { code })}
+            >
               Join group
             </button>
             <button className="btn" onClick={() => post('groups', { create: true })}>
@@ -285,18 +293,18 @@ export function Campus({ user, login }) {
         <section style={{ order: 1 }} className="sheet wide">
           <h2>Invite a friend</h2>
           <p>
-            Both accounts earn 30 bonus XP when a new member signs up using this link and completes a
-            mock. All practice stays free.
+            Both accounts earn 30 bonus XP when a new member signs up using this link and completes
+            a mock. All practice stays free.
           </p>
           <strong>{invites.finished * 30} bonus XP earned</strong>
-          <Share path={'/?invite=' + invites.invite} label="Share invite" />
+          <Share path={'/?invite=' + invites.invite} label="Share invite" whatsapp />
         </section>
       )}
       <aside className="sheet">
         <h2>Partner practice</h2>
         <p>
-          Pair up in person or on a call. Take turns asking and answering, then compare notes against the
-          guide.
+          Pair up in person or on a call. Take turns asking and answering, then compare notes
+          against the guide.
         </p>
         <select
           aria-label="Partner question"

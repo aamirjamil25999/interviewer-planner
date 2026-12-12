@@ -13,10 +13,24 @@ export const examples = {
     'self-introduction-for-interview',
     'interview-questions',
   ],
+  'daily-coding-challenge': [
+    'Test one edge case before submitting',
+    'If a task asks for the second largest distinct number, compare [9, 9, 5] with [9, 9]. The first has a runner-up of 5. For the second, use the value specified by the problem when no runner-up exists. Write down both predictions before running the tests. A full pass counts once per day on this device. Problems rotate at midnight in India.',
+    'dsa-sheet',
+    'weekly-coding-contest',
+  ],
+  'weekly-coding-contest': [
+    'How your three submissions are scored',
+    'Try spending eight minutes on each problem and six minutes reviewing failing cases. You can switch tasks without losing your draft. Passing 100%, 75% and 50% of the tests earns 75 points overall. Skipping the last task instead gives 58, rounded from 175 divided by three. The set changes on Mondays in India.',
+    'daily-coding-challenge',
+    'coding-practice',
+    'campus',
+  ],
   'coding-practice': [
     'Trace an example before coding',
     'For [3, 2, 3], keep the first 3, keep 2 and skip the repeated 3. Return [3, 2] without sorting. Run examples first, then submit to check empty input and other edge cases.',
     'dsa-sheet',
+    'daily-coding-challenge',
     'sql-lab',
   ],
   aptitude: [
@@ -29,6 +43,7 @@ export const examples = {
     'Write a specific project entry',
     'Use a short title like “Campus library tracker”. Under it, describe the duplicate loan problem, the check you implemented and one test you ran. Preview the PDF to confirm dates and links fit.',
     'resume-checker',
+    'interview-preparation-pdf',
     'project-lab',
   ],
   'dsa-sheet': [
@@ -103,6 +118,7 @@ export const examples = {
     'Predict a JOIN result',
     'Applicants include Asha (1) and Riya (2). Interviews include (1, HR) and (1, Tech). SELECT a.name, i.round FROM applicants a JOIN interviews i ON a.id = i.applicant_id WHERE a.id <= 2 ORDER BY i.round returns Asha twice, HR then Tech. Why is Riya missing? An inner join needs a match. Try a LEFT JOIN to retain her.',
     'interview-questions/sql',
+    'interview-preparation-pdf',
     'coding-practice',
   ],
 }

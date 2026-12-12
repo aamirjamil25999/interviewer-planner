@@ -407,6 +407,10 @@ export const information = {
         'We use session and guest cookies for access. The server can store your email, password hash, profile, CV text, interview answers, feedback and community activity. Uploaded PDFs go to the server for text extraction. Guest interviews in the temporary preview run in your tab. Use sample data and avoid sensitive personal details. Logging out ends your session. Clearing your browser does not delete server records.',
       ],
       [
+        'Campus coding contest',
+        'Contest code runs in your browser. If you share a result, we store the score, week and alias with your membership. The private group sees your alias and current weekly score. You can remove it from the contest page or leave the group. A new shared week replaces the previous score. Sharing via WhatsApp opens the selected link and message in that service.',
+      ],
+      [
         'Other services',
         'Hosting and database providers process requests and records. Anonymous event totals measure practice activity. Speech recognition may send audio to your browser provider. Camera recordings stay in the tab. GitHub review sends the supplied public username to GitHub. Email delivery, if enabled, shares your address with the mail provider. Optional external AI is disabled by default.',
       ],

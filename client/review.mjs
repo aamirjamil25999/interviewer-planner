@@ -1,4 +1,5 @@
 import { readFile, readdir } from 'node:fs/promises'
+import { PDFDocument } from 'pdf-lib'
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -25,6 +26,11 @@ const routes = new Set([
 const sitemap = files.includes('sitemap.xml') ? await readFile('dist/sitemap.xml', 'utf8') : ''
 if (preview) assert.equal(sitemap, '')
 assert.equal(files.includes('ads.txt') ? await readFile('dist/ads.txt', 'utf8') : '', adsTxt)
+for (const id of ['hr', 'java', 'python', 'sql', 'analyst-resume', 'developer-resume']) {
+  const pdf = await PDFDocument.load(await readFile('dist/resources/' + id + '.pdf'))
+  const count = pdf.getPageCount()
+  assert(id.endsWith('-resume') ? count === 1 : count > 5, 'Check page count for ' + id)
+}
 const sections = new Set()
 const searchTitles = new Set()
 for (const key of candidates) assert(Object.hasOwn(guides, key))
@@ -105,9 +111,10 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   if (sitemap)
     assert.equal(sitemap.includes('<loc>' + base + route + '</loc>'), indexable(route), name)
   for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) {
+    if (href.startsWith('/resources/')) assert(files.includes(href.slice(1)), href)
     if (href.startsWith('/#') || href.startsWith('/assets/') || href.includes('.')) continue
     assert(
-      files.includes(href === '/' ? 'index.html' : href.slice(1) + '.html'),
+      files.includes(href === '/' ? 'index.html' : href.slice(1).split('?')[0] + '.html'),
       'Broken internal route ' + href,
     )
   }

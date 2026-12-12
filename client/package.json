@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node build-pages.mjs && node review.mjs",
+    "build": "vite build && node build-books.mjs && node build-pages.mjs && node review.mjs",
     "preview": "vite preview",
     "prebuild": "node build-interpreters.mjs",
     "predev": "node build-interpreters.mjs",
@@ -28,6 +28,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
     "esbuild": "0.25.12",
+    "pdf-lib": "1.17.1",
     "vite": "^6.2.0"
   }
 }

@@ -1,3 +1,4 @@
+import { CalendarReminder } from '../student/Reminders'
 import { planOptions, mockLabel, deadlineHint } from './planOptions'
 import { demoCv, demoJob, reviewLines, skillPrompt, downloadReview } from './evidence'
 import { useState, useEffect } from 'react'
@@ -337,7 +338,7 @@ export function Planner({ user }) {
     e.preventDefault()
     const data = Object.fromEntries(new FormData(e.target))
     const start = dayKey()
-    const days = Math.min(+data.days, data.date ? dayNumber(data.date) - dayNumber(start) : 30)
+    const days = Math.min(+data.days, data.date ? dayNumber(data.date) - dayNumber(start) : 90)
     const company = companies.find((c) => c.id === data.company)
     track('plan_created')
     change({ ...data, days, start, ids: company?.ids || [], done: {} })
@@ -444,8 +445,8 @@ export function Planner({ user }) {
           </p>
           <small>Future drills prioritise recent weak skills. Tick a day to lock its topic.</small>
           <div className="sheet lines">
-            {rows.map(({ date, question: q, done, mock }, i) => (
-              <div key={date}>
+            {rows.map(({ date, question: q, done, mock, revisit }, i) => (
+              <div key={i}>
                 <button
                   className="text-btn"
                   aria-label={'Day ' + (i + 1) + ' complete'}
@@ -477,9 +478,11 @@ export function Planner({ user }) {
                   <small>
                     {mock
                       ? 'Save the last few minutes to review your report.'
-                      : 'Practise for ' +
-                        Math.ceil(plan.minutes * 0.6) +
-                        ' minutes, then review and retry.'}
+                      : revisit
+                        ? 'Retry from memory. Give a different example and check the follow-up.'
+                        : 'Practise for ' +
+                          Math.ceil(plan.minutes * 0.6) +
+                          ' minutes, then review and retry.'}
                   </small>
                 </a>
               </div>
@@ -487,6 +490,7 @@ export function Planner({ user }) {
           </div>
         </>
       )}
+      <CalendarReminder plan />
     </>
   )
 }
