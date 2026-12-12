@@ -5,9 +5,9 @@ export const candidates = new Set([
   'internship-preparation',
 ])
 export function publishing(env) {
-  const preview = env.VERCEL_ENV === 'preview'
+  const preview = env.VERCEL_ENV === 'preview' || env.SITE_ENV === 'preview'
   const production =
-    env.VERCEL_ENV === 'production' || (!env.VERCEL_ENV && env.SITE_ENV === 'production')
+    !preview && (env.VERCEL_ENV === 'production' || (!env.VERCEL_ENV && env.SITE_ENV === 'production'))
   const host = env.SITE_URL || env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL
   const url = host ? new URL(host.includes('://') ? host : 'https://' + host) : null
   const base = url?.origin || ''

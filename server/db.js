@@ -1,3 +1,4 @@
+import { isPreview } from './runtime.js'
 import pg from 'pg'
 import { loadEnv } from './env.js'
 
@@ -5,7 +6,7 @@ loadEnv()
 
 const { Pool } = pg
 
-const preview = process.env.VERCEL_ENV === 'preview'
+const preview = isPreview()
 const url = preview ? process.env.PREVIEW_DATABASE_URL : process.env.DATABASE_URL
 export const temporary = preview && !url
 

@@ -1,9 +1,10 @@
+import { isPreview } from './runtime.js'
 import { q, one, withTx, findUserByEmail } from './db.js'
 import { hashPassword, hashToken, sessionToken } from './passwords.js'
 
 export function mailReady(env = process.env) {
   return (
-    env.VERCEL_ENV !== 'preview' &&
+    !isPreview(env) &&
     env.ENABLE_ACCOUNT_MAIL === 'true' &&
     /^https:\/\/[a-z0-9.-]+$/i.test(env.SITE_URL || '') &&
     ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM'].every((k) => !!env[k])

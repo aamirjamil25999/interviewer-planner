@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   define: {
     __PREVIEW__: JSON.stringify(
-      process.env.VERCEL_ENV === 'preview' && !process.env.PREVIEW_DATABASE_URL,
+      (process.env.VERCEL_ENV === 'preview' || process.env.SITE_ENV === 'preview') && !process.env.PREVIEW_DATABASE_URL,
     ),
   },
   plugins: [react()],
