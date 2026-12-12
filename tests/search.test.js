@@ -24,3 +24,20 @@ test('topic guides link back to the relevant question library', () => {
   }
   for (const q of questions) assert(q.concepts.length && q.concepts.every((c) => c.fix), q.id)
 })
+
+test('planner descriptions match the full schedules for a new visitor', async () => {
+  const { planOptions } = await import('../client/src/prep/planOptions.js')
+  const { schedule, tracks } = await import('../client/src/prep/logic.js')
+  assert.deepEqual(
+    planOptions.map((p) => p.days),
+    [7, 15, 30],
+  )
+  for (const { days, mocks } of planOptions) {
+    for (const role of Object.keys(tracks)) {
+      const rows = schedule({ role, days, start: '2026-12-12' }, [])
+      assert.equal(rows.length, days)
+      assert.equal(rows.filter((row) => row.mock).length, mocks)
+      assert.equal(rows.at(-1).mock, true)
+    }
+  }
+})

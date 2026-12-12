@@ -5,12 +5,13 @@ export const examples = {
     '“Worked on a database” leaves the reader guessing. Try “Built a Python reservation check and wrote 18 tests for duplicate loans.” Use your own evidence. Compare the sample CV with the job description before trying your own.',
     'resume-builder',
     'how-to-explain-a-project-in-interview',
+    'interview-planner',
   ],
   'interview-planner': [
-    'Plan a short revision week',
-    'If your interview is on Friday, explain one project on Monday, try a technical question on Tuesday and use Wednesday for a mock. Reserve Thursday for the two points you missed.',
+    'A 7-day plan for a frontend interview',
+    'Start with a one-minute introduction. On days 2 to 5, trace a JavaScript comparison, a closure, variable scope and the event loop. On day 6, explain why the team should hire you. Finish with a mock on day 7 and note one answer to improve. Your topics can change with your company choice and recent results.',
+    'self-introduction-for-interview',
     'interview-questions',
-    'placement-test',
   ],
   'coding-practice': [
     'Trace an example before coding',
@@ -41,6 +42,7 @@ export const examples = {
     'Choose a company focus and reserve 130 minutes. Quantitative, logical and verbal rounds lead into coding, technical and HR practice. Submit all code tests before leaving the coding round. Review missed topics after the test.',
     'tcs-nqt-mock-test',
     'company',
+    'interview-planner',
   ],
   'tcs-nqt-mock-test': [
     'Warm-up before the timer',
@@ -65,6 +67,7 @@ export const examples = {
     'For a backend role, plan a small booking API. Add a duplicate booking test and document the response. Explain one trade-off before moving on to another framework.',
     'project-lab',
     'github-review',
+    'interview-planner',
   ],
   'project-lab': [
     'Prepare a project viva',

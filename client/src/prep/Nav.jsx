@@ -15,7 +15,7 @@ import { heading, intro } from '../search'
 export const route = location.pathname.replace(/\/+$/, '') || '/'
 const tools = [
   ['/resume-checker', 'Check resume', FileText],
-  ['/interview-planner', 'Make a plan', CalendarDays],
+  ['/interview-planner', 'Interview planner', CalendarDays],
   ['/company', 'Company packs', BookOpen],
   ['/hindi-mock-interview', 'Hindi & Hinglish', Languages],
   ['/coding-practice', 'Coding lab', Braces],
@@ -69,6 +69,7 @@ export function Welcome() {
             <a className="btn" href="/practice/explain-your-project">
               Explain your project <ArrowRight size={18} />
             </a>
+            <a href="/interview-planner">Build my interview plan</a>
             <a href="#practice">Start a full mock</a>
           </div>
         </div>

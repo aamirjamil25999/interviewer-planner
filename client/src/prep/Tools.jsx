@@ -1,3 +1,4 @@
+import { planOptions, mockLabel, deadlineHint } from './planOptions'
 import { demoCv, demoJob, reviewLines, skillPrompt, downloadReview } from './evidence'
 import { useState, useEffect } from 'react'
 import { uploadCv, request } from '../api'
@@ -385,30 +386,41 @@ export function Planner({ user }) {
               </select>
             </label>
           </div>
+          <fieldset className="plan-choices">
+            <legend>Plan length</legend>
+            <div className="plan-options">
+              {planOptions.map(({ days, mocks, tip }) => (
+                <label key={days}>
+                  <input
+                    type="radio"
+                    name="days"
+                    value={days}
+                    defaultChecked={days === 7}
+                    required
+                  />
+                  <strong>{days} days</strong>
+                  <span>{mockLabel(mocks)}</span>
+                  <small>{tip}</small>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div className="pair">
-            <label>
-              Plan length
-              <select name="days">
-                {[7, 15, 30].map((n) => (
-                  <option value={n} key={n}>
-                    {n} days
-                  </option>
-                ))}
-              </select>
-            </label>
             <label>
               Minutes per day
               <input name="minutes" type="number" min="10" max="240" required defaultValue="30" />
             </label>
+            <label>
+              Interview date (optional)
+              <input
+                type="date"
+                name="date"
+                aria-describedby="plan-deadline"
+                min={new Date((dayNumber(dayKey()) + 1) * 86400000).toISOString().slice(0, 10)}
+              />
+            </label>
           </div>
-          <label>
-            Interview date (optional, shortens your plan)
-            <input
-              type="date"
-              name="date"
-              min={new Date((dayNumber(dayKey()) + 1) * 86400000).toISOString().slice(0, 10)}
-            />
-          </label>
+          <small id="plan-deadline">{deadlineHint}</small>
           <button className="btn primary">Create plan</button>
         </form>
       ) : (

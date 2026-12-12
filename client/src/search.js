@@ -1,8 +1,8 @@
 // Shared by the static build and the interactive home page.
 export const brand = 'InterviewPlanner.top'
-export const heading = 'Free mock interviews for students and freshers'
+export const heading = 'Free interview planner and mock interviews'
 export const intro =
-  'Practise HR and technical interview questions, check your answers and plan your next round. Try a project introduction in 60 seconds without signing up.'
+  'Preparing for your first job? Build a daily interview plan, practise HR and technical questions, or try a 60-second project introduction without signing up.'
 export const startingPoints = [
   [
     '/self-introduction-for-interview',
@@ -31,7 +31,7 @@ export const startingPoints = [
   ],
   [
     '/interview-planner',
-    'Plan your interview preparation',
-    'Turn your target role and interview date into a daily schedule.',
+    'Interview planner for students and freshers',
+    'Choose a 7, 15 or 30-day plan and track your preparation for a specific role.',
   ],
 ]

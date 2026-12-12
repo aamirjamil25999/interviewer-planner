@@ -7,6 +7,7 @@ import { guides, information } from './src/learn/guides.js'
 import { drills } from './src/learn/drills.js'
 import { articles } from './src/learn/paths.js'
 import { tools } from './src/learn/tools.js'
+import { planOptions, mockLabel } from './src/prep/planOptions.js'
 import { brand, startingPoints } from './src/search.js'
 import { pages, questions } from './src/prep/catalog.js'
 
@@ -59,6 +60,17 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   assert(routes.delete(route), name)
   assert(html.includes('<h1>') && html.includes('name="description"'), name)
   assert.equal(html.includes('content="noindex"'), preview || !indexable(route), name)
+  if (route === '/' || route === '/interview-planner') {
+    assert.match(html, /<title>[^<]*interview planner\b/i)
+    assert.match(html, /<h1>[^<]*interview planner\b/i)
+    assert(!html.toLowerCase().includes('interviewer planner'))
+  }
+  if (route === '/interview-planner') {
+    for (const { days, mocks } of planOptions)
+      assert(html.includes(days + ' days · ' + mockLabel(mocks)))
+  } else if (route === '/' || guides[route.slice(1)] || route.startsWith('/interview-questions')) {
+    assert(html.includes('href="/interview-planner"'), 'Missing planner link on ' + route)
+  }
   const schema = html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)?.[1]
   assert.equal(!!schema, !!base && indexable(route), name)
   if (schema) {

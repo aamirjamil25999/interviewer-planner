@@ -497,3 +497,51 @@
   .prep label,.prep .row > * {min-width:0;max-width:100%}
   .prep .sheet .sheet {box-shadow:none;padding:12px}
 }
+
+.prep .plan-choices {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.prep .plan-choices legend { margin-bottom: 10px; }
+.plan-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.plan-options label {
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 5px;
+  padding: 17px;
+  background: var(--field);
+  border: 1px solid var(--field-border);
+  border-radius: 16px;
+  cursor: pointer;
+}
+.plan-options input {
+  grid-area: 1 / 2;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--green-deep);
+}
+.plan-options label:has(:checked) {
+  border-color: var(--green);
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.plan-options label:has(:focus-visible) {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+.plan-options strong { font: 560 26px/1.15 Fraunces, Georgia, serif; }
+.plan-options span, .plan-options small {grid-column:1/-1}
+.plan-options span {color: var(--green-deep); font-weight: 570}
+@media(max-width: 760px){
+  .plan-options {grid-template-columns:1fr}
+  .plan-options label {padding:14px}
+  .plan-options strong {font-size:22px}
+}

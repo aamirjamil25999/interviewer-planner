@@ -87,6 +87,7 @@ export default function Reader({ slug }) {
           </a>
         )}
         {topic && <a href={'/interview-questions/' + topic}>More questions on this topic</a>}
+        {guide && <a href="/interview-planner">Open the interview planner</a>}
         <a href="/study-guides">All study guides</a>
         {company && <a href={'/company/' + company}>Open company practice pack</a>}
         {guide && (

@@ -1,4 +1,5 @@
 import { examples } from './src/learn/examples.js'
+import { planOptions, mockLabel, deadlineHint } from './src/prep/planOptions.js'
 import { createHash } from 'node:crypto'
 import { brand, startingPoints } from './src/search.js'
 import { companyGuides, topicGuides } from './src/learn/paths.js'
@@ -47,7 +48,6 @@ function structuredData(path, title) {
   const home = {
     '@type': 'WebSite',
     name: brand,
-    alternateName: 'InterviewPlanner',
     url: base + '/',
   }
   const trail = [['/', brand]]
@@ -76,6 +76,24 @@ function content(path) {
   if (!id && Object.hasOwn(examples, type)) {
     const [heading, body, ...related] = examples[type]
     return (
+      (type === 'interview-planner'
+        ? '<section><h2>Plan length</h2><ul>' +
+          planOptions
+            .map(
+              ({ days, mocks, tip }) =>
+                '<li><strong>' +
+                days +
+                ' days · ' +
+                esc(mockLabel(mocks)) +
+                '</strong><p>' +
+                esc(tip) +
+                '</p></li>',
+            )
+            .join('') +
+          '</ul><p>' +
+          esc(deadlineHint) +
+          '</p></section>'
+        : '') +
       '<aside class="sheet"><h2>' +
       esc(heading) +
       '</h2><p>' +
@@ -113,6 +131,7 @@ function content(path) {
       (topic
         ? '<a href="/interview-questions/' + topic + '">More questions on this topic</a> '
         : '') +
+      (guides[type] ? '<a href="/interview-planner">Open the interview planner</a> ' : '') +
       '<a href="/study-guides">Study guides</a>'
     )
   }
@@ -212,6 +231,7 @@ function content(path) {
     const items = questions.filter((q) => !id || q.skill === id)
     return (
       related +
+      ' <a href="/interview-planner">Interview planner</a> ' +
       (id === 'sql'
         ? '<a href="/sql-lab">Run SQL challenges</a>'
         : id === 'python'
@@ -228,7 +248,7 @@ function content(path) {
   return '<ul>' + links.map(link).join('') + '</ul>'
 }
 for (const [path, [title, description]] of Object.entries(pages)) {
-  const name = esc(path === '/' ? brand + ' | ' + title : title + ' | ' + brand)
+  const name = esc(title + ' | ' + brand)
   const meta =
     (preview || !indexable(path) ? '<meta name="robots" content="noindex">' : '') +
     (path === '/' && google

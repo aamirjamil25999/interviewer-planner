@@ -122,8 +122,8 @@ export const pages = {
     'Compare your resume with a job description, review project bullets and practise interview questions about missing skills.',
   ],
   '/interview-planner': [
-    'Interview planner for daily preparation',
-    'Build a daily routine around your target role, interview date and recent practice.',
+    'Interview planner for freshers',
+    'Build a free 7, 15 or 30-day interview preparation plan. Choose a role, practise one question at a time and track your mock interviews.',
   ],
   '/coding-practice': [
     'Coding playground',

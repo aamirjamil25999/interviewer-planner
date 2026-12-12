@@ -89,6 +89,7 @@ export function Library({ topic }) {
     <>
       <div className="bar">
         {topic && <a href="/interview-questions">All topics</a>}
+        <a href="/interview-planner">Interview planner</a>
         {topics.map((t) => (
           <a
             className={topic === t.id ? 'selected' : ''}
