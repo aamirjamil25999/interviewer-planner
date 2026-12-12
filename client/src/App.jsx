@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createInterview, currentUser, logout } from './api'
 import { loadSetup, rememberOpenInterview } from './setupStore'
+import ThemePicker from './ThemePicker'
 import Admin from './screens/Admin'
 import Auth from './screens/Auth'
 import { Navigation, Hub, route } from './prep/Hub'
@@ -173,6 +174,7 @@ export default function App() {
             <small>Practice, then see the score</small>
           </span>
         </button>
+        <ThemePicker />
         {user ? (
           <div className="account">
             <span>{user.name}</span>
