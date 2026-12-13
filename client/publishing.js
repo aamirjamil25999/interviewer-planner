@@ -39,6 +39,13 @@ export function indexable(path) {
   return (
     ![
       '/admin',
+      '/public-passport',
+      '/placement-passport',
+      '/college-league',
+      '/peer-review',
+      '/code-battle',
+      '/plans',
+      '/ambassadors',
       '/account-security',
       '/student-hub',
       '/weekly-report',

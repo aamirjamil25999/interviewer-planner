@@ -83,7 +83,9 @@ async function initialize() {
     const { PGlite } = await import('@electric-sql/pglite')
     memory = await PGlite.create()
   }
-  const schema = await one("SELECT to_regclass('account_links') AS installed, to_regclass('prep_contest') AS contest")
+  const schema = await one(`SELECT to_regclass('account_links') AS installed,
+    to_regclass('prep_contest') AS contest, to_regclass('academy_progress') AS academy,
+    to_regclass('academy_scores') AS academy_scores`)
   if (!schema.installed) await q(`
   CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
@@ -219,6 +221,22 @@ async function initialize() {
       week_start TEXT NOT NULL,
       score SMALLINT NOT NULL CHECK(score BETWEEN 0 AND 100)
     )`)
+  // A private sync never publishes a score. Sharing creates an independent
+  // snapshot scoped to the current membership, cleared on leaving the group.
+  if (!schema.academy || !schema.academy_scores) await withTx(async query => {
+    await query('SELECT pg_advisory_xact_lock(7572463)')
+    await query(`
+    CREATE TABLE IF NOT EXISTS academy_progress (
+      member TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      history JSONB NOT NULL DEFAULT '{}',
+      score SMALLINT NOT NULL DEFAULT 0 CHECK(score BETWEEN 0 AND 1055)
+    )`)
+    await query(`CREATE TABLE IF NOT EXISTS academy_scores (
+      member TEXT PRIMARY KEY REFERENCES prep_members(member) ON DELETE CASCADE,
+      alias TEXT NOT NULL,
+      score SMALLINT NOT NULL CHECK(score BETWEEN 1 AND 1055)
+    )`)
+  })
 }
 
 export async function recentTemplateIds(userId) {

@@ -39,6 +39,9 @@ import {
   ChartNoAxesColumn,
 } from 'lucide-react'
 import { books, byId, doneCount, href, total, lessonId, tracks, languageNames } from './books.mjs'
+import {read} from './academy/progress.mjs'
+import {courseTotal} from './academy/tracks.mjs'
+import { Ribbon, matchingLessons, LessonResults } from './academy/Ribbon'
 
 // Binding colour, height, width, ink, and the small stamped mark on the spine.
 const binding = [
@@ -102,6 +105,7 @@ function PathCard({ track }) {
 }
 
 function ReadingNow({ info, nextChapter }) {
+  const [solved] = useState(() => Object.keys(read().solved).length)
   const count = books.reduce((n, b) => n + doneCount(b, info), 0)
   const current = byId[info.last?.split(':')[0]]
   const next = current ? nextChapter(current, info) : -1
@@ -110,14 +114,14 @@ function ReadingNow({ info, nextChapter }) {
       <a
         href="#/progress"
         className="lib-total"
-        aria-label={'My progress, ' + count + ' of ' + total + ' chapters completed'}
+        aria-label={'My progress, ' + solved + ' questions solved and ' + count + ' of ' + total + ' labs completed'}
       >
-        <span className="dial" style={{ '--done': (count / total) * 100 + '%' }}>
+        <span className="dial" style={{ '--done': ((count+solved) / (total+courseTotal)) * 100 + '%' }}>
           <ChartNoAxesColumn size={19} />
         </span>
         <span>
           <strong>
-            {count} of {total} chapters
+            {solved} solved · {amount(count, 'lab')}
           </strong>
           <small>
             My progress <ArrowUpRight size={14} />
@@ -397,6 +401,7 @@ export function Library({ info, patch, edit, filters, group, reset, Grid, Cover,
   const { q, section, lang, pinned } = filters
   const view = info.shelfView === 'list' ? 'list' : 'shelves'
   const active = q.trim() || lang !== 'all' || section !== 'all' || pinned
+  const matches = matchingLessons(filters)
   const visible = shelves
     .map((block) => ({ block, items: group.filter((b) => b.section === block[0]) }))
     .filter((s) => s.items.length > 0)
@@ -409,6 +414,7 @@ export function Library({ info, patch, edit, filters, group, reset, Grid, Cover,
         ))}
         <ReadingNow info={info} nextChapter={nextChapter} />
       </div>
+      <Ribbon />
       <div className="lib-tools">
         <label className="search">
           <Search size={18} />
@@ -469,8 +475,9 @@ export function Library({ info, patch, edit, filters, group, reset, Grid, Cover,
           </button>
         )}
       </div>
+      <LessonResults items={matches} />
       <ChapterMatches group={group} term={q.trim().toLowerCase()} />
-      {!group.length ? (
+      {!group.length && matches.length ? null : !group.length ? (
         <div className="empty">
           {pinned ? <Bookmark size={26} /> : <Search size={26} />}
           <h2>

@@ -1,0 +1,216 @@
+.cl-zone,
+.cl-stack {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-width: 0;
+}
+.cl-zone {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.cl-stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cl-zone .la-card {
+  min-width: 0;
+}
+.cl-zone .la-card > :first-child {
+  margin-top: 0;
+}
+.cl-zone .la-card > :last-child {
+  margin-bottom: 0;
+}
+.cl-zone .la-card > :is(.la-row, progress, summary, button, details, small, label, .cl-tools, .cl-link) {
+  margin-top: 14px;
+}
+.cl-zone .cl-link,
+.cl-status,
+.cl-tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.cl-tools {
+  justify-content: space-between;
+}
+.cl-tools :is(h2, h3) {
+  margin-block: 0;
+}
+.cl-zone a.cl-link,
+.cl-zone .cl-caption,
+.cl-scores strong,
+.cl-status strong,
+.cl-zone .cl-own {
+  color: var(--accent);
+  font-weight: 735;
+}
+.cl-zone .cl-caption {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.cl-zone .cl-link {
+  width: fit-content;
+  text-decoration: none;
+  font-size: 14px;
+}
+.cl-zone a.cl-link:hover {
+  text-decoration: underline;
+}
+.cl-status {
+  font-size: 14px;
+  gap: 12px 21px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+.cl-welcome {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 9%, transparent), transparent);
+}
+.cl-zone .cl-welcome h2 {
+  margin: 0 0 6px;
+}
+.cl-zone .cl-welcome p {
+  margin: 0;
+}
+.cl-zone .cl-medal {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.cl-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.cl-zone :is(small, code) {
+  display: block;
+  line-height: 1.55;
+  color: var(--dim);
+}
+.cl-zone .la-card blockquote {
+  margin: 18px 0;
+  padding: 5px 0 5px 17px;
+  border-left: 3px solid var(--accent);
+  line-height: 1.65;
+}
+.cl-zone code {
+  margin: 7px 0;
+}
+.cl-zone .la-card :is(select, textarea, input:not([type='radio'], [type='checkbox'])) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 7px;
+}
+.cl-zone .la-card textarea {
+  font:
+    14px/1.65 ui-monospace,
+    monospace;
+  tab-size: 2;
+  resize: vertical;
+  margin-top: 13px;
+}
+.cl-zone .la-card select {
+  white-space: normal;
+  text-overflow: ellipsis;
+  line-height: 1.5;
+}
+.cl-zone .la-card label {
+  display: block;
+}
+.cl-zone .la-card fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 20px 0;
+}
+.cl-zone .la-card legend {
+  padding: 0 0 7px;
+  font-weight: 730;
+}
+.cl-zone .la-card .cl-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  cursor: pointer;
+  font-weight: 510;
+  line-height: 1.5;
+  border: 1px solid var(--line);
+  padding: 11px;
+  border-radius: 10px;
+  margin-bottom: 7px;
+}
+.cl-zone .la-card .cl-option:has(:checked),
+.cl-zone button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.cl-zone .la-card .cl-option input {
+  padding: 0;
+  width: 17px;
+  min-width: 17px;
+  min-height: 17px;
+  height: 17px;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+.cl-zone progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
+.cl-zone ol,
+.cl-zone ul {
+  padding-left: 22px;
+}
+.cl-zone li {
+  margin-block: 10px;
+  line-height: 1.55;
+}
+.cl-zone .cl-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 15px;
+}
+.cl-zone .cl-scores > div {
+  border-radius: 14px;
+  padding: 17px;
+  background: color-mix(in srgb, var(--dim) 7%, transparent);
+}
+.cl-zone .cl-scores strong {
+  display: block;
+  font-size: clamp(19px, 2vw, 28px);
+}
+@media (max-width: 800px) {
+  .cl-welcome,
+  .cl-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  .cl-zone .cl-medal {
+    display: none;
+  }
+  .cl-welcome .la-btn {
+    justify-self: start;
+  }
+  .cl-tools label {
+    width: 100%;
+  }
+  .cl-zone .la-card select {
+    font-size: 16px;
+  }
+}

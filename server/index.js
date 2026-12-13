@@ -1,6 +1,10 @@
 import { libraryRoutes } from './library.js'
 import { hosted } from './runtime.js'
 import { accountRoutes } from './account.js'
+import { pilotRoutes } from './pilots.js'
+import { leagueRoutes } from './league.js'
+import { passportRoutes } from './passport.js'
+import { academyRoutes } from './academy.js'
 import { publicInterview, averageScore } from './interviewView.js'
 import { loadEnv } from './env.js'
 import { community } from './community.js'
@@ -126,7 +130,7 @@ async function requireUser(req, res) {
 app.use('/api', (req, res, next) => {
   if (
     ['/health', '/meta', '/cv', '/auth/settings'].includes(req.path) ||
-    (req.path === '/auth/me' && !readToken(req))
+    (req.method === 'GET' && ['/auth/me', '/academy', '/passport', '/league', '/battle', '/pilots', '/admin/pilots'].includes(req.path) && !readToken(req))
   )
     return next()
   if (temporary && req.path === '/activity') return next()
@@ -134,6 +138,10 @@ app.use('/api', (req, res, next) => {
 })
 libraryRoutes(api, { requireUser, publicUser })
 accountRoutes(api, { requireUser, clearSession })
+academyRoutes(api, { currentUser, requireUser })
+leagueRoutes(api, { currentUser, requireUser })
+passportRoutes(api, { currentUser, requireUser })
+pilotRoutes(api, {requireUser,publicUser})
 community(app, { q, one, many, requireUser, publicUser, temporary })
 
 api.get('/api/health', (_req, res) => {

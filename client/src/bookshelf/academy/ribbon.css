@@ -1,0 +1,139 @@
+.ac-ribbon,
+.ac-results {
+  margin: 24px 0 0;
+  font: 620 14px/1.5 var(--hp-font);
+}
+.ac-line,
+.ac-quick,
+.ac-line a,
+.ac-results a,
+.ac-quick a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ac-line {
+  flex-wrap: wrap;
+  gap: 12px 26px;
+}
+.ac-line a {
+  color: var(--dim);
+}
+.ac-line a:first-child {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-weight: 750;
+  margin-right: auto;
+}
+.ac-line a:first-child small {
+  font-size: 13px;
+  letter-spacing: 0;
+  margin-left: 5px;
+  color: var(--accent);
+  font-weight: 640;
+}
+.ac-line svg {
+  color: var(--accent);
+}
+.ac-line a:hover,
+.ac-results a:hover {
+  color: var(--accent);
+}
+.ac-quick {
+  overflow: auto;
+  padding: 14px 0 6px;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.ac-quick a {
+  white-space: nowrap;
+  padding: 5px 8px 5px 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  gap: 5px;
+}
+.ac-quick a:hover {
+  border-color: var(--paper);
+}
+.ac-quick i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 25px;
+  background: var(--paper);
+  color: #1c1921;
+  font: 800 11px/1 var(--hp-font);
+  border-radius: 5px;
+}
+.ac-results a {
+  display: inline-flex;
+  margin: 9px 12px 0 0;
+  font-size: 14px;
+}
+.ac-results h2 {
+  font: 700 17px/1.4 var(--hp-font);
+}
+.ac-ribbon + .lib-tools {
+  margin-top: 16px;
+}
+@media (min-width: 761px) {
+  .ac-quick {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 760px) {
+  .ac-line {
+    gap: 9px 15px;
+  }
+  .ac-line a {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .ac-line a:first-child {
+    width: 100%;
+  }
+  .ac-quick {
+    margin-right: calc(-1 * var(--pad));
+    padding-right: var(--pad);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .course .overview .lib-jacket {
+    transform-origin: left center;
+    animation: ac-open 0.38s ease-out;
+  }
+  @keyframes ac-open {
+    from {
+      transform: perspective(740px) rotateY(68deg);
+    }
+    to {
+      transform: perspective(740px) rotateY(0);
+    }
+  }
+}
+
+.ac-related {
+  margin-top: 20px;
+  padding: 20px 0;
+  border-block: 1px solid var(--line);
+}
+.ac-related h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+.ac-related a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  gap: 8px;
+  font: 625 15px/1.5 var(--hp-font);
+  color: var(--accent);
+}
+.ac-related a:hover {
+  text-decoration: underline;
+}

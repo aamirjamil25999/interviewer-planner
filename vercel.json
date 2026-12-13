@@ -3,6 +3,7 @@
   "outputDirectory": "client/dist",
   "framework": null,
   "rewrites": [
+    { "source": "/u/:alias", "destination": "/public-passport" },
     {
       "source": "/api/(.*)",
       "destination": "/api"
@@ -31,7 +32,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-lxzCxnSwCN43Cni2Qb+DUa5SpC/bnEMe6w8jEUJAM6w=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'"
+          "value": "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-O8mShWkJFpNnSVb9Yt8EBnaFKWamG4MlUySv2nBZX1Q=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'"
         }
       ]
     },

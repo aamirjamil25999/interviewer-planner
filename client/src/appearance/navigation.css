@@ -1,0 +1,81 @@
+/* Only replace the reading view if the pre-paint script succeeded. React
+   removes both siblings together. A failed import removes just the first. */
+:root[data-theme]:not([data-entry-failed]) #route-opening {
+  display: block;
+  min-height: 100svh;
+}
+:root[data-theme]:not([data-entry-failed]) #route-opening + main.wrap {
+  display: none;
+}
+#route-opening .brand {
+  color: var(--ink);
+  text-decoration: none;
+}
+.opening-status {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin: clamp(90px, 24vh, 260px) auto 0;
+  font: 580 14px/1.5 var(--hp-font);
+  color: var(--dim, var(--muted));
+}
+.opening-status > span {
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  height: 36px;
+}
+.opening-status i {
+  width: 8px;
+  height: 26px;
+  border-radius: 2px;
+  background: #a68afa;
+  transform-origin: bottom;
+}
+.opening-status i:nth-child(2) {
+  height: 34px;
+  background: #ffbf62;
+}
+.opening-status i:nth-child(3) {
+  height: 29px;
+  background: #36cba6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A cached route need not flash a spinner. Never wait to display the app. */
+  .opening-status {
+    animation: show-status 120ms 180ms both;
+  }
+  .opening-status i {
+    animation: book-lift 1s 300ms ease-in-out infinite;
+  }
+  .opening-status i:nth-child(2) { animation-delay: 410ms }
+  .opening-status i:nth-child(3) { animation-delay: 520ms }
+  :is(.planner-links, .siteHeader nav) > a {
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 1.5px no-repeat;
+    transition: background-size 160ms ease, color 160ms ease;
+  }
+  :is(.planner-links, .siteHeader nav) > a:is(:hover, :focus-visible) {
+    background-size: 100% 1.5px;
+  }
+  :is(.planner-header, .siteHeader) .brand > span:first-child,
+  .hp-start svg {
+    transition: transform 160ms ease;
+  }
+  :is(.planner-header, .siteHeader) .brand:is(:hover, :focus-visible) > span:first-child {
+    transform: rotate(-6deg);
+  }
+  .hp-start:is(:hover, :focus-visible) svg {
+    transform: translateX(3px);
+  }
+  .hp .hp-place:active span {
+    transform: translateY(-50%) scale(0.97);
+  }
+}
+@keyframes show-status {
+  from { opacity: 0 }
+  to { opacity: 1 }
+}
+@keyframes book-lift {
+  0%, 55%, 100% { transform: translateY(0) }
+  28% { transform: translateY(-6px) }
+}

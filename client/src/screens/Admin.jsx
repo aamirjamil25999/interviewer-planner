@@ -1,3 +1,4 @@
+import PilotInbox from '../launch/PilotInbox'
 import PracticeActivity from './PracticeActivity'
 import Studio from '../studio/Studio'
 import {Moderation} from '../prep/Community'
@@ -39,6 +40,7 @@ export default function Admin({ onBack }) {
   return (
     <main className="wrap">
       <Studio/>
+      {totals && <PilotInbox/>}
       <section className="panel">
         <div className="panel-head">
           <h2>Users</h2>

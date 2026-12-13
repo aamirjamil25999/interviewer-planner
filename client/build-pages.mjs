@@ -7,6 +7,7 @@ import { workbooks, resumes } from './src/student/downloads.js'
 import { examples } from './src/learn/examples.js'
 import { planOptions, mockLabel, deadlineHint } from './src/prep/planOptions.js'
 import { createHash } from 'node:crypto'
+import { entryView } from './entry-view.mjs'
 import { brand, startingPoints } from './src/search.js'
 import { companyGuides, topicGuides } from './src/learn/paths.js'
 import { drills } from './src/learn/drills.js'
@@ -20,15 +21,34 @@ import { workshops, starFields, letterFields, tasks } from './src/learn/workshop
 import { tools, formulas } from './src/learn/tools.js'
 import { books, href, languageNames, sections, total } from './src/bookshelf/books.mjs'
 import { questions as interviewDrills } from './src/bookshelf/interview.mjs'
+import { chapters, index } from './src/bookshelf/academy/catalog.mjs'
+import { chapterUrl, exerciseUrl, keyOf, paths, titleOf } from './src/bookshelf/academy/tracks.mjs'
+import { seed } from './src/bookshelf/sql.mjs'
+import { launchPages } from './src/launch/content.mjs'
+import { launchSlugs } from './src/launch/routes.mjs'
+for (const slug of launchSlugs) {
+  const entry = launchPages[slug]
+  if (!entry?.intro || !entry.title || pages['/'+slug]) throw Error('Invalid studio entry '+slug)
+  pages['/'+slug]=[entry.title,entry.intro]
+}
 const { base, preview, client, adsTxt, google } = publishing(process.env)
 Object.assign(pages, guidePages)
 for (const [key, entry] of Object.entries(tools)) pages['/' + key] = entry
 pages['/learn'] = [
-  'Free coding courses in JavaScript, Python and SQL',
-  `Explore ${books.length} free coding courses and solve ${total} exercises in your browser. Practise explaining your approach in English or Hinglish.`,
+  'Free coding courses and interview practice',
+  `Explore ${chapters.length} lessons across ${Object.keys(paths).length} tracks. Study worked examples, try practice questions and explain your approach in English or Hinglish.`,
 ]
+const lessons = new Map()
+for (const chapter of chapters) {
+  const path = chapterUrl(chapter)
+  if (!/^\/learn\/[a-z0-9-]+\/[a-z0-9-]+$/.test(path) || Object.hasOwn(pages, path))
+    throw new Error('Invalid or duplicate chapter URL ' + path)
+  lessons.set(path, chapter)
+  pages[path] = [titleOf(chapter.track) + ' · ' + chapter.title, chapter.concept]
+}
 if (adsTxt) await writeFile('dist/ads.txt', adsTxt)
 const template = await readFile('dist/index.html', 'utf8')
+const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'))
 const esc = (s) =>
   String(s)
     .replaceAll('&', '&amp;')
@@ -69,6 +89,7 @@ function structuredData(path, title) {
     url: base + '/',
   }
   const trail = [['/', brand]]
+  if (lessons.has(path)) trail.push(['/learn', 'Coding bookshelf'])
   if (guides[path.slice(1)]) trail.push(['/study-guides', 'Study guides'])
   if (path.startsWith('/interview-questions/'))
     trail.push(['/interview-questions', 'Interview questions'])
@@ -101,6 +122,36 @@ function sourceLinks(links) {
     '</ul>'
   )
 }
+function lessonDirectory() {
+  return Object.keys(paths).map((track) => {
+    const list = index.filter((item) => item.track === track)
+    return `<section><h3>${esc(titleOf(track))}</h3><ol>${list.map((item) =>
+      `<li><a href="${chapterUrl(item)}">${esc(item.title)}</a></li>`,
+    ).join('')}</ol></section>`
+  }).join('')
+}
+
+function lessonPage(chapter) {
+  const { track, hi, example, output, pitfall, interview, model } = chapter
+  const siblings = index.filter((item) => item.track === track)
+  const n = siblings.findIndex((item) => item.slug === chapter.slug)
+  const adjacent = [siblings[n - 1], siblings[n + 1]].filter(Boolean)
+  const study = exerciseUrl(keyOf(chapter))
+  const snippet = (text) => `<pre style="white-space:pre-wrap"><code>${esc(text)}</code></pre>`
+  return `<article>
+    <h2>Hinglish</h2><p lang="hi-Latn">${esc(hi)}</p>
+    <h2>Worked example</h2>
+    ${track === 'sql' ? '<details><summary>Sample tables and data</summary>' + snippet(seed.trim()) + '</details>' : ''}
+    ${snippet(example)}<h3>Expected result</h3>${snippet(output)}
+    <h2>Common mistake</h2><p>${esc(pitfall)}</p>
+    <h2>Interview practice</h2><p>${esc(interview)}</p>
+    <details><summary>Compare your answer</summary><p>${esc(model)}</p></details>
+    <p><a href="${study}/1">Start ${chapter.questions.length} practice questions</a> · <a href="${study}/talk">Mini interview</a></p>
+    <noscript>Enable JavaScript for interactive exercises and progress tracking.</noscript>
+    <h2>More in ${esc(titleOf(track))}</h2><ul>${adjacent.map((item) => link(chapterUrl(item))).join('')}</ul>
+  </article>`
+}
+
 function bookshelf() {
   const shelves = sections.map(([id, heading, description]) => {
     const items = books
@@ -120,11 +171,19 @@ function bookshelf() {
   })
   return `<p>Choose a book or follow a <a href="#/paths">learning path</a>. Run the examples, check your solution and try one of the <a href="#/drills">${Object.keys(interviewDrills).length} interview drills</a>. This browser saves your progress on this device.</p>
     <noscript>Enable JavaScript to run code and save progress. You can still read the course outlines and interview questions here.</noscript>
+    <h2>Lessons by subject</h2>${lessonDirectory()}
+    <h2>Bookshelf</h2><p>${books.length} free coding courses · ${total} exercises in JavaScript, Python and SQL</p>
     ${shelves.join('')}`
 }
 function content(path) {
+  if (Object.hasOwn(launchPages,path.slice(1))) {
+    const item=launchPages[path.slice(1)]
+    return '<h2>How to practise</h2><p>'+esc(item.lesson)+'</p><h2>Example</h2><pre>'+esc(item.example)+'</pre><p>'+esc(item.tip)+'</p>'+
+      (path==='/placement-studio'?'<ul>'+launchSlugs.filter(s=>s!=='placement-studio'&&s!=='public-passport').map(s=>link('/'+s)).join('')+'</ul>':'<a href="/placement-studio">Explore placement tools</a>')
+  }
   const [, type, id] = path.split('/')
   if (path === '/learn') return bookshelf()
+  if (lessons.has(path)) return lessonPage(lessons.get(path))
   if (path === '/six-month-placement-plan')
     return (
       '<h2>Full placement syllabus</h2>' +
@@ -484,7 +543,7 @@ function content(path) {
 for (const [path, [title, description]] of Object.entries(pages)) {
   const name = esc(title + ' | ' + brand)
   const nav =
-    '<nav aria-label="Main"><a href="/">InterviewPlanner.top</a>' +
+    '<nav aria-label="Main"><a href="/">InterviewPlanner.top</a> · <a href="/placement-studio">Placement studio</a>' +
     (path === '/learn' ? '' : ' · <a href="/learn">Coding bookshelf</a>') +
     '</nav>'
   const meta =
@@ -517,12 +576,14 @@ for (const [path, [title, description]] of Object.entries(pages)) {
         path +
         '">'
       : '')
+  const { links, opening } = entryView(manifest, path)
   const html = template
+    .replace('</head>', () => links + '</head>')
     .replace('<title>InterviewPlanner.top</title>', () => meta)
     .replace(
       '<div id="root"></div>',
       () =>
-        '<div id="root"><main class="wrap">' +
+        '<div id="root">' + opening + '<main class="wrap">' +
         nav +
         '<h1>' +
         esc(title) +

@@ -16,6 +16,18 @@
   external_node_modules = ["@electric-sql/pglite", "pg", "unpdf", "nodemailer", "express", "serverless-http"]
 
 [[redirects]]
+  from = "/u/:alias"
+  to = "/public-passport.html"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/u/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "private, no-store"
+
+[[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/api/:splat"
   status = 200

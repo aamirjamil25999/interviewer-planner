@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import { download } from '../student/student'
 const names = {
+  studio_view: 'Placement studio opens',
+  studio_referral: 'Visits via a challenge invitation',
+  sprint_plan: 'Personalised plans created',
+  simulation_finished: 'Company simulations completed',
+  skill_track_done: 'Practice tracks reviewed',
+  interest_view: 'Plan enquiry page opens',
+  challenge_shared: 'Invitation links copied',
   practice_view: 'Practice pages opened',
   answer_checked: 'Initial answer checks',
   retry_checked: 'Answers checked again',

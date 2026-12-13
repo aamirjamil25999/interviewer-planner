@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { createInterview, getInterview, getProgress, listInterviews } from '../api'
 import { LEVELS, ROUNDS, SKILL_LABELS } from '../meta'
 import { startingPoints } from '../search'
@@ -165,9 +165,9 @@ export default function Home({ booting, user, onStart, onEditProfile, onOpen, on
       })
   }, [user?.id])
 
-  useEffect(()=>{
-    if(location.hash==='#practice')document.getElementById('practice')?.scrollIntoView()
-  },[])
+  useLayoutEffect(() => {
+    if (location.hash === '#practice') document.getElementById('practice')?.scrollIntoView()
+  }, [])
   const focusSkills=round==='technical' && Object.hasOwn(SKILL_LABELS,focus) && !['screen','behavioral'].includes(focus)?[focus]:undefined
   async function start() {
     setBusy(true)
