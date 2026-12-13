@@ -31,7 +31,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-9RxbYOrq9wM0m8CxRuqtMxvX6k+E9kJk5z3QhFEcoc8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'"
+          "value": "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-lxzCxnSwCN43Cni2Qb+DUa5SpC/bnEMe6w8jEUJAM6w=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'"
         }
       ]
     },

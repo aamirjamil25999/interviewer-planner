@@ -30,9 +30,14 @@ test('an explicit theme overrides device appearance before React loads', () => {
   assert.equal(firstPaint('dark', false).theme, 'dark')
 })
 
-test('new users and unavailable or invalid settings follow the device', () => {
-  for (const saved of [null, 'system', 'invalid', new Error('storage blocked')]) {
+test('explicit system, unavailable or invalid settings follow the device', () => {
+  for (const saved of ['system', 'invalid', new Error('storage blocked')]) {
     assert.deepEqual(firstPaint(saved, false), { preference: 'system', theme: 'light' })
     assert.deepEqual(firstPaint(saved, true), { preference: 'system', theme: 'dark' })
   }
+})
+
+test('the first visit uses the dark harbour palette before paint', () => {
+  for (const device of [true, false])
+    assert.deepEqual(firstPaint(null, device), { preference: 'dark', theme: 'dark' })
 })

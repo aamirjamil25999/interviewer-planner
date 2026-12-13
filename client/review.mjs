@@ -11,6 +11,7 @@ import { tools } from './src/learn/tools.js'
 import { planOptions, mockLabel } from './src/prep/planOptions.js'
 import { brand, startingPoints } from './src/search.js'
 import { pages, questions } from './src/prep/catalog.js'
+import { books, href, total } from './src/bookshelf/books.mjs'
 
 const { base, preview, adsTxt, client, google } = publishing(process.env)
 const files = await readdir('dist', { recursive: true })
@@ -19,6 +20,7 @@ const initial = gzipSync(await readFile(join('dist', entry))).length
 assert(initial < 70000, 'Review homepage bundle growth before release')
 console.log('Compressed JS entry in bytes', initial)
 const routes = new Set([
+  '/learn',
   ...Object.keys(pages),
   ...articles.map((k) => '/' + k),
   ...Object.keys(tools).map((k) => '/' + k),
@@ -66,6 +68,18 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   assert(routes.delete(route), name)
   assert(html.includes('<h1>') && html.includes('name="description"'), name)
   assert.equal(html.includes('content="noindex"'), preview || !indexable(route), name)
+  if (route === '/') assert(html.includes('href="/learn"'), 'Missing bookshelf link')
+  if (route === '/learn') {
+    assert(indexable(route) && !candidates.has('learn'))
+    assert(
+      html.includes(`${books.length} free coding courses`) && html.includes(`${total} exercises`),
+    )
+    for (const book of books) {
+      assert(html.includes('href="' + href(book) + '"'), book.title)
+      for (const [index, lesson] of book.lessons.entries())
+        assert(html.includes('href="' + href(book, index) + '"'), lesson.title)
+    }
+  }
   if (route === '/' || route === '/interview-planner') {
     assert.match(html, /<title>[^<]*interview planner\b/i)
     assert.match(html, /<h1>[^<]*interview planner\b/i)

@@ -13,7 +13,8 @@
         let mode = 'system'
         try {
           const saved = localStorage.getItem('ip:theme')
-          if (saved === 'light' || saved === 'dark') mode = saved
+          if (saved === null) mode = 'dark'
+          else if (saved === 'light' || saved === 'dark') mode = saved
         } catch {}
         root.dataset.preference = mode
         root.dataset.theme = mode === 'system'
