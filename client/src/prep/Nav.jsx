@@ -1,4 +1,7 @@
+import { useRef, useEffect } from 'react'
 import {
+  Menu,
+  ChevronDown,
   ArrowUpRight,
   ArrowRight,
   CalendarDays,
@@ -27,35 +30,72 @@ const tools = [
   ['/interview-experiences', 'Experiences', MessagesSquare],
   ['/campus', 'Placement groups', UsersRound],
 ]
+const primaryLinks = [
+  ['/learn', 'Bookshelf'],
+  ['/#practice', 'Mock interview'],
+  ['/student-hub', 'Student hub'],
+]
+const practiceLinks = [
+  ['/', 'Home'],
+  ['/learn#/paths', 'Learning paths'],
+  ['/learn#/drills', 'Interview drills'],
+  ['/learn#/progress', 'Learning progress'],
+  ['/interview-questions', 'Questions'],
+  ...tools,
+  ['/daily-challenge', 'Daily challenge'],
+  ['/interview-readiness', 'Interview readiness'],
+  ['/star-answer-builder', 'STAR answer builder'],
+  ['/cover-letter-generator', 'Cover letter generator'],
+  ['/study-guides', 'Study guides'],
+  ['/cgpa-calculator', 'CGPA calculator'],
+  ['/salary-calculator', 'Salary calculator'],
+]
 export function Navigation() {
+  const menu = useRef(null)
+  useEffect(() => {
+    const close = (e) => {
+      if (!menu.current?.open) return
+      if (e.key === 'Escape') {
+        menu.current.open = false
+        menu.current.querySelector('summary').focus()
+      } else if (e.type !== 'keydown' && !menu.current.contains(e.target)) menu.current.open = false
+    }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', close)
+    document.addEventListener('focusin', close)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('keydown', close)
+      document.removeEventListener('focusin', close)
+    }
+  }, [])
+  function link([url, title]) {
+    return (
+      <a
+        key={url}
+        href={url}
+        aria-current={route === url ? 'page' : undefined}
+        onClick={() => {
+          menu.current.open = false
+        }}
+      >
+        {title}
+      </a>
+    )
+  }
   return (
-    <nav className="prepnav" aria-label="Preparation">
-      {[
-        ['/', 'Home'],
-        ['/#practice', 'Full mock'],
-        ['/student-hub', 'Student hub'],
-        ['/interview-questions', 'Questions'],
-        ...tools.slice(0, 5).map(([url, title]) => [url, title]),
-      ].map(([url, title]) => (
-        <a href={url} key={url} aria-current={url === route ? 'page' : undefined}>
-          {title}
-        </a>
-      ))}
-      <details>
-        <summary>More</summary>
-        <div>
-          {tools.map(([url, title]) => (
-            <a key={url} href={url}>
-              {title}
-            </a>
-          ))}
-          <a href="/daily-challenge">Daily challenge</a>
-          <a href="/interview-readiness">Interview readiness</a>
-          <a href="/star-answer-builder">STAR answer builder</a>
-          <a href="/cover-letter-generator">Cover letter generator</a>
-          <a href="/study-guides">Study guides</a>
-          <a href="/cgpa-calculator">CGPA calculator</a>
-          <a href="/salary-calculator">Salary calculator</a>
+    <nav className="planner-links" aria-label="Preparation">
+      {primaryLinks.map(link)}
+      <details ref={menu}>
+        <summary aria-label="Menu">
+          <Menu size={21} />
+          <span>
+            More <ChevronDown size={15} />
+          </span>
+        </summary>
+        <div className="planner-dropdown">
+          <div className="compact-links">{primaryLinks.map(link)}</div>
+          {practiceLinks.map(link)}
         </div>
       </details>
     </nav>

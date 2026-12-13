@@ -18,9 +18,15 @@ import { publishing, indexable } from './publishing.js'
 import { guidePages, guides, information } from './src/learn/guides.js'
 import { workshops, starFields, letterFields, tasks } from './src/learn/workshops.js'
 import { tools, formulas } from './src/learn/tools.js'
+import { books, href, languageNames, sections, total } from './src/bookshelf/books.mjs'
+import { questions as interviewDrills } from './src/bookshelf/interview.mjs'
 const { base, preview, client, adsTxt, google } = publishing(process.env)
 Object.assign(pages, guidePages)
 for (const [key, entry] of Object.entries(tools)) pages['/' + key] = entry
+pages['/learn'] = [
+  'Free coding courses in JavaScript, Python and SQL',
+  `Explore ${books.length} free coding courses and solve ${total} exercises in your browser. Practise explaining your approach in English or Hinglish.`,
+]
 if (adsTxt) await writeFile('dist/ads.txt', adsTxt)
 const template = await readFile('dist/index.html', 'utf8')
 const esc = (s) =>
@@ -95,8 +101,30 @@ function sourceLinks(links) {
     '</ul>'
   )
 }
+function bookshelf() {
+  const shelves = sections.map(([id, heading, description]) => {
+    const items = books
+      .filter((book) => book.section === id)
+      .map((book) => {
+        const chapters = book.lessons.map(
+          (lesson, index) =>
+            `<li><a href="${esc(href(book, index))}">${esc(lesson.title)}</a> · ${lesson.minutes} min</li>`,
+        )
+        return `<article><h3><a href="${esc(href(book))}">${esc(book.title)}</a></h3>
+        <p>${esc(languageNames[book.language])} · ${esc(book.level)}</p>
+        <p>${esc(book.description)}</p><ol>${chapters.join('')}</ol>
+        <details><summary>Interview question</summary><p>${esc(interviewDrills[book.id].en)}</p></details>
+        </article>`
+      })
+    return `<section><h2>${esc(heading)}</h2><p>${esc(description)}</p>${items.join('')}</section>`
+  })
+  return `<p>Choose a book or follow a <a href="#/paths">learning path</a>. Run the examples, check your solution and try one of the <a href="#/drills">${Object.keys(interviewDrills).length} interview drills</a>. This browser saves your progress on this device.</p>
+    <noscript>Enable JavaScript to run code and save progress. You can still read the course outlines and interview questions here.</noscript>
+    ${shelves.join('')}`
+}
 function content(path) {
   const [, type, id] = path.split('/')
+  if (path === '/learn') return bookshelf()
   if (path === '/six-month-placement-plan')
     return (
       '<h2>Full placement syllabus</h2>' +
@@ -455,6 +483,10 @@ function content(path) {
 }
 for (const [path, [title, description]] of Object.entries(pages)) {
   const name = esc(title + ' | ' + brand)
+  const nav =
+    '<nav aria-label="Main"><a href="/">InterviewPlanner.top</a>' +
+    (path === '/learn' ? '' : ' · <a href="/learn">Coding bookshelf</a>') +
+    '</nav>'
   const meta =
     (preview || !indexable(path) ? '<meta name="robots" content="noindex">' : '') +
     (path === '/' && google
@@ -490,7 +522,9 @@ for (const [path, [title, description]] of Object.entries(pages)) {
     .replace(
       '<div id="root"></div>',
       () =>
-        '<div id="root"><main class="wrap"><a href="/">InterviewPlanner.top</a><h1>' +
+        '<div id="root"><main class="wrap">' +
+        nav +
+        '<h1>' +
         esc(title) +
         '</h1><p>' +
         esc(description) +

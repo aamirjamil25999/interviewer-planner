@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createInterview, currentUser, logout } from './api'
 import { loadSetup, rememberOpenInterview } from './setupStore'
+import { CodeXml } from 'lucide-react'
 import ThemePicker from './ThemePicker'
 const Admin = lazy(() => import('./screens/Admin'))
 const Auth = lazy(() => import('./screens/Auth'))
@@ -99,6 +100,7 @@ export default function App() {
       return
     }
     setScreen('home')
+    window.scrollTo(0, 0)
     setInterviewId(null)
   }
 
@@ -191,14 +193,14 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="topbar">
-        <button className="brand" onClick={goHome} type="button">
-          <span className="brand-mark">I</span>
-          <span>
-            InterviewPlanner.top
-            <small>Practice, then see the score</small>
+      <header className="topbar planner-header">
+        <button className="brand" aria-label="InterviewPlanner home" onClick={goHome} type="button">
+          <span className="brand-mark">
+            <CodeXml size={24} />
           </span>
+          <span>InterviewPlanner</span>
         </button>
+        {['home', 'tools'].includes(screen) && <Navigation />}
         <ThemePicker />
         {user ? (
           <div className="account">
@@ -226,7 +228,6 @@ export default function App() {
           </div>
         )}
       </header>
-      {['home', 'tools'].includes(screen) && <Navigation />}
       {__PREVIEW__ && (
         <aside className="preview-note">
           Preview · Guest mocks stay in this tab. Use sample accounts as server data may reset.
@@ -328,6 +329,7 @@ export default function App() {
       {['home', 'tools'].includes(screen) && (
         <footer className="siteLinks">
           <strong>InterviewPlanner.top</strong>
+          <a href="/learn">Bookshelf</a>
           {__NETLIFY__ && <a href="/library">Interview library</a>}
           <a href="/study-guides">Study guides</a>
           <a href="/about">About</a>

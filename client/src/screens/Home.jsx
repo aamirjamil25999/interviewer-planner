@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createInterview, getInterview, getProgress, listInterviews } from '../api'
 import { LEVELS, ROUNDS, SKILL_LABELS } from '../meta'
 import { startingPoints } from '../search'
+import { HarbourIntro, HarbourExercises } from './Harbour'
 import {Welcome} from '../prep/Nav'
 import {ROLES as roleOptions} from '../../../server/roles.js'
 import {companies,tracks} from '../prep/options'
@@ -262,6 +263,7 @@ export default function Home({ booting, user, onStart, onEditProfile, onOpen, on
           </button>
         </section>
       )}
+      <HarbourIntro/>
       <Welcome/>
       <section className="start-card" id="practice">
         <p className="eyebrow">Full mock {focusSkills?'· '+SKILL_LABELS[focus]:skills?'· '+track:''}</p>
@@ -440,6 +442,7 @@ export default function Home({ booting, user, onStart, onEditProfile, onOpen, on
         </div>
       </section>
 
+      <HarbourExercises/>
       <details className="how-block" id="how">
         <summary>How it works</summary>
         <div className="how-body">

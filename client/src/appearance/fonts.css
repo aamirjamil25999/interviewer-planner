@@ -1,0 +1,27 @@
+@font-face {
+  font-family: Manrope;
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./manrope-latin-wght-normal.woff2') format('woff2');
+}
+:root {
+  --hp-font: Manrope, Outfit, system-ui, sans-serif;
+  --hp-gold: #ffd397;
+}
+
+/* Keep the pre-rendered reading view legible until its interactive route is ready. */
+:root[data-theme='dark'] body:has(#root > main.wrap:only-child) {
+  background: #0c0d10;
+  color: #faf9f7;
+}
+#root > main.wrap:only-child {
+  font: 500 16px/1.6 var(--hp-font);
+  margin: auto;
+  width: min(92%, 1090px);
+  overflow-wrap: anywhere;
+}
+#root > main.wrap:only-child a {
+  color: inherit;
+  text-underline-offset: 4px;
+}

@@ -28,7 +28,7 @@ export default function ThemePicker() {
     function sync(event) {
       if (event.key !== 'ip:theme' && event.key !== null) return
       const next = options.find((item) => item.value === event.newValue)
-      setMode(next?.value || 'system')
+      setMode(event.newValue === null ? 'dark' : next?.value || 'system')
     }
     window.addEventListener('storage', sync)
     return () => window.removeEventListener('storage', sync)

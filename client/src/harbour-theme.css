@@ -1,0 +1,294 @@
+/* The printable views keep the paper palette in styles.css. */
+@media screen {
+  :root {
+    --ui-font: Manrope, Outfit, system-ui, sans-serif;
+    --ink: #151820;
+    --copy: #343945;
+    --muted: #555b69;
+    --paper: #f9f8f5;
+    --card: #fff;
+    --soft: #f6f5f2;
+    --field: #fff;
+    --field-border: #87878e;
+    --line: #e2dfd9;
+    --secondary: #efede9;
+    --on-secondary: #272932;
+    --track: #dedbd5;
+    --glow-warm: #ffba5a31;
+    --glow-cool: #9983f51c;
+    --hero: #1b1b22;
+    --gold: #ffd397;
+    --on-gold: #271a0f;
+    --tint: #faebd7;
+    /* These names are shared with the existing practice, tools and reporting views. */
+    --green: #934509;
+    --green-deep: #763704;
+    --on-primary: #fff;
+    --clay: #9f4707;
+    --good: #137353;
+    --shadow: 0 12px 38px #3528170b;
+    font-family: var(--ui-font);
+    background:
+      radial-gradient(ellipse 40% 435px at 88% 48px, var(--glow-warm), transparent),
+      radial-gradient(ellipse 43% 480px at 9% 360px, var(--glow-cool), transparent), var(--paper);
+    accent-color: var(--green);
+  }
+
+  :root[data-theme='dark'] {
+    --ink: #faf9f7;
+    --copy: #d5d5db;
+    --muted: #b7b7c0;
+    --paper: #0c0d10;
+    --card: #15161b;
+    --soft: #1b1c21;
+    --field: #101115;
+    --field-border: #686973;
+    --line: #2c2d34;
+    --secondary: #24252c;
+    --on-secondary: #f1f0f5;
+    --track: #373942;
+    --glow-warm: #cd78271a;
+    --glow-cool: #6658b419;
+    --hero: #17181e;
+    --tint: #35291e;
+    --green: var(--gold);
+    --green-deep: #ffdaa8;
+    --on-primary: var(--on-gold);
+    --clay: #ffbd82;
+    --good: #77d9ac;
+    --error-ink: #ffc0b6;
+    --error-bg: #422326;
+    --shadow: 0 12px 38px #0002;
+  }
+
+  /* Also covers headings in the lazy-loaded student and admin screens. */
+  main.wrap :is(h1, h2, h3):not(:where(.hp *)),
+  main.demo-studio :is(h1, h2),
+  .student .studentStats strong,
+  .student .timerDigits,
+  .prep .plan-options strong,
+  .prep .bigResult,
+  .stat-row strong,
+  .score-badge strong,
+  .review-score strong,
+  .step b {
+    font-family: var(--ui-font);
+    font-weight: 720;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+
+  main.wrap h1:not(:where(.hp *)),
+  main.wrap .start-card h2 {
+    letter-spacing: -0.048em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  main.wrap .sql-task {
+    font-family: var(--ui-font);
+    font-weight: 620;
+    line-height: 1.45;
+    letter-spacing: -0.02em;
+  }
+
+  main.wrap .panel h3 {
+    letter-spacing: 0.04em;
+  }
+
+  .eyebrow {
+    font-weight: 740;
+    letter-spacing: 0.1em;
+  }
+
+  .app :is(a, button, input, select, textarea, summary):focus-visible,
+  .demo-studio :focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  .btn {
+    border-radius: 11px;
+    font-weight: 690;
+    letter-spacing: -0.012em;
+    background: var(--secondary);
+    color: var(--on-secondary);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .btn.primary:disabled,
+  .btn.primary,
+  .intro a.btn:not(.primary) {
+    color: var(--on-gold);
+    background: var(--gold);
+    box-shadow:
+      inset 0 1px #fff7,
+      inset 0 0 0 1px #f4ae573d,
+      0 2px 12px #f1ac4212;
+  }
+
+  .app .btn.primary:hover:not(:disabled),
+  .studio .btn.primary:hover:not(:disabled) {
+    background: #ffdfa9;
+    filter: none;
+  }
+
+  .text-btn {
+    font-weight: 600;
+  }
+
+  .text-btn:hover:not(:disabled) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .panel,
+  .sheet,
+  .prompt,
+  .report-card,
+  .start-card,
+  .continue-card {
+    border-radius: 18px;
+  }
+
+  main :is(input, select, textarea) {
+    min-width: 0;
+    border-radius: 11px;
+    max-width: 100%;
+  }
+
+  main :is(input, textarea)::placeholder {
+    font-weight: 450;
+  }
+
+  .app main :is(.choice, .chip) {
+    border-radius: 12px;
+    line-height: 1.45;
+  }
+
+  .choice.on strong,
+  .chip.on,
+  .stat-row strong,
+  .prep .progress-strip b {
+    color: var(--green-deep);
+  }
+
+  .app .prep .progress-strip {
+    background: var(--tint);
+    color: var(--copy);
+    border: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app .progress-strip b {
+    letter-spacing: -0.04em;
+    margin-right: 4px;
+  }
+
+  .app .prep .btn[aria-pressed='true'] {
+    background: var(--green);
+    color: var(--on-primary);
+  }
+
+  .app :is(.choice, .chip, .btn:not(.primary), .daygrid a, .plan-options label):hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px var(--green);
+  }
+
+  .app :is(.quick a, .history button, .toolgrid a, .studentStats a):hover {
+    background: var(--tint);
+  }
+
+  .app :is(.sheet, .panel, .report-card, .prompt, .start-card, .continue-card) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .app :is(.sheet, .start-card) label {
+    min-width: 0;
+  }
+
+  .app :is(.sheet, .start-card, .panel) :is(input, textarea, select):focus {
+    border-color: var(--green);
+  }
+
+  .app .code {
+    caret-color: var(--green);
+  }
+
+  .app :is(.panel, .studio) table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app :is(.panel, .studio) thead th {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .app :is(.panel, .studio) tbody tr:hover {
+    background: var(--soft);
+  }
+
+  .app .narrow:has(.auth-title) {
+    max-width: 530px;
+    padding-top: clamp(24px, 4vw, 58px);
+  }
+
+  .app .narrow .auth-title {
+    font-size: clamp(26px, 3vw, 36px);
+    max-width: none;
+    margin-bottom: 24px;
+  }
+
+  .auth-title + .sheet {
+    padding: clamp(16px, 3vw, 28px);
+    gap: 20px;
+  }
+
+  .narrow > .text-btn + .eyebrow {
+    margin-top: 28px;
+  }
+
+  .app .actions,
+  .app .panel-head,
+  .app .report-card header {
+    flex-wrap: wrap;
+  }
+
+  .app .trend {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .app .prep .code,
+  .app textarea.code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+}
+
+@media screen and (max-width: 560px) {
+  .app :is(.prompt, .panel, .report-card, .sheet) {
+    padding: 16px;
+  }
+
+  .app .actions > .btn.primary:only-child {
+    width: 100%;
+  }
+
+  .app .actions > *,
+  .app .mic-row > p {
+    min-width: 0;
+  }
+
+  .app .student-link {
+    font-size: 16px;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .app :is(.btn, .choice, .chip, .quick a, .toolgrid a, .studentStats a) {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+}

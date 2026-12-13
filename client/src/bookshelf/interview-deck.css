@@ -1,0 +1,372 @@
+.drills {
+  --drill-gap: clamp(16px, 2vw, 24px);
+  --drill-pad: clamp(20px, 2.35vw, 32px);
+  padding-block: clamp(28px, 4vw, 54px) clamp(36px, 5vw, 72px);
+}
+.drills
+  :is(
+    .drill-head,
+    .drill-picker,
+    .drill-language,
+    .drill-clock-actions,
+    .drill-save,
+    .drill-course,
+    .drill-course a,
+    summary
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.drills :is(.drill-head, .drill-save, .drill-course, summary) {
+  justify-content: space-between;
+}
+.drills .drill-head {
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.drills h1 {
+  font: inherit;
+  color: var(--ink);
+  font-size: clamp(30px, 3.3vw, 36px);
+  font-weight: 740;
+  line-height: 1.17;
+  letter-spacing: -0.035em;
+}
+.drills .drill-head p {
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.drills .drill-language {
+  gap: 3px;
+  border-radius: 10px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.drills button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  border-radius: 8px;
+  font-weight: 650;
+  font-size: 14px;
+  line-height: 1.3;
+  transition: background-color 0.14s;
+}
+.drills .drill-language button {
+  padding: 9px 15px;
+  color: var(--dim);
+}
+.drills .drill-language button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.drills .drill-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(345px, 35%);
+  gap: var(--drill-gap);
+  align-items: start;
+}
+.drills :is(.drill-sheet, .drill-timer, .drill-review) {
+  min-width: 0;
+  border-radius: 16px;
+  padding: var(--drill-pad);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.drills .drill-sheet {
+  grid-row: 1 / 3;
+  grid-column: 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.drills .drill-picker > div {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+.drills .drill-picker > div svg {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.drills :is(.drill-picker button, .drill-reset, .drill-picker select) {
+  border: 1px solid var(--line);
+  height: 42px;
+  width: 42px;
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--panel);
+}
+.drills .drill-picker select {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 610;
+  padding: 0 34px 0 13px;
+  display: block;
+  width: 100%;
+  appearance: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.drills button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+.drills
+  :is(.drill-picker button, .drill-reset, .drill-language button[aria-pressed='false']):enabled:hover {
+  background: var(--soft);
+}
+.drills .drill-question {
+  margin: clamp(20px, 2.6vw, 32px) 0 24px;
+}
+.drills .drill-caption {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.drills h2 {
+  font-family: inherit;
+  font-size: clamp(21px, 2.05vw, 26px);
+  font-weight: 670;
+  line-height: 1.42;
+  letter-spacing: -0.022em;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+  color: var(--ink);
+}
+.drills .drill-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 1;
+  font-size: 15px;
+  font-weight: 680;
+}
+.drills .drill-notes textarea {
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: 145px;
+  max-height: 440px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 440;
+  line-height: 1.6;
+  resize: vertical;
+  background: var(--bg);
+  color: var(--ink);
+}
+.drills .drill-notes textarea::placeholder {
+  color: var(--dim);
+  opacity: 0.85;
+}
+.drills :is(textarea, input):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.drills .drill-save {
+  color: var(--dim);
+  font-size: 12px;
+  margin-top: 8px;
+}
+.drills .drill-save span:last-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.drills .drill-course {
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 13px;
+}
+.drills .drill-course a {
+  color: var(--ink);
+  gap: 8px;
+  font-weight: 680;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.drills :is(.drill-course a, summary):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.drills .drill-timer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 14px 10px;
+  padding: clamp(18px, 1.9vw, 26px);
+}
+.drills .drill-timer strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-size: 35px;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.drills .drill-timer p {
+  grid-column: 1 / -1;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.drills .drill-clock-actions {
+  gap: 8px;
+}
+.drills .drill-primary {
+  background: var(--accent);
+  color: #211c13;
+  padding: 0 15px;
+  min-height: 42px;
+  white-space: nowrap;
+}
+.drills .drill-primary:hover {
+  filter: brightness(1.07);
+}
+.drills .drill-review {
+  align-self: stretch;
+  padding: clamp(18px, 1.9vw, 26px);
+}
+.drills .drill-review h2 {
+  margin: 0 0 14px;
+  font-size: 21px;
+}
+.drills .drill-review label {
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+  padding: 7px 0;
+}
+.drills .drill-review input {
+  flex: none;
+  margin: 2px 0 0;
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+  accent-color: var(--ink);
+}
+.drills .drill-review p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 12px;
+  color: var(--dim);
+}
+.drills .drill-review > p {
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 13px 15px;
+}
+.drills details {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.drills summary {
+  font-size: 14px;
+  font-weight: 680;
+  list-style: none;
+  cursor: pointer;
+}
+.drills summary::-webkit-details-marker {
+  display: none;
+}
+.drills details[open] summary svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 820px) {
+  .drills .drill-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .drills .drill-sheet {
+    grid-row: auto;
+  }
+  .drills .drill-timer {
+    grid-row: 1;
+  }
+  .drills .drill-head {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .drills .drill-timer {
+    gap: 8px;
+    padding: 14px 18px;
+  }
+  .drills .drill-timer strong {
+    font-size: 30px;
+    margin-top: 0;
+  }
+  .drills .drill-timer p {
+    font-size: 12px;
+  }
+  .drills .drill-review label {
+    padding-block: 10px;
+  }
+}
+@media (max-width: 450px) {
+  .drills {
+    --drill-gap: 14px;
+    --drill-pad: 15px;
+  }
+  .drills .drill-head p {
+    font-size: 15px;
+  }
+  .drills .drill-picker {
+    gap: 6px;
+  }
+  .drills .drill-picker select {
+    font-size: 14px;
+    padding-left: 9px;
+    padding-right: 27px;
+  }
+  .drills .drill-picker > div svg {
+    right: 7px;
+  }
+  .drills .drill-question {
+    margin: 18px 0;
+  }
+  .drills h2 {
+    font-size: 20px;
+  }
+  .drills .drill-timer {
+    padding: 13px 14px;
+  }
+  .drills .drill-caption {
+    font-size: 12px;
+  }
+  .drills .drill-primary {
+    font-size: 13px;
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .drills .drill-clock-actions {
+    gap: 6px;
+  }
+  .drills .drill-notes textarea {
+    padding: 11px 12px;
+  }
+  .drills .drill-course {
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+}
