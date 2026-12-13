@@ -6,10 +6,17 @@ import { runInNewContext } from 'node:vm'
 const html = readFileSync(new URL('../client/index.html', import.meta.url), 'utf8')
 const init = html.match(/<script>([^]*?)<\/script>/)[1]
 
-function firstPaint(saved, dark) {
+function firstPaint(saved, dark, entryFailed = false) {
   const dataset = {}
   runInNewContext(init, {
-    document: { documentElement: { dataset } },
+    document: {
+      documentElement: { dataset },
+      addEventListener(type, callback, capture) {
+        assert.equal(type, 'error')
+        assert.equal(capture, true)
+        if (entryFailed) callback({ target: { matches: (selector) => selector === 'script[type="module"]' } })
+      },
+    },
     localStorage: {
       getItem(key) {
         assert.equal(key, 'ip:theme')
@@ -28,6 +35,10 @@ function firstPaint(saved, dark) {
 test('an explicit theme overrides device appearance before React loads', () => {
   assert.equal(firstPaint('light', true).theme, 'light')
   assert.equal(firstPaint('dark', false).theme, 'dark')
+})
+
+test('a missing entry module releases the reading view without resetting the theme', () => {
+  assert.deepEqual(firstPaint('light', true, true), { preference: 'light', theme: 'light', entryFailed: '' })
 })
 
 test('explicit system, unavailable or invalid settings follow the device', () => {

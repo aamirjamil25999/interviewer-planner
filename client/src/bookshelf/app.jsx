@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
-import { useState, useRef, useLayoutEffect, useEffect } from 'react'
+import { useState, useRef, useLayoutEffect, useEffect, lazy, Suspense } from 'react'
+import { courseSearch, RelatedLessons } from './academy/Ribbon'
 import {
   BookOpen,
   ChevronRight,
@@ -49,6 +50,10 @@ function nextChapter(b, info) {
 }
 const home = '/'
 const root = '#/learn'
+const firstPage = location.pathname.replace(/\/+$/, '').startsWith('/learn/')
+  ? '#/study/' + location.pathname.slice(7).replace(/\/+$/, '') : root
+const Academy = lazy(() => import('./academy/Academy'))
+const pageIsStudy = (path) => /^#\/(courses|study|studio|mission|playground|certificate|challenge|review)(?:\/|$)/.test(path)
 const storageKey = 'interviewplanner.library.v2'
 const label = (b) => languageNames[b.language]
 const category = (b) => sections.find((x) => x[0] === b.section)[1]
@@ -74,9 +79,9 @@ function init() {
   return base
 }
 function usePath() {
-  const [path, setPath] = useState(location.hash || root)
+  const [path, setPath] = useState(location.hash || firstPage)
   useEffect(() => {
-    const update = () => setPath(location.hash || root)
+    const update = () => setPath(location.hash || firstPage)
     addEventListener('hashchange', update)
     return () => removeEventListener('hashchange', update)
   }, [])
@@ -101,7 +106,7 @@ function Progress({ info }) {
   return (
     <div className="wrap sub">
       <Back />
-      <h1>My progress</h1>
+      <h2>Original bookshelf</h2>
       <p className="desc">
         {finished} of {total} chapters complete on this device.
       </p>
@@ -125,7 +130,7 @@ function Progress({ info }) {
       ) : (
         <div className="empty">
           <BookOpen size={24} />
-          <h2>Start your first course</h2>
+          <h2>Start your first bookshelf lab</h2>
           <p>Your drafts and checked answers will appear here.</p>
           <a href={root} className="cta">
             Browse courses <ArrowRight size={16} />
@@ -157,17 +162,25 @@ function Finder({ dismiss }) {
     ['Full mock interview', 'Page', '/#practice'],
     ['Student hub', 'Page', '/student-hub'],
     ['Bookshelf · Courses', 'Page', root],
+    ['All courses', 'Page', '#/courses'],
+    ['Placement studio', 'Page', '/placement-studio'],
+    ['Placement passport', 'Page', '/placement-passport'],
+    ['Code battle', 'Page', '/code-battle'],
+    ['Daily mission', 'Page', '#/mission'],
+    ['Code visualizer', 'Page', '#/studio'],
+    ['SQL playground', 'Page', '#/playground'],
     ['Interview drills', 'Page', '#/drills'],
     ['Learning paths', 'Page', '#/paths'],
     ['My progress', 'Page', '#/progress'],
     ['How it works', 'Page', '#/guide'],
     ...tracks.map((t) => [t.title, 'Path', '#/path/' + t.id]),
+    ...courseSearch,
     ...books.flatMap((b) => [
       [b.title, label(b), href(b)],
       ...b.lessons.map((l, i) => [l.title, b.title, href(b, i)]),
     ]),
   ]
-    .filter(([s, t]) => s.toLowerCase().includes(term) || t.toLowerCase().includes(term))
+    .filter(([s, t, , extra='']) => (t+' '+s+' '+extra).toLowerCase().includes(term) || (t+' '+extra).toLowerCase().includes(term))
     .slice(0, 40)
   useEffect(() => {
     const el = popup.current
@@ -272,11 +285,12 @@ function Back({ to = root, children = 'Bookshelf' }) {
     </a>
   )
 }
-function Header({ path, openSearch }) {
+function Header({ path, openSearch, openShelf }) {
   const [mobile, toggle] = useState(false)
   const close = () => toggle(false)
   const routes = [
     [root, 'Bookshelf'],
+    ['#/courses', 'Courses'],
     ['#/paths', 'Learning paths'],
     ['#/drills', 'Interview drills'],
     ['#/progress', 'My progress'],
@@ -303,10 +317,17 @@ function Header({ path, openSearch }) {
           {routes.map(([url, title]) => (
             <a
               key={url}
-              onClick={close}
+              onClick={(event) => {
+                close()
+                if (url !== root || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                if (path === root) {
+                  event.preventDefault()
+                  window.scrollTo(0, 0)
+                } else openShelf()
+              }}
               href={url}
               aria-current={
-                path.startsWith(url) || (url === '#/paths' && path.startsWith('#/path/'))
+                path.startsWith(url) || (url === '#/paths' && path.startsWith('#/path/')) || (url === '#/courses' && pageIsStudy(path))
                   ? 'page'
                   : undefined
               }
@@ -479,6 +500,7 @@ function Course({ b, info, patch }) {
               <ChevronRight size={18} />
             </a>
           ))}
+          <RelatedLessons book={b} />
           <div className="context">
             <h3>{b.company}</h3>
             <p>{b.story}</p>
@@ -671,6 +693,7 @@ function App() {
   const track = tracks.find((t) => t.id === id && page.startsWith('#/path/'))
 
   const catalog = page === root
+  const academy = pageIsStudy(page) || page === '#/progress'
   const previous = useRef(''),
     scroll = useRef(0),
     lastCatalog = useRef('')
@@ -694,7 +717,7 @@ function App() {
       replacePath(href(next, Math.max(0, nextChapter(next, info)), true))
       return
     }
-    document.title =
+    if (!academy) document.title =
       (lesson?.title ||
         b?.title ||
         track?.title ||
@@ -706,9 +729,12 @@ function App() {
               ? 'How it works'
               : page === '#/paths'
                 ? 'Learning paths'
-                : 'Free coding courses in JavaScript, Python and SQL')) + ' | InterviewPlanner.top'
+                : 'Free coding courses and interview practice')) + ' | InterviewPlanner.top'
     find(false)
-    if (practice) patch({ last: lessonId(b, idx), visited: { ...info.visited, [b.id]: idx } })
+    if (practice) {
+      try { localStorage.removeItem('ip:resume') } catch {}
+      patch({ last: lessonId(b, idx), visited: { ...info.visited, [b.id]: idx } })
+    }
     const old = previous.current
     if (catalog) {
       const returning = old.startsWith(root + '/') && (path === lastCatalog.current || !query)
@@ -747,8 +773,20 @@ function App() {
   }, [catalog])
   return (
     <main>
-      <Header path={path} openSearch={() => find(true)} />
-      {page === '#/drills' ? (
+      <Header
+        path={path}
+        openSearch={() => find(true)}
+        openShelf={() => {
+          // Header navigation starts at the top. Back still restores the last book.
+          previous.current = ''
+        }}
+      />
+      {academy ? (
+        <Suspense fallback={<div className="wrap sub" role="status">Opening practice…</div>}>
+          <Academy path={path} legacy={info} mergeLegacy={patch} />
+          {page === '#/progress' && <Progress info={info} />}
+        </Suspense>
+      ) : page === '#/drills' ? (
         <InterviewDeck {...{ info, patch, saved }} />
       ) : practice ? (
         <Editor key={path} book={b} {...{ idx, info, patch, saved }} />
@@ -760,8 +798,6 @@ function App() {
         <Path {...{ track, info }} />
       ) : page === '#/paths' ? (
         <Paths info={info} />
-      ) : page === '#/progress' ? (
-        <Progress info={info} />
       ) : page === '#/guide' ? (
         <Guide />
       ) : (

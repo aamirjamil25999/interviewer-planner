@@ -20,6 +20,10 @@
         root.dataset.theme = mode === 'system'
           ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
           : mode
+        // If the entry module itself is unavailable, leave the static page usable.
+        document.addEventListener('error', (event) => {
+          if (event.target?.matches?.('script[type="module"]')) root.dataset.entryFailed = ''
+        }, true)
       })()
     </script>
     <title>InterviewPlanner.top</title>

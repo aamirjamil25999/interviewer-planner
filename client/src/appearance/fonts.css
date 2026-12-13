@@ -15,13 +15,13 @@
   background: #0c0d10;
   color: #faf9f7;
 }
-#root > main.wrap:only-child {
+#root > main.wrap {
   font: 500 16px/1.6 var(--hp-font);
   margin: auto;
   width: min(92%, 1090px);
   overflow-wrap: anywhere;
 }
-#root > main.wrap:only-child a {
+#root > main.wrap a {
   color: inherit;
   text-underline-offset: 4px;
 }

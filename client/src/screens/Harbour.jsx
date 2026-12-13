@@ -38,10 +38,7 @@ function Scene({ large = false }) {
     links.current[(i + offset + 6) % 6].focus()
   }
   return (
-    <nav
-      className="hp-scene"
-      aria-label={large ? 'Expanded harbour destinations' : 'Harbour destinations'}
-    >
+    <nav className="hp-scene" aria-label={large ? 'Expanded harbour destinations' : 'Harbour destinations'}>
       <div className="hp-beacon" aria-hidden="true" />
       {places.map(([name, url, x, Icon, color], i) => (
         <a
@@ -134,8 +131,7 @@ function Harbour() {
             onScroll={(e) => {
               const pane = e.currentTarget
               const length = pane.scrollWidth - pane.clientWidth
-              if (length > 0)
-                setZone(Math.max(0, Math.min(2, Math.round((2 * pane.scrollLeft) / length))))
+              if (length > 0) setZone(Math.max(0, Math.min(2, Math.round((2 * pane.scrollLeft) / length))))
             }}
           >
             <Scene large />
@@ -293,10 +289,27 @@ const faq = [
   ],
   [
     'Where is my progress saved?',
-    'Bookshelf progress, notes and code drafts stay in this browser on this device. Clearing site data removes them.',
+    'Your notes and code drafts stay in this browser. Sign in and choose Sync in My progress to save completions across devices. Clearing site data removes local work.',
   ],
 ]
 export function HarbourIntro() {
+  const [resume, setResume] = useState(() => readResume())
+  function readResume() {
+    try {
+      const id = localStorage.getItem('ip:resume')
+      if (/^[a-z0-9-]+\/[a-z0-9-]+\/(?:[1-9]|10)$/.test(id)) return '/learn#/study/' + id
+    } catch {}
+    return ''
+  }
+  useEffect(() => {
+    const refresh = () => setResume(readResume())
+    window.addEventListener('pageshow', refresh)
+    window.addEventListener('storage', refresh)
+    return () => {
+      window.removeEventListener('pageshow', refresh)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [])
   const [started] = useState(() => {
     try {
       return Boolean(JSON.parse(localStorage.getItem('interviewplanner.library.v2'))?.last)
@@ -313,23 +326,27 @@ export function HarbourIntro() {
         <Language />
         <p>Run your code, check the results and practise answering in English or Hinglish.</p>
         <div className="hp-actions">
-          <a className="hp-start" href="/learn#/continue">
-            {started ? 'Continue practice' : 'Start practising'}
+          <a className="hp-start" href={resume || '/learn#/continue'}>
+            {resume || started ? 'Continue practice' : 'Start practising'}
             <ArrowRight size={18} />
           </a>
           <a href="/learn">
             <BookOpen size={17} />
             Open bookshelf
           </a>
+          <a href="/placement-studio" className="hp-studio">
+            <Compass size={17} />
+            Placement studio
+          </a>
         </div>
       </div>
       <Harbour />
       <div className="hp-metrics">
         {[
-          [23, 'Courses', '/learn'],
-          [55, 'Coding challenges', '/learn#/paths'],
+          [11, 'Learning tracks', '/learn#/courses'],
+          ['1,000', 'Practice questions', '/learn#/courses'],
+          [55, 'Coding labs', '/learn#/paths'],
           [23, 'Interview drills', '/learn#/drills'],
-          [3, 'Mini projects', '/learn#/learn?section=project'],
         ].map(([count, label, url]) => (
           <a key={label} href={url}>
             <b>{count}</b>

@@ -12,6 +12,8 @@ import { planOptions, mockLabel } from './src/prep/planOptions.js'
 import { brand, startingPoints } from './src/search.js'
 import { pages, questions } from './src/prep/catalog.js'
 import { books, href, total } from './src/bookshelf/books.mjs'
+import { chapters } from './src/bookshelf/academy/catalog.mjs'
+import { chapterUrl, exerciseUrl, keyOf, paths } from './src/bookshelf/academy/tracks.mjs'
 
 const { base, preview, adsTxt, client, google } = publishing(process.env)
 const files = await readdir('dist', { recursive: true })
@@ -19,8 +21,15 @@ const entry = files.find((f) => /^assets\/index-.*\.js$/.test(f))
 const initial = gzipSync(await readFile(join('dist', entry))).length
 assert(initial < 70000, 'Review homepage bundle growth before release')
 console.log('Compressed JS entry in bytes', initial)
+const lessons = new Map(chapters.map((chapter) => [chapterUrl(chapter), chapter]))
+assert.equal(lessons.size, chapters.length, 'Each lesson must have its own URL')
+for (const [track, [, , , count]] of Object.entries(paths))
+  assert.equal(chapters.filter((chapter) => chapter.track === track).length, count, track)
+import {launchSlugs} from './src/launch/routes.mjs'
 const routes = new Set([
+  ...launchSlugs.map(slug=>'/'+slug),
   '/learn',
+  ...lessons.keys(),
   ...Object.keys(pages),
   ...articles.map((k) => '/' + k),
   ...Object.keys(tools).map((k) => '/' + k),
@@ -53,6 +62,22 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   )
   if (!name.endsWith('.html')) continue
   const route = name === 'index.html' ? '/' : '/' + name.slice(0, -5)
+  const chapter = lessons.get(route)
+  const library = route === '/learn' || !!chapter
+  const landing = route === '/' || library
+  assert.equal(html.includes('id="route-opening" hidden'), landing, name)
+  if (landing) {
+    assert.equal(html.includes('rel="preload" as="image"'), route === '/', name)
+    const expected = library ? 'app' : 'portal'
+    const other = library ? 'portal' : 'app'
+    for (const [rel, ext] of [['modulepreload', 'js'], ['stylesheet', 'css']]) {
+      const urls = [...html.matchAll(new RegExp('<link rel="' + rel + '" href="/([^"]+)"', 'g'))]
+      assert(urls.some(([, url]) => url.startsWith('assets/' + expected + '-') && url.endsWith('.' + ext)), name)
+      for (const [, url] of urls) {
+        assert(!url.startsWith('assets/' + other + '-') && files.includes(url), url)
+      }
+    }
+  }
   assert(
     !/guaranteed (job|placement|selection)|100% placement|leaked (papers|questions)|click (on )?(our |the )?ads/i.test(
       html,
@@ -69,8 +94,21 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   assert(html.includes('<h1>') && html.includes('name="description"'), name)
   assert.equal(html.includes('content="noindex"'), preview || !indexable(route), name)
   if (route === '/') assert(html.includes('href="/learn"'), 'Missing bookshelf link')
+  if (chapter) {
+    assert(indexable(route) && !candidates.has(route.slice(1)), route)
+    for (const key of ['title', 'concept', 'hi', 'example', 'output', 'pitfall', 'interview', 'model']) {
+      const text = chapter[key]
+      assert(typeof text === 'string' && text.trim(), route + ' missing ' + key)
+      assert(html.includes(text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')), route + ' missing ' + key)
+    }
+    assert.equal(chapter.questions.length, 10, route)
+    assert(html.includes('href="/learn"'), route)
+    for (const step of ['1', 'talk'])
+      assert(html.includes('href="' + exerciseUrl(keyOf(chapter)) + '/' + step + '"'), route)
+  }
   if (route === '/learn') {
     assert(indexable(route) && !candidates.has('learn'))
+    for (const path of lessons.keys()) assert(html.includes('href="' + path + '"'), path)
     assert(
       html.includes(`${books.length} free coding courses`) && html.includes(`${total} exercises`),
     )
@@ -110,6 +148,7 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
       assert.equal(data['@type'], 'BreadcrumbList')
       const trail = data.itemListElement
       assert.equal(trail[0].item, base + '/')
+      if (chapter) assert.equal(trail[1].item, base + '/learn')
       assert.equal(trail.at(-1).item, base + route)
       assert(trail.every((item, i) => item.position === i + 1 && item.name))
     }

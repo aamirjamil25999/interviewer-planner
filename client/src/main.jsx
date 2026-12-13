@@ -1,8 +1,15 @@
 import './appearance/fonts.css'
+import './appearance/navigation.css'
 
-// Keep the self-contained coding library out of interview and account pages.
-if (location.pathname.replace(/\/+$/, '') === '/learn') {
-  import('./bookshelf/app.jsx')
+function showReadingView(error) {
+  // A failed chunk must leave the original, readable page available.
+  document.getElementById('route-opening')?.remove()
+  console.error(error)
+}
+
+// Separate statements keep Vite's CSS preload lists distinct for each entry.
+if (/^\/learn(?:\/|$)/.test(location.pathname)) {
+  import('./bookshelf/app.jsx').catch(showReadingView)
 } else {
-  import('./portal.jsx')
+  import('./portal.jsx').catch(showReadingView)
 }

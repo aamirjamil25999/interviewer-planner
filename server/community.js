@@ -14,6 +14,7 @@ export function community(app, { q, many, one, requireUser, publicUser, temporar
       }
     })
   const events = new Set([
+    'studio_view','studio_referral','sprint_plan','simulation_finished','skill_track_done','interest_view','challenge_shared',
     'practice_view',
     'answer_checked',
     'retry_checked',
@@ -147,7 +148,7 @@ export function community(app, { q, many, one, requireUser, publicUser, temporar
       return { error: 'Check your invite code.' }
     const alias = 'Learner ' + randomBytes(3).toString('hex')
     await q(
-      'INSERT INTO prep_members(member,code,alias) VALUES (?,?,?) ON CONFLICT(member) DO UPDATE SET code=EXCLUDED.code, alias=EXCLUDED.alias, joined=now()',
+      'INSERT INTO prep_members(member,code,alias) VALUES (?,?,?) ON CONFLICT(member) DO UPDATE SET code=EXCLUDED.code, alias=EXCLUDED.alias, joined=now() WHERE prep_members.code<>EXCLUDED.code',
       [user.id, code, alias],
     )
     return { ok: true }

@@ -9,6 +9,7 @@ export default defineConfig({
     ),
   },
   plugins: [react()],
+  build: { manifest: true },
   worker: { format: 'es' },
   server: {
     fs: { allow: ['.', '../server/questions.js', '../server/editorial.js', '../server/roles.js'] },

@@ -71,7 +71,7 @@
     gap: clamp(16px, 2.5vw, 33px);
   }
 }
-@media (min-width: 851px) and (max-width: 970px) {
+@media (min-width: 851px) and (max-width: 1070px) {
   .topbar {
     gap: 23px;
   }

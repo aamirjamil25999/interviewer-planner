@@ -232,6 +232,7 @@ export function Campus({ user, login }) {
     <div className="split">
       <section className="sheet">
         <h2>Weekly mock leaderboard</h2>
+        <p><a href="/college-league">Assignments & league</a> · <a href="/code-battle">Code battle</a> · <a href="/peer-review">Peer review</a></p>
         <a href="/weekly-coding-contest">Open the campus coding contest leaderboard →</a>
         <small>
           Join one group at a time. Anyone with its code can see your random alias, completed mock

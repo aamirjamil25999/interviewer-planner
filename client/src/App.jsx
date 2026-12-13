@@ -13,7 +13,9 @@ import { articles } from './learn/paths'
 import { tools } from './learn/tools'
 const Learn = lazy(() => import('./learn/Learn'))
 const slug = route.slice(1)
-const PublicTool =
+import { launchSlug } from './launch/routes.mjs'
+const Launch = lazy(() => import('./launch/Launch'))
+const PublicTool = launchSlug(route) ? Launch :
   Object.hasOwn(tools, slug) || articles.includes(slug)
     ? Learn
     : Object.hasOwn(routes, slug)
@@ -32,36 +34,35 @@ function isAdminPath() {
   return window.location.pathname === ADMIN_PATH
 }
 
+// Resolve a reload before mounting Home so a returning candidate never sees
+// the harbour or starts the homepage requests on the way to their interview.
+function initialInterview() {
+  if (route !== '/' || location.search || location.hash) return null
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY))
+    if (saved?.interviewId && ['live', 'report'].includes(saved.screen)) return saved
+  } catch {
+    // Storage may be disabled or contain an outdated session.
+  }
+  return null
+}
+
 export default function App() {
   const publicRoute = route !== '/' && !isAdminPath()
   const [resumeData, setResume] = useState(null)
   const [user, setUser] = useState(null)
   const [booting, setBooting] = useState(true)
-  const [screen, setScreen] = useState(() => (isAdminPath() ? 'admin' : publicRoute ? 'tools' : 'home'))
+  const [initial] = useState(initialInterview)
+  const [screen, setScreen] = useState(isAdminPath() ? 'admin' : publicRoute ? 'tools' : initial?.screen || 'home')
   const [authMode, setAuthMode] = useState('signup')
   const [started, setStarted] = useState(null)
-  const [interviewId, setInterviewId] = useState(null)
+  const [interviewId, setInterviewId] = useState(initial?.interviewId || null)
 
   useEffect(() => {
     currentUser()
       .then((data) => setUser(data.user))
       .catch(() => setUser(null))
       .finally(() => setBooting(false))
-  }, [])
-
-  useEffect(() => {
-    if (isAdminPath() || publicRoute || location.search || location.hash) return
-    const raw = sessionStorage.getItem(STORAGE_KEY)
-    if (!raw) return
-    try {
-      const saved = JSON.parse(raw)
-      if (saved.screen && saved.interviewId) {
-        setScreen(saved.screen)
-        setInterviewId(saved.interviewId)
-      }
-    } catch {
-      sessionStorage.removeItem(STORAGE_KEY)
-    }
   }, [])
 
   useEffect(() => {
@@ -83,6 +84,7 @@ export default function App() {
   useEffect(() => {
     function onPop() {
       if (publicRoute) {
+        if (launchSlug(route) && location.pathname.replace(/\/+$/, '') === route) return
         window.location.reload()
         return
       }

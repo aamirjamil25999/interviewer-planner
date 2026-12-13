@@ -421,6 +421,22 @@ export const information = {
         'Hosting and database providers process requests and records. The activity counter stores daily totals by action, such as checking answers, downloading a workbook or completing a course week. It does not store your answers or an account ID with these counts. It skips events when Do Not Track is on. Speech recognition may send audio to your browser provider. Camera recordings stay in the tab. GitHub review sends the supplied public username to GitHub. Email delivery, if enabled, shares your address with the mail provider. Optional external AI is disabled by default.',
       ],
       [
+        'Placement studio and recordings',
+        'The coach, practice projects and local course history use this browser. Interview text stays in the tab unless you continue into the separate full mock setup. The virtual room records only after you choose to start. Recordings stay in memory until discarded or you leave the page. Files you download remain on your device. On a shared device use separate browser profiles.',
+      ],
+      [
+        'Profiles and assessments',
+        'Guests practise locally. A signed-in timed assessment stores an active attempt and the most recent result on the server. A passport is private unless you choose to publish. Anyone with its link can see the shared snapshot. Revoking disables the link, but downloaded or saved copies may remain. Optional Bookshelf sync merges completions and activity counts. Code drafts, personal notes and written interviews are excluded.',
+      ],
+      [
+        'League and peer practice',
+        'Campus members use aliases. Group assignments and results are stored on the server. Weekly league comparisons use opt-in group totals. A code battle shares a practice result with the other participant, without uploading your code. Peer review shares selected practice phrases and structured feedback with group members. Do not share invite codes publicly.',
+      ],
+      [
+        'Pilot enquiries',
+        'Registering interest saves the selected plan and request date with your account. Administrators can see your email to follow up on that request. Withdraw from the plans page to remove the request. No payment is collected.',
+      ],
+      [
         'Advertising',
         'This version does not load advertising scripts or set advertising cookies. If advertising is introduced, disclosures and consent controls will be updated before launch.',
       ],
