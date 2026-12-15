@@ -387,6 +387,14 @@ export const information = {
     'Free, independent preparation for students and first-time applicants.',
     [
       [
+        'Founder and mission',
+        'Aamir Jamil founded InterviewPlanner.top to give students and first-time applicants a free place to rehearse before a real interview. Start with one question, explain a decision in your own words and compare it with a worked answer. You can practise in English or Hinglish without buying a course.',
+      ],
+      [
+        'Who writes the guides?',
+        'InterviewPlanner.top is the publishing author of the worked cases. We use AI assistance to draft fictional examples and explain their reasoning. Aamir Jamil runs the site and receives correction requests through Contact. Include the guide title and the step you want checked. Publication dates show when a case first appeared, and updates reflect edits to the case.',
+      ],
+      [
         'How practice works',
         'Our original exercises combine written guides, short quizzes and practice interviews. Automated feedback checks expected points and phrases. It can miss correct wording and cannot predict hiring decisions.',
       ],

@@ -2,6 +2,7 @@ import { referenceFor } from './references'
 import { track } from '../prep/tracking'
 import { topicGuides, companyGuides } from './paths'
 import { drills } from './drills'
+import { cases } from './cases.mjs'
 import { guides, information } from './guides'
 import { lazy, Suspense, useState } from 'react'
 import { companyPath } from '../roadmaps/meta.mjs'
@@ -15,6 +16,12 @@ export default function Reader({ slug }) {
     const list = Object.entries(guides).filter(([, items]) =>
       items.slice(0, 2).join(' ').toLowerCase().includes(search.toLowerCase().trim()),
     )
+    const matches = cases.filter((c) =>
+      [c.category, c.title, c.description]
+        .join(' ')
+        .toLowerCase()
+        .includes(search.toLowerCase().trim()),
+    )
     return (
       <>
         {__NETLIFY__ && <a href="/library">Browse the interview library →</a>}
@@ -27,6 +34,22 @@ export default function Reader({ slug }) {
             onChange={(e) => set(e.target.value)}
           />
         </label>
+        {matches.length > 0 && (
+          <>
+            <h2>Worked interview cases</h2>
+            <p>Try the prompt, compare your reasoning and practise a follow-up.</p>
+            <div className="toolgrid">
+              {matches.map((c) => (
+                <a key={c.path} href={c.path}>
+                  <span className="eyebrow">{c.category}</span>
+                  <strong>{c.title}</strong>
+                  <small>{c.description}</small>
+                </a>
+              ))}
+            </div>
+          </>
+        )}
+        {list.length > 0 && <h2>Study by topic</h2>}
         <div className="toolgrid">
           {list.map(([id, [title, desc]], i) => (
             <a key={id} href={'/' + id}>
@@ -36,7 +59,7 @@ export default function Reader({ slug }) {
             </a>
           ))}
         </div>
-        {!list.length && <p>No guides match. Try another topic.</p>}
+        {!matches.length && !list.length && <p>No guides match. Try another topic.</p>}
       </>
     )
   }
@@ -55,7 +78,9 @@ export default function Reader({ slug }) {
       )}
       {guide && <small>{info.note}</small>}
       {companyPath(company) && (
-        <p><a href={companyPath(company)}>Follow the seven-day practice plan →</a></p>
+        <p>
+          <a href={companyPath(company)}>Follow the seven-day practice plan →</a>
+        </p>
       )}
       {slug === 'self-introduction-for-interview' && (
         <Suspense fallback={<p role="status">Opening the introduction builder…</p>}>

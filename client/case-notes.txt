@@ -1,0 +1,234 @@
+# placement-gap-answer
+A recruiter points to your graduation date in June. It is now December. “What have you been doing since college?” You spent part of that time helping at home, then started applying. You have one spreadsheet to show.
+Draw the timeline first
+Write the months on paper. Under each, mark commitments, learning and evidence separately. A family responsibility can explain time away without becoming a story about someone else’s health. Keep the dates consistent with your CV. If the first two months were simply a break, call them a break.
+A 30-second answer
+“I finished in June and took July and August away for family responsibilities. In September I started preparing for operations roles. I built a tracker using sample orders and added a check for duplicate invoice numbers. I can show you a row it caught. I’m now available for the start date in the posting.”
+Why the spreadsheet matters
+“Upskilling” gives the interviewer no obvious next question. A duplicate invoice does. Prepare two rows with the same number from different suppliers. Explain why you might need the supplier as part of the key. That small correction demonstrates judgement even if you have no internship.
+What if the responsibility continues?
+State the hours you can actually work. If shifts are uncertain, ask when the rota is published before promising availability. You can answer a scheduling question without sharing private details.
+Try saying the timeline once without adjectives. Ask a friend to repeat the months, the example and your availability. Repair just the missing piece.
+
+# failed-subject-interview
+You failed a database paper, cleared the resit and now face a technical round. “What changed between attempts?” An apology might explain how you felt. The panel still needs evidence that you can use the material.
+Pick one mistake you can reproduce
+Suppose you kept losing customers with zero orders in your SQL answers. Sketch two customers and one order belonging to the first. Write the expected number of result rows before you write a query. This makes the learning method visible.
+A specific answer
+“I failed databases on my first attempt. I could recognise a solution in notes but struggled to predict the output. For the resit I kept a page of wrong predictions and built tiny tables to test each one. For example, I expected an inner join to return both customers. Only the buyer appeared. I changed the join and checked the customer with zero orders. I cleared the resit.”
+Defend the example
+A left join from customers preserves the second customer. With one row per customer in the output, COUNT(order_id) counts matching non-null order IDs. COUNT(*) also counts the unmatched row. Explain this distinction if asked what you would put in the report.
+If the resit is pending
+Give your actual status and exam date if known. Ask whether the employer requires a cleared result by application or by joining. Avoid guessing eligibility.
+Choose one past error. Write the prediction, the observed result and the smallest test that would catch it next time. Practise explaining that test in twenty seconds.
+
+# why-this-role-answer
+A campus listing for an operations trainee mentions maintaining attendance records, following up on discrepancies and preparing a Friday summary. The interviewer asks why you want this role. “I want to learn” could apply to every vacancy.
+Underline the verbs
+Take “maintain” and “follow up” separately. Maintaining a register is about accuracy. Following up involves asking another person for information without creating confusion. Find one occasion when you did both. A club event can work if you make the scale clear.
+Build a short reply
+“During our department workshop I matched registration names with the sign-in sheet. Two participants shared a name, so I checked their registration IDs with the desk volunteer before sending certificates. I enjoyed finding the mismatch and getting it resolved. Your attendance and follow-up work sounds similar. I’d like to learn how your team turns those checks into a weekly report.”
+Notice the last sentence
+The candidate admits where their experience ends. If they claimed to have run weekly reporting, the interviewer could reasonably ask about a reporting cycle they never managed. A well-defined learning goal makes that boundary easy to discuss.
+A useful question to ask back
+“What kind of discrepancy most often holds up the Friday report?” The answer tells you what the role involves and gives you a chance to explain how you would handle it.
+Pick a different job listing. Cross out the company name in your draft. If a friend cannot identify the job family, replace a compliment with one task and one piece of evidence.
+
+# team-credit-interview
+Four classmates built a student marketplace. Your CV says “Built the marketplace.” The interviewer asks you to explain the payment integration, which a teammate wrote. How do you stay accurate and still demonstrate depth?
+Map a single request
+Draw a line from the browser to the listing endpoint, storage and payment service. Mark where your code begins and ends. Mark a second spot where you agreed on behaviour with someone else. This is often where the best follow-up question comes from.
+An honest handover
+“Our team built the marketplace. I owned listing search and the empty results screen. Maya handled payments. We agreed that sold items should disappear from search, so I filtered by availability on the server. When a search returned no matches, I kept the query visible and offered a reset. I can walk through the search tests or explain what payment status my code reads.”
+When the interviewer pushes
+“Could someone pay after an item disappears?” Search results can go stale in an open tab. Say that checkout needs its own availability check and distinguish a proposed fix from behaviour you have verified. A search filter alone cannot guarantee a sale is exclusive.
+Repair the résumé line
+Try “Implemented listing search and empty states for a four-person marketplace project.” This invites questions you can answer. Include a metric only if you can reproduce it.
+Draw three boxes labelled mine, shared and teammate. Place one decision in each. Then explain the boundary between two boxes without using the phrase “we did everything”.
+
+# conflicting-deadlines-interview
+It is 2 pm. Workshop registration closes at 4 pm and the mobile form is failing. A sponsor expects a participation report at 3 pm. You have one volunteer who can export records but cannot edit the form.
+Identify what becomes irreversible
+People lose the chance to register at 4. A report prepared at 3 will be incomplete even if delivered on time. Confirm whether the sponsor needs a final count or a planning estimate. Ask how many applicants are blocked before committing to a fix.
+A proposed response
+“I’d ask the volunteer for a timestamped export and tell the sponsor we can send a provisional count by 3, with a final update after closing. I’d reproduce the form issue on a phone and check whether an approved alternative registration route works. At 2:30 I’d report whether we need the organiser to extend the deadline.”
+Why set a checkpoint?
+An hour of silent debugging can consume the entire reporting window. A checkpoint gives the organiser time to approve an extension and lets the volunteer flag export errors. A timestamp also prevents a provisional count from being quoted as final.
+Change the constraint
+If the sponsor must order exactly one lunch per person at 3, ask who can approve a buffer and what it costs. The report now affects an irreversible purchase. Your priority may change as a result.
+Record a response with one owner and one deadline per action. Replay it and count how many promises depend on someone who has not yet agreed.
+# estimate-campus-demand
+A college has 1,200 students. How many shuttle buses should it schedule for the morning rush? Before dividing by seats, clarify the destination, the arrival window and whether the same bus can make a second trip.
+Separate people from trips
+Assume half the students live off campus, one third of those take the shuttle and 60% of riders need to arrive in the busiest half hour. That gives 600 commuters, 200 daily inbound riders and 120 peak passengers. Treat these fractions as assumptions you would check at the gate.
+Show your calculation
+“With 30 usable seats per bus, 120 passengers require four full inbound trips. If each vehicle can make only one arrival in the window, that means four buses. If every vehicle can reliably make two arrivals, two could cover the same demand. I’d check the timetable and boarding time before promising that.”
+Stress the fragile assumption
+At 75% peak concentration, 150 passengers need five trips. Even a single extra passenger above 120 would require another trip at the original capacity. A precise average can hide a queue on the busiest day. Ask for boarding counts by fifteen-minute interval and note anyone left behind.
+Repeat the estimate for 24 usable seats and 130 passengers. Five trips carry 120, leaving ten people. Explain why the sixth trip might still require a different pickup time.
+
+# conversion-drop-case
+A placement portal went from 50 completed applications per 100 visitors to 32. A designer blames the new button. The interviewer gives you two traffic sources and asks what you would investigate first.
+Rebuild both weeks
+In week one, 80 visitors arrived by college email and 48 applied. Another 20 arrived from social posts and two applied. In week two, 44 came from email and 26 applied. Of 56 social visitors, six applied. Check the totals before proposing a cause.
+Hold one thing fixed
+Use the first week’s channel rates of 60% and 10% with the second week’s traffic. You would expect 44 × 0.60 + 56 × 0.10 = 32 applications. Fractional contributions are expected values. The combined prediction happens to be a whole number.
+Report the result
+“The new mix alone predicts the observed total. Email converted at about 59% this week and social at about 11%. Both are close to last week’s rates. I would check whether the email campaign ended and compare the same devices within each source before changing the button.”
+What this cannot prove
+Small groups can move sharply with a handful of visitors. A broken button on one device might be hidden by another segment doing better. Ask for device-level failures or an experiment before claiming the redesign had no effect.
+Build a sheet with visitor count, completions and rate per source. Restore the original 80/20 split using this week’s rates. Explain why a simple average of the two rates answers a different question.
+
+# ab-test-interview
+A team tries a shorter application form. The original gets 40 submissions from 200 assigned students. The shorter form gets 48 from 200. A manager wants to announce a 20% improvement. What should you say?
+Name the denominator
+The rates are 20% and 24%. The difference is four percentage points. Dividing four by the original twenty gives a relative increase of 20%. Both describe the sample. Neither establishes how future applicants will respond.
+Check the assignment
+Ask whether students were randomly assigned once and stayed on that version. If the denominator counts visits, a person struggling with the longer form could return five times and distort the comparison. Use assigned students as the unit and count each completed application once within a common window.
+Explain the uncertainty
+“For independent random groups, a rough standard error of the difference is the square root of 0.20 × 0.80 / 200 plus 0.24 × 0.76 / 200, with both terms inside the root. That is about 4.1 percentage points. A rough 95% interval around our four-point lift stretches from about minus four to plus twelve points. I would describe this as promising but inconclusive.”
+Protect the actual goal
+If the short form omits a required document, more submissions may create more follow-up work. Compare valid applications per assigned student and agree on the sample size and stopping rule before the next test.
+Suppose ten of the 48 new submissions are invalid and all original submissions are valid. Recalculate the valid rates. The apparent winner now trails by one percentage point.
+
+# reconcile-invoice-totals
+Your event ledger and bank report both show ₹1,500. A teammate says reconciliation is complete. You are handed three lines from each system and asked to sign off.
+Match identifiers before money
+The ledger shows receipt A for ₹500, another A for ₹500 and B for ₹500. The bank shows A, B and C for ₹500 each. Group by reference and compare counts on both sides. A lookup that returns only the first match can let the extra A escape.
+Talk through the discrepancy
+“I have one extra A in the ledger and one unmatched C at the bank. They cancel in the total. I would check the original payment confirmation for A, then look for C in the next export. Until I can trace both records I would keep them in an exceptions list.”
+Trace the timing difference
+Suppose C settled at 11:59 pm and appeared in the event system at 12:01 am. Check the timezone and cutoff on both reports. If the next export contains C, tag the item for follow-up across periods. Posting another C by hand now risks a second duplicate tomorrow.
+Keep the evidence
+Preserve the original exports. Record reference, amount, counts, explanation and reviewer in a separate sheet. A repeated reference might also represent a split settlement, so verify what the reference identifies before removing anything.
+Add a refund of ₹100 under B. Show how your report distinguishes two legitimate entries with opposite signs from an accidental repeated payment.
+
+# sql-latest-status
+A recruiter wants applicants whose most recent status is pending. Applicant 7 has pending at 09:00 and withdrawn at 10:00. Applicant 8 has two events at 11:00, approved with event ID 4 and pending with ID 5. Which rows survive?
+Decide how ties work
+Assume timestamps are present and a larger event ID wins a tie by business agreement. Ranking within each applicant puts the latest event first. With those rules applicant 7 disappears and applicant 8 remains. If IDs are random, ask for a sequence that records the actual order.
+A query to trace
+SELECT applicant_id FROM (SELECT applicant_id, status, ROW_NUMBER() OVER (PARTITION BY applicant_id ORDER BY changed_at DESC, event_id DESC) AS pos FROM events) AS ranked WHERE pos = 1 AND status = 'pending' ORDER BY applicant_id
+Explain the filter placement
+“If I filter to pending inside the subquery, I erase the withdrawal before the ranking step. Applicant 7 would incorrectly reappear. I rank the full history first, then ask whether the winning row is pending.” This also explains why joining to a maximum timestamp alone can produce two answers for applicant 8.
+One more requirement
+An applicant with no status history never enters the ranking. To list those applicants too, begin with the applicant table and left join the winning rows. Keep missing history separate from an explicitly pending decision unless the recruiter says they are equivalent.
+Add a withdrawn event for applicant 8 at 11:00 with ID 6. Predict an empty result. Move that event to 10:59 and verify that applicant 8 returns.
+# binary-search-first-slot
+Interview starts are sorted by minute after noon. The list is [5, 10, 10, 25, 50]. Return the first index whose start is at least the requested minute. If no slot qualifies, return the length. A request for 10 should return 1.
+State what the boundaries mean
+Set lo to zero and hi to the length. Everything before lo is too early. Everything from hi onward qualifies. The unresolved interval includes lo and excludes hi. Empty regions at the beginning make both statements true before any comparison.
+Trace a duplicate
+“The midpoint is index 2, which holds 10. This qualifies, so I set hi to 2 and keep it as a possible answer. Index 1 also qualifies, moving hi to 1. Index 0 is too early, so lo becomes 1. The boundaries meet and I return 1.”
+Why the loop terminates
+While lo is less than hi, choose mid as lo plus the floor of half the gap. On an early slot, set lo to mid plus one. Otherwise set hi to mid. Both moves shrink the interval, even with one element left. Returning immediately on equality would miss an earlier duplicate.
+Handle the sentinel
+For 51 the answer is 5. Check for that value before reading the array. For an empty list zero is also the length. Each step roughly halves the remaining interval and uses only a few indices.
+Change the requirement to strictly later than 10. Trace which comparison must change. Both tens now count as too early, so the answer moves to index 3.
+
+# sliding-window-interview
+A study app records [1, 0, 1, 1, 0, 1]. A learner can excuse one missed day. Find the longest consecutive interval containing at most one zero. The excused day counts toward the length.
+Make a rule you can maintain
+Track a left edge, a right edge and a count of zeros between them. Extend the right edge once per day. When the count exceeds one, advance the left edge until the first missed day leaves. Only measure the length after the interval is valid again.
+Trace the second absence
+“After index 3 the interval from 0 through 3 has length four. At index 4 a second zero arrives. Removing index 0 removes a one, so I still have two misses. Removing index 1 brings the count down to one. The valid interval starts at 2. At index 5 it reaches length four again.”
+Why a nested loop is still linear
+Each day enters once. The left edge never moves back, so each day leaves at most once. Across the whole input the two pointers make at most twice the number of days in forward steps. Store the best starting position as well if the interviewer wants dates.
+A counterexample to a reset
+Starting over after the second absence loses the two successful days just before it. In [0, 1, 1, 0, 1, 1] the best interval starts at index 1 and has length five.
+Try a budget of zero, then two. Check an empty list and an all-zero week. State whether an excused day counts before using your formula.
+
+# queue-two-stacks
+A help desk must serve tickets in arrival order. Your only containers are stacks. Show what happens when A and B arrive, A is served, C arrives and two more tickets are served.
+Give each stack one job
+Push arrivals onto an input stack. Serve from an output stack. When output is empty, pop everything from input onto output. The reversal puts the oldest waiting arrival on top. If both stacks are empty, return the agreed empty result.
+Explain why C must wait
+“After pushing A and B, input has B on top. Moving B then A leaves A on top of output. Serving A leaves B there. When C arrives I push it onto input and leave B alone. The next request returns B. Only then do I move C across.” Moving C immediately would let a newer ticket jump the queue.
+Account for the expensive call
+After a thousand arrivals, the first removal may move a thousand elements. It costs linear time in that moment. Across a sequence starting empty, each ticket is pushed onto input once, transferred at most once and removed at most once. That bounds total stack operations by a constant times the number of requests.
+A realistic follow-up
+An interviewer might ask whether this is suitable for a strict response-time target. The occasional large transfer matters even when average work is small. Ask about maximum queue size and acceptable delay before recommending it.
+Implement peek without removing the ticket. Call it twice between serving A and receiving C. Both calls should return B and preserve the next removal.
+
+# python-mutable-default
+A student writes a helper that adds a skill to a shortlist. Calling it once with SQL and again with Excel unexpectedly produces a second list containing both skills. Where does the first skill survive?
+Reproduce the surprise
+def add(skill, skills=[]):\n    skills.append(skill)\n    return skills\n\nfirst = add("SQL")\nsecond = add("Excel")\nprint(first is second)
+Predict the identity check
+“The print returns True. Python evaluates the default list when it executes the function definition. Both calls omit the second argument and receive that same list. The second append changes what first refers to as well.” Comparing values alone would not tell you whether two lists share identity.
+Choose an ownership rule
+def add(skill, skills=None):\n    if skills is None:\n        skills = []\n    skills.append(skill)\n    return skills
+Explain the empty-list trap
+A caller may supply an empty list and expect it to be filled. The shortcut skills = skills or [] replaces that list because an empty list is false in a condition. Checking for None keeps an explicitly supplied list. If callers expect their data to stay unchanged, copy the supplied list before appending and document that different contract.
+Write two checks. Separate calls without a list should produce independent objects. A call with an empty list named target should return target itself under the mutation contract. Explain which check would fail with the shortcut.
+
+# javascript-async-order
+A browser button handler runs the code below in a single task. Assume an ordinary unmodified browser environment. Predict the log order and explain why a zero-delay timer is not first in line.
+Write the puzzle
+console.log("open")\nsetTimeout(() => console.log("timer"), 0)\nPromise.resolve().then(() => console.log("saved"))\nasync function show() {\n  console.log("start")\n  await 0\n  console.log("resume")\n}\nshow()\nconsole.log("end")
+Trace the current call stack
+“I see open first. Registering the timer schedules later work. The fulfilled promise queues its callback. Calling show runs start immediately, then await suspends that function. The surrounding handler continues and prints end.” A common mistake is to move the whole async function into the future.
+Drain the microtasks
+The saved callback was queued before the continuation of show. After the current synchronous work ends they print saved and resume in that order. The timer runs in a later task. The full sequence is open, start, end, saved, resume, timer. A delay of zero does not interrupt running code.
+Change just one line
+Move the Promise.resolve line below the call to show and above the final log. The continuation now queues first, so resume and saved swap places. The synchronous messages do not move. This variation distinguishes a queue explanation from a memorised output.
+Replace await 0 with a promise that resolves inside a second timer. Mark which event must happen before resume can be queued. Explain why waiting on that promise changes the original trace.
+# double-booking-interview
+Two students press Book for the same interview slot. Both browsers just displayed “available”. The panel wants to know how you prevent two confirmations even when the requests reach different app servers.
+Show the race
+Draw two columns. Both requests read an empty slot. Each then writes its own student ID and emails a confirmation. The last write may overwrite the first. Only one name remains stored, yet two students expect interviews. Disabling the button on one phone cannot coordinate two devices.
+Make the database decide
+UPDATE slots SET student_id = $1 WHERE slot_id = $2 AND student_id IS NULL RETURNING slot_id
+Explain the contract
+“Assume one PostgreSQL row per slot and a unique slot ID. Under Read Committed, a competing update waits for the first writer and rechecks the condition if that writer commits. Only the successful update returns a row. I confirm after commit. If I get no row I check whether the slot is missing, already mine or taken by another student.”
+Handle a lost response
+The first booking might commit just before the network drops. A retry should show the existing booking to the same authenticated student. For repeated confirmation messages, store a unique booking event in the same transaction and deduplicate delivery using its ID. Never show another student’s identity in a conflict response.
+Arrange two simultaneous requests with different student IDs. Check the stored owner and the number of confirmations. Repeat with one student retrying after a timeout and explain why the result should differ.
+
+# pagination-interview
+A jobs page displays three postings at a time, newest first. At noon the IDs in order are 9, 8, 7, 6, 5, 4. After the first page loads a new posting 10 arrives. Why might the next page repeat job 7?
+Trace an offset
+The new order begins 10, 9, 8, 7. Skipping three rows now lands on 7, which the reader already saw. A deletion near the front can cause the opposite problem and skip an unseen job. The offset refers to a position in a changing collection.
+Choose a stable boundary
+“I’d order by published time descending and then unique ID descending. I’d return the last pair from the current page as a cursor. The next request asks for records strictly older than that pair, preserving the filters.” Assume both fields are non-null and immutable.
+Read the next page
+SELECT id, published_at FROM jobs WHERE (published_at, id) < ($1, $2) ORDER BY published_at DESC, id DESC LIMIT 3
+Explain a timestamp tie
+If jobs 7 and 6 both went live at noon, a time-only filter earlier than noon loses job 6. Comparing the pair keeps it. A matching index can help the database find the boundary. Check the plan with realistic filters before promising faster queries.
+Move job 5 to the top by editing its publication time. Explain why an immutable order matters and when a fixed snapshot would be preferable, for example when exporting a complete report.
+
+# test-date-boundaries
+A placement form says “Apply before 5 pm IST on 18 December.” A student begins at 4:59 and presses Submit just as the clock changes. What is the expected outcome? Start by asking what event the deadline refers to.
+Write the rule in testable terms
+Assume the server must receive the complete submission strictly before 17:00:00 India time. The corresponding UTC cutoff is 11:30:00 on the same date. Keep the year fixed in your fixture. The user’s laptop clock only drives the countdown display.
+Walk through three rows
+“At 16:59:59 IST I expect acceptance, a stored application and a receipt. At 17:00:00 I expect a closed message and no new application. At 17:00:01 I expect the same rejection. I’d repeat at millisecond precision if the system records milliseconds.” These cases catch a mistaken inclusive comparison.
+Test the network boundary
+Send before the deadline but delay arrival until just after it. Under the agreed rule the application is late. Then reverse the experiment. If the server accepted it before closing but the receipt arrived later, a refresh should show the accepted submission. Verify the database outcome as well as the message.
+Make the test repeatable
+Use a controlled clock in a test environment and separate test accounts. Waiting for the real deadline makes failures hard to reproduce and can interfere with real applicants.
+Change the wording to “through 5:00 pm”. Ask whether the entire minute is included. Write the first rejected timestamp before updating the expected results.
+
+# support-handoff-interview
+A student writes “I finished the course yesterday. My certificate is missing and applications close tonight.” The certificate screen shows four of five modules. The fifth module has a quiz receipt. Write a response and a handoff.
+Separate observations from guesses
+A quiz receipt proves a submission occurred. It may not prove the quiz passed or that every requirement was met. Check the visible completion criteria. Ask only for the course name and a non-sensitive reference if the existing ticket lacks them. Never ask for a password.
+Reply to the student
+“I understand you need the certificate for tonight’s application. I can see the last quiz receipt, but the course still shows four completed modules. I’m asking the course team to check that mismatch. I’ll update you by 4 pm today even if the check is still open. Please keep the receipt for now.”
+Write the internal note
+“Course 21, ticket 83. Completion shows 4/5 after refresh. Module five has a submission receipt from yesterday. Please compare the passing result and completion event with the certificate requirements. Application closes tonight. I own the 4 pm update.” Use fictional identifiers in a practice interview.
+Why this helps
+The second agent knows the evidence, the unresolved question and who will reply. The student has a next contact time without a promise of a certificate they might not qualify for. Choose an update time you can actually meet.
+Suppose the quiz needs a retake. Draft two sentences explaining where to find the requirement and what to do next, without implying that a retake guarantees immediate issuance.
+
+# mock-interview-review
+You record a one-minute answer to “What did you improve in your project?” Your first instinct is to record it again until it sounds smooth. Try a more precise edit before repeating the attempt.
+Start with a transcript
+“We had lots of problems with our dashboard. I helped optimise it and everyone liked the new version.” Underline the problem, your action and a check someone else could repeat. In this version the dashboard is named, but the symptom, change and evidence are all unclear.
+Make one observable edit
+“Our event dashboard fetched the same attendance list twice on opening. I traced both requests to separate components and moved the fetch to their shared parent. On a fresh load I saw one request in the network panel. I also switched events to check that the list refreshed.” Use this example only if it matches work you can demonstrate.
+Score the second take
+Give one point each for a visible symptom, a personal decision and a repeatable check. The rewrite earns three on that practice scale. It does not demonstrate faster page loads. If you want to claim speed, compare timings under similar conditions and explain variation.
+Add a follow-up
+Ask a friend to interrupt with “What happens if the request fails?” Practise returning to the original question after answering. You might describe a retry state as future work if you never built one.
+Record two takes locally. Change just the weakest sentence between them. Keep a note of the evidence you still need and delete recordings you no longer want to keep.
