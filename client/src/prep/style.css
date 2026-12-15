@@ -54,7 +54,6 @@
 }
 .prepnav a,
 .prep a.btn,
-.prep .quick a,
 .prep .lines a,
 .prep .bar a {
   text-decoration: none;
@@ -285,31 +284,6 @@
   font-style: normal;
   letter-spacing: 0.06em;
 }
-.quick {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  overflow: hidden;
-  margin: 20px 0 32px;
-}
-.quick a {
-  display: flex;
-  gap: 11px;
-  align-items: center;
-  padding: 20px;
-  background: var(--card);
-  font-weight: 520;
-}
-.quick svg:last-child {
-  margin-left: auto;
-  color: var(--muted);
-}
-.quick svg {
-  flex: none;
-}
 .start-card {
   scroll-margin-top: 12px;
 }
@@ -317,9 +291,6 @@
   .prepnav {
     justify-content: flex-start;
     gap: 12px 20px;
-  }
-  .quick {
-    grid-template-columns: 1fr 1fr;
   }
   .prepnav details div {
     right: auto;
@@ -387,14 +358,6 @@
     }
   }
 
-  .quick a {
-    padding: 16px 12px;
-    font-size: 14px;
-    gap: 8px;
-  }
-  .quick svg:last-child {
-    display: none;
-  }
   .prep .sheet,
   .start-card {
     padding: 18px;
@@ -624,3 +587,15 @@
   background: var(--green-deep);
   color: var(--on-primary);
 }
+
+/* Make navigation rows and tool links easy to tap. Retain underlines in prose. */
+.app .prep :is(.row,.bar) > a:not(.btn), .app .prep a.backlink {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:42px;
+  font-weight:660;
+  text-decoration:none;
+}
+.app .prep :is(.row,.bar) > a:not(.btn):hover, .app .prep a.backlink:hover {color:var(--ink)}
+.app .prep .intro .row > a:not(.btn):hover {color:var(--hp-gold)}

@@ -36,6 +36,11 @@ const routes = new Set([
 ])
 const sitemap = files.includes('sitemap.xml') ? await readFile('dist/sitemap.xml', 'utf8') : ''
 if (preview) assert.equal(sitemap, '')
+const install = JSON.parse(await readFile('dist/manifest.webmanifest', 'utf8'))
+assert.equal(install.name, brand)
+for (const icon of install.icons) assert(files.includes(icon.src.slice(1)), icon.src)
+for (const asset of ['favicon.png', 'favicon.ico', 'apple-touch-icon.png'])
+  assert(files.includes(asset), 'Missing site icon ' + asset)
 assert.equal(files.includes('ads.txt') ? await readFile('dist/ads.txt', 'utf8') : '', adsTxt)
 for (const id of ['hr', 'java', 'python', 'sql', 'analyst-resume', 'developer-resume']) {
   const pdf = await PDFDocument.load(await readFile('dist/resources/' + id + '.pdf'))
@@ -61,6 +66,11 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
     'Unexpected advertising or tracking script in ' + name,
   )
   if (!name.endsWith('.html')) continue
+  if (name !== 'offline.html') {
+    const head = html.split('</head>', 1)[0]
+    assert(head.includes('rel="icon" href="/favicon.png"'), 'Missing search icon on ' + name)
+    assert(head.includes('rel="apple-touch-icon" href="/apple-touch-icon.png"'), name)
+  }
   const route = name === 'index.html' ? '/' : '/' + name.slice(0, -5)
   const chapter = lessons.get(route)
   const library = route === '/learn' || !!chapter
@@ -142,6 +152,7 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
     if (route === '/') {
       assert.equal(data['@type'], 'WebSite')
       assert.equal(data.name, brand)
+      assert.equal(data.alternateName, install.short_name)
       assert.equal(data.url, base + '/')
       for (const [path] of startingPoints) assert(html.includes('href="' + path + '"'), path)
     } else {

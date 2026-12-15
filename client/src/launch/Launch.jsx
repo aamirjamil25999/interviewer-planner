@@ -167,12 +167,11 @@ export default function Launch(props) {
           )}
         </>
       )}
-      <footer className="la-row">
+      <nav className="la-row la-ways" aria-label="More placement resources">
         <a href="/placement-studio">All placement tools</a>
         <a href="/ambassadors">Organise a challenge</a>
         <a href="/plans">Plans & partnerships</a>
-        <a href="/privacy">Privacy</a>
-      </footer>
+      </nav>
     </main>
   )
 }

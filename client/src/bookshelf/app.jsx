@@ -36,6 +36,7 @@ import {
 } from './books.mjs'
 import { Library, Jacket } from './Bookshelf.jsx'
 import ThemePicker from '../ThemePicker'
+import SiteFooter from '../appearance/SiteFooter'
 import './style.css'
 import './editor.css'
 import './interview-deck.css'
@@ -613,18 +614,6 @@ function Paths({ info }) {
     </div>
   )
 }
-function Footer() {
-  return (
-    <footer className="wrap foot">
-      <Brand />
-      <a href="/">Home</a>
-      <a href="/#practice">Full mock</a>
-      <a href="/privacy">Privacy</a>
-      <a href="#/paths">Learning paths</a>
-      <a href="#/guide">How it works</a>
-    </footer>
-  )
-}
 function Path({ track, info }) {
   return (
     <div className="wrap sub">
@@ -803,7 +792,7 @@ function App() {
       ) : (
         <Catalog {...{ info, patch, path, filters, edit }} />
       )}
-      {!practice && <Footer />}
+      {!practice && <SiteFooter />}
       {finder && <Finder dismiss={() => find(false)} />}
     </main>
   )
