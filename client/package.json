@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node build-books.mjs && node build-pages.mjs && node review.mjs",
+    "build": "vite build && node build-books.mjs && node build-pages.mjs && node review.mjs && node audit-content.mjs",
     "preview": "vite preview",
     "prebuild": "node build-interpreters.mjs && node build-academy.mjs",
     "predev": "node build-interpreters.mjs && node build-academy.mjs",

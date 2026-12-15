@@ -26,7 +26,9 @@ assert.equal(lessons.size, chapters.length, 'Each lesson must have its own URL')
 for (const [track, [, , , count]] of Object.entries(paths))
   assert.equal(chapters.filter((chapter) => chapter.track === track).length, count, track)
 import {launchSlugs} from './src/launch/routes.mjs'
+import { cases } from './src/learn/cases.mjs'
 const routes = new Set([
+  ...cases.map(c=>c.path),
   ...launchSlugs.map(slug=>'/'+slug),
   '/learn',
   ...lessons.keys(),
@@ -72,6 +74,10 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
     assert(head.includes('rel="apple-touch-icon" href="/apple-touch-icon.png"'), name)
   }
   const route = name === 'index.html' ? '/' : '/' + name.slice(0, -5)
+  if (cases.some(c=>c.path===route)) {
+    assert(!html.includes('<script type="module"') && html.includes('Your turn') && html.includes('<article>'),route)
+    if(base) assert(html.includes('"@type":"Article"'),route)
+  }
   const chapter = lessons.get(route)
   const library = route === '/learn' || !!chapter
   const landing = route === '/' || library

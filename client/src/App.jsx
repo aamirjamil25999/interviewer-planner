@@ -4,6 +4,8 @@ import { loadSetup, rememberOpenInterview } from './setupStore'
 import { CodeXml } from 'lucide-react'
 import SiteFooter from './appearance/SiteFooter'
 import ThemePicker from './ThemePicker'
+const hasPracticeNote = import.meta.env.DEV || document.getElementById('root')?.hasAttribute('data-practice-note')
+const MorePractice = lazy(() => import('./learn/MorePractice.jsx'))
 const Admin = lazy(() => import('./screens/Admin'))
 const Auth = lazy(() => import('./screens/Auth'))
 import { Navigation, route } from './prep/Nav'
@@ -331,7 +333,10 @@ export default function App() {
         )}
       </Suspense>
       {['home', 'tools'].includes(screen) && (
-        <SiteFooter />
+        <>
+          {screen === 'tools' && hasPracticeNote && <Suspense fallback={null}><MorePractice slug={slug} /></Suspense>}
+          <SiteFooter />
+        </>
       )}
     </div>
   )

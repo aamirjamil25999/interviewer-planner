@@ -1,3 +1,7 @@
+import { prompts } from './src/learn/prompts.mjs'
+import { cases } from './src/learn/cases.mjs'
+import { casePage } from './build-cases.mjs'
+const caseIndex = new Map(cases.map(item => [item.path,item]))
 import { rehearsalExamples } from './src/student/rehearsal.js'
 import { excelCases, excelSources, resultLabel } from './src/student/excelCases.js'
 import { weeks, phaseFor } from './src/student/course.js'
@@ -42,6 +46,10 @@ pages['/learn'] = [
 for (const [path, entry] of Object.entries(searchEnhancements)) {
   if(!pages[path]) throw Error('Unknown search page '+path)
   pages[path]=[entry.title,entry.description]
+}
+for (const item of cases) {
+  if (pages[item.path] || !pages[item.tool]) throw Error('Invalid case '+item.path)
+  pages[item.path]=[item.title,item.description]
 }
 const lessons = new Map()
 for (const chapter of chapters) {
@@ -96,7 +104,7 @@ function structuredData(path, title) {
   }
   const trail = [['/', brand]]
   if (lessons.has(path)) trail.push(['/learn', 'Coding bookshelf'])
-  if (guides[path.slice(1)]) trail.push(['/study-guides', 'Study guides'])
+  if (caseIndex.has(path) || guides[path.slice(1)]) trail.push(['/study-guides', 'Study guides'])
   if (path.startsWith('/interview-questions/'))
     trail.push(['/interview-questions', 'Interview questions'])
   trail.push([path, title])
@@ -477,6 +485,7 @@ function content(path) {
   if (path === '/study-guides')
     return (
       '<ul>' +
+      cases.map(item => link(item.path)).join('') +
       Object.keys(guides)
         .map((id) => link('/' + id))
         .join('') +
@@ -583,21 +592,29 @@ for (const [path, [title, description]] of Object.entries(pages)) {
         path +
         '">'
       : '')
+  const extra = Object.hasOwn(prompts, path.slice(1)) && prompts[path.slice(1)]
+  const readingChunks = path === '/study-guides' ? ['Learn','Reader'] : extra ? ['MorePractice'] : []
+  const earlyLinks = readingChunks.map(name =>
+    '<link rel="modulepreload" crossorigin href="/'+manifest['src/learn/'+name+'.jsx'].file+'">'
+  ).join('')
+  const practiceNote = extra
+    ? '<aside><h2>Try this example</h2><p>'+esc(extra[1])+'</p><a href="'+extra[0]+'">'+esc(pages[extra[0]][0])+'</a></aside>'
+    : ''
   const { links, opening } = entryView(manifest, path)
-  const html = template
-    .replace('</head>', () => links + '</head>')
+  const html = caseIndex.has(path) ? casePage(caseIndex.get(path),template,meta,base,esc,pages) : template
+    .replace('</head>', () => links + earlyLinks + '</head>')
     .replace('<title>InterviewPlanner.top</title>', () => meta)
     .replace(
       '<div id="root"></div>',
       () =>
-        '<div id="root">' + opening + '<main class="wrap">' +
+        (extra ? '<div id="root" data-practice-note>' : '<div id="root">') + opening + '<main class="wrap">' +
         nav +
         '<h1>' +
         esc(title) +
         '</h1><p>' +
         esc(description) +
         '</p>' +
-        (searchEnhancements[path]?.staticHtml || '') + content(path) +
+        (searchEnhancements[path]?.staticHtml || '') + content(path) + practiceNote +
         '</main></div>',
     )
   const file = path === '/' ? 'dist/index.html' : 'dist' + path + '.html'
@@ -610,7 +627,7 @@ if (base && !preview)
     '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
       Object.keys(pages)
         .filter(indexable)
-        .map((p) => '<url><loc>' + base + p + '</loc></url>')
+        .map((p) => '<url><loc>' + base + p + '</loc>' + (caseIndex.has(p) ? '<lastmod>'+caseIndex.get(p).updated+'</lastmod>' : '') + '</url>')
         .join('') +
       '</urlset>',
   )
