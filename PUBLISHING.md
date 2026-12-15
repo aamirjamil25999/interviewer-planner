@@ -60,3 +60,10 @@ Yeh paid acquisition hai. Ismein advertiser budget kharch karta hai. Abhi koi ca
 - After deployment check that the guest contest board loads, that signed-out comparison and admin routes reject access, and that the four company plans and two contest pages are present in the main sitemap. Verify an English and a Hinglish introduction in the browser after the JS loads.
 - Check `/my-prep` while online and wait for confirmation that the revision pack was saved. With connectivity disabled, a covered navigation should open the anonymous revision document. The service worker does not store API responses, account pages, or mock interviews.
 - `/practice-plus` is free. Checkout testing in the admin panel is disabled by default. Only use `RAZORPAY_TEST_KEY_ID` (starting with `rzp_test_`) and `RAZORPAY_TEST_KEY_SECRET` in an isolated server test environment. No live keys, student billing, plan activation or recurring debit is supported. Interest requests are not sales.
+
+## Contact and support
+
+- At `/admin#contact`, use Contact inbox to view private messages and mark them read, resolved or reopened. Reply by email opens the configured mail app. Sending and inbox notifications are manual. No email provider or third-party form handler receives a copy.
+- Set default public contact channels in the production function environment with `VITE_CONTACT_EMAIL` and `VITE_CONTACT_PHONE` (international format with a leading plus). Both are publicly displayed, so never supply a private value. Keep previews separate. Settings saved via Public details in the admin panel take precedence over environment defaults. Clear a field and save to remove a channel.
+- First contact use creates the public settings row infrastructure and private support table. Messages expire 90 days after receipt and are removed on subsequent valid submissions or inbox operations. The weekly and billing tables are unaffected.
+- Before release, test phone and email links with sample defaults, submit one sample query against a local temporary database, and confirm guests cannot open the inbox. Verify the public home page and library link to the square favicon after publishing.

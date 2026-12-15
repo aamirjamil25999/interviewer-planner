@@ -91,6 +91,7 @@ function structuredData(path, title) {
   const home = {
     '@type': 'WebSite',
     name: brand,
+    alternateName: 'InterviewPlanner',
     url: base + '/',
   }
   const trail = [['/', brand]]

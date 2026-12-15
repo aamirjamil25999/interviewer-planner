@@ -441,6 +441,10 @@ export const information = {
         'The server stores the most recent weekly attempt on your account. If you publish, a generated alias and score are visible on the weekly board. You can withdraw while the board is current. A personal invite code links the referring account and the new account at signup. Referral progress shows counts. Sharing opens the platform you choose and can send the invitation text and link to that platform.',
       ],
       [
+        'Private support messages',
+        'When you use Contact, we store your name, reply email, topic and message. Reporting a post can also include its ID. Only site administrators can view the inbox. We use these details to respond and handle your request. Messages expire after 90 days and are removed on the next valid submission or inbox visit. For a privacy request, choose the account topic. Avoid sharing passwords, verification codes and private documents.',
+      ],
+      [
         'Pilot enquiries',
         'Registering interest saves the selected plan and request date with your account. Administrators can see your email to follow up on that request. Withdraw from the plans page to remove the request. No payment is collected.',
       ],
@@ -473,16 +477,16 @@ export const information = {
     ],
   ],
   contact: [
-    'Contact and corrections',
-    'Report a broken tool or help improve a study guide.',
+    'Contact InterviewPlanner',
+    'Get help with interview practice, account access or college events. Send a private message in English or Hinglish.',
     [
       [
-        'Public feedback',
-        'Open a GitHub issue with the page title, what you expected and what happened. For corrections, include a source that others can check.',
+        'Contact support',
+        'Choose a topic, add your name and a reply email, and describe what you need. For a broken tool, include the page title and what happened. For a correction, add a source we can check. Enable JavaScript to open the form and see the current phone and email.',
       ],
       [
         'Privacy',
-        'GitHub issues are public. For an account enquiry, use the support address when listed or request a private contact method without posting identifying information. Never include a CV, passwords, interview answers or screenshots of personal data.',
+        'Messages go to the private admin inbox and expire after 90 days. Only include what is needed to help you. Leave out your password, verification codes, CV and private interview answers.',
       ],
     ],
   ],

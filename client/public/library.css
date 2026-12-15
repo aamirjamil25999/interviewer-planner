@@ -58,3 +58,31 @@ a {
   color: var(--link);
   text-underline-offset: 4px;
 }
+header a,
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--ink);
+}
+:is(header, footer) a:is(:hover, :focus-visible) {
+  color: var(--link);
+}
+footer a:last-child {
+  color: var(--link);
+  padding-inline: 15px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 520px) {
+  footer {
+    gap: 6px 18px;
+    justify-content: start;
+  }
+  footer a {
+    font-size: 14px;
+  }
+}

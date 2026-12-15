@@ -1,0 +1,115 @@
+.support-inbox {
+  scroll-margin-top: 22px;
+}
+.support-inbox :is(.inbox-header, .inbox-actions, .btn, h2 button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.inbox-header {
+  justify-content: space-between;
+}
+.inbox-header h2 button {
+  border: none;
+  background: none;
+  padding: 6px 0;
+}
+.inbox-header h2 span,
+.inbox-row [data-status] {
+  background: var(--tint);
+  padding: 4px 9px;
+  color: var(--green-deep);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.inbox-header [aria-expanded='true'] svg:last-child,
+.inbox-row[open] summary svg {
+  transform: rotate(180deg);
+}
+.support-inbox p,
+.inbox-row small {
+  color: var(--muted);
+}
+.support-inbox .btn {
+  font-size: 14px;
+  font-weight: 650;
+  gap: 7px;
+  text-decoration: none;
+  padding: 10px 15px;
+  min-height: 42px;
+}
+.support-inbox button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--green-deep);
+}
+.inbox-edit fieldset {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.inbox-actions {
+  margin: 16px 0;
+}
+.inbox-row {
+  border-top: 1px solid var(--line);
+}
+.inbox-row summary {
+  display: grid;
+  gap: 14px;
+  align-items: center;
+  grid-template-columns: 1fr auto auto auto;
+  padding: 14px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.inbox-row summary::-webkit-details-marker {
+  display: none;
+}
+.inbox-row summary > span:first-child {
+  min-width: 0;
+}
+.inbox-row [data-status='read'] {
+  background: var(--soft);
+  color: var(--muted);
+}
+.inbox-row [data-status='resolved'] {
+  background: var(--soft);
+  color: var(--good);
+}
+.inbox-row p.inbox-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--soft);
+  padding: 16px;
+  border-radius: 10px;
+}
+.support-inbox [role='alert'] {
+  color: var(--error-ink);
+  background: var(--error-bg);
+  padding: 12px;
+  border-radius: 9px;
+}
+@media (max-width: 650px) {
+  .inbox-edit fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inbox-row summary {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+  }
+  .inbox-row small {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}
+@media print {
+  .support-inbox {
+    display: none;
+  }
+}

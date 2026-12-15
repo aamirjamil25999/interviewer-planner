@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { createInterview, currentUser, logout } from './api'
 import { loadSetup, rememberOpenInterview } from './setupStore'
 import { CodeXml } from 'lucide-react'
+import SiteFooter from './appearance/SiteFooter'
 import ThemePicker from './ThemePicker'
 const Admin = lazy(() => import('./screens/Admin'))
 const Auth = lazy(() => import('./screens/Auth'))
@@ -14,8 +15,9 @@ import { tools } from './learn/tools'
 const Learn = lazy(() => import('./learn/Learn'))
 const slug = route.slice(1)
 import { launchSlug } from './launch/routes.mjs'
+const Contact = lazy(() => import('./contact/Contact.jsx'))
 const Launch = lazy(() => import('./launch/Launch'))
-const PublicTool = launchSlug(route) ? Launch :
+const PublicTool = route === '/contact' ? Contact : launchSlug(route) ? Launch :
   Object.hasOwn(tools, slug) || articles.includes(slug)
     ? Learn
     : Object.hasOwn(routes, slug)
@@ -329,17 +331,7 @@ export default function App() {
         )}
       </Suspense>
       {['home', 'tools'].includes(screen) && (
-        <footer className="siteLinks">
-          <strong>InterviewPlanner.top</strong>
-          <a href="/learn">Bookshelf</a>
-          {__NETLIFY__ && <a href="/library">Interview library</a>}
-          <a href="/study-guides">Study guides</a>
-          <a href="/about">About</a>
-          <a href="/contact">Contact</a>
-          <a href="/privacy">Privacy & cookies</a>
-          <a href="/terms">Terms</a>
-          <a href="/account-security">Account security</a>
-        </footer>
+        <SiteFooter />
       )}
     </div>
   )

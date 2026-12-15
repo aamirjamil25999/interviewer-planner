@@ -1,5 +1,6 @@
 import { growthContestRoutes } from './growthContest.js'
 import { growthRoutes } from './growth.js'
+import { contactRoutes } from './contact.js'
 import { libraryRoutes } from './library.js'
 import { hosted } from './runtime.js'
 import { accountRoutes } from './account.js'
@@ -143,6 +144,7 @@ accountRoutes(api, { requireUser, clearSession })
 academyRoutes(api, { currentUser, requireUser })
 growthContestRoutes(api,{currentUser,requireUser})
 growthRoutes(api,{requireUser, publicUser})
+contactRoutes(api, { requireUser, publicUser })
 leagueRoutes(api, { currentUser, requireUser })
 passportRoutes(api, { currentUser, requireUser })
 pilotRoutes(api, {requireUser,publicUser})

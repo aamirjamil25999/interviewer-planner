@@ -215,13 +215,24 @@
   max-width: 740px;
 }
 .la-related,
-.launch footer.la-row {
+.launch .la-ways {
   border-top: 1px solid var(--line);
   margin: 44px 0 0;
   padding-top: 25px;
   font-size: 14px;
   gap: 16px 28px;
 }
+.launch .la-ways {
+  margin-top:16px;
+  border:0;
+  padding:0;
+  gap:8px 16px;
+}
+.la-ways a {
+  display:flex;align-items:center;min-height:42px;
+  color:var(--copy);
+}
+.la-ways a:hover {color:var(--accent);text-decoration:none}
 .la-related .la-row {
   gap: 12px 28px;
 }
@@ -419,3 +430,4 @@
     animation: none !important;
   }
 }
+@media print { .launch .la-ways { display:none } }

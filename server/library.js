@@ -24,7 +24,11 @@ function install() {
 function page(path, title, description, html) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${escape(title)} | InterviewPlanner.top</title><meta name="description" content="${escape(description)}">
-    <link rel="canonical" href="${base + path}"><link rel="stylesheet" href="/library.css"><link rel="icon" href="/icon.svg"></head>
+    <meta property="og:site_name" content="InterviewPlanner.top">
+    <link rel="canonical" href="${base + path}"><link rel="stylesheet" href="/library.css">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48 96x96">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"></head>
     <body><header><a href="/">InterviewPlanner.top</a><a href="/study-guides">Study guides</a></header>
     <main>${html}</main><footer><a href="/interview-questions">Practise questions</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></footer></body></html>`
 }

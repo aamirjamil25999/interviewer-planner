@@ -42,8 +42,6 @@ export default function Reader({ slug }) {
   }
   const topic = Object.keys(topicGuides).find((key) => topicGuides[key].includes(slug))
   const info = referenceFor(slug)
-  const support = import.meta.env.VITE_CONTACT_EMAIL || ''
-  const report = new URLSearchParams(location.search).get('post') || ''
   const guide = Object.hasOwn(guides, slug)
   const [title, desc, id, sections] = guide
     ? guides[slug]
@@ -79,22 +77,6 @@ export default function Reader({ slug }) {
           </section>
         ))}
       </article>
-      {slug === 'contact' && /^[a-f0-9-]{36}$/.test(report) && (
-        <p>Include this post reference without quoting private details · {report}</p>
-      )}
-      {slug === 'contact' && /^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$/.test(support) && (
-        <p>
-          <a href={'mailto:' + support}>Contact support privately · {support}</a>
-        </p>
-      )}
-      {slug === 'contact' && (
-        <a
-          href="https://github.com/aamirjamil25999/interviewer-planner/issues/new"
-          rel="noreferrer"
-        >
-          Report a public issue on GitHub ↗
-        </a>
-      )}
       {guide && info.links.length > 0 && (
         <aside className="sheet">
           <h2>Check the sources</h2>
@@ -106,7 +88,7 @@ export default function Reader({ slug }) {
               </a>
             </p>
           ))}
-          <a href="/contact">Report a correction</a>
+          <a href="/contact?topic=feedback">Report a correction</a>
         </aside>
       )}
       {guide && info.next && (
