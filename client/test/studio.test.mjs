@@ -17,9 +17,9 @@ import {
 } from '../src/launch/logic.mjs'
 
 test('Studio entries are distinct, reachable and include a lesson and example', () => {
-  assert.equal(launchSlugs.length, 28)
+  assert.equal(launchSlugs.length, 39)
   assert.deepEqual([...launchSlugs].sort(), Object.keys(launchPages).sort())
-  assert.equal(new Set(Object.values(groups).flat()).size, 26)
+  assert.equal(new Set(Object.values(groups).flat()).size, 37)
   for (const slug of launchSlugs) {
     assert.equal(launchSlug('/' + slug), slug)
     const { title, intro, lesson, example, tip } = launchPages[slug]

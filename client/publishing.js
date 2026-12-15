@@ -39,6 +39,7 @@ export function indexable(path) {
   return (
     ![
       '/admin',
+      '/my-prep','/smart-revision','/mock-comparison','/invite-friends','/practice-plus',
       '/public-passport',
       '/placement-passport',
       '/college-league',

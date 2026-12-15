@@ -81,6 +81,7 @@ export default function Report({ interviewId, onHome, onRepeat }) {
             <button className="btn" type="button" onClick={() => repeat('weak')} disabled={!!busy || !weak.length}>
               {busy === 'weak' ? 'Building questions…' : 'Retry weak topics'}
             </button>
+            <a className="btn" href="/mock-comparison">Compare my mocks</a>
             <button className="text-btn" type="button" onClick={onHome}>
               Home
             </button>

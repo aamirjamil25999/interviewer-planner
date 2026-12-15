@@ -24,6 +24,7 @@ import { questions as interviewDrills } from './src/bookshelf/interview.mjs'
 import { chapters, index } from './src/bookshelf/academy/catalog.mjs'
 import { chapterUrl, exerciseUrl, keyOf, paths, titleOf } from './src/bookshelf/academy/tracks.mjs'
 import { seed } from './src/bookshelf/sql.mjs'
+import { roadmapHtml, searchEnhancements } from './src/roadmaps/pages.mjs'
 import { launchPages } from './src/launch/content.mjs'
 import { launchSlugs } from './src/launch/routes.mjs'
 for (const slug of launchSlugs) {
@@ -38,6 +39,10 @@ pages['/learn'] = [
   'Free coding courses and interview practice',
   `Explore ${chapters.length} lessons across ${Object.keys(paths).length} tracks. Study worked examples, try practice questions and explain your approach in English or Hinglish.`,
 ]
+for (const [path, entry] of Object.entries(searchEnhancements)) {
+  if(!pages[path]) throw Error('Unknown search page '+path)
+  pages[path]=[entry.title,entry.description]
+}
 const lessons = new Map()
 for (const chapter of chapters) {
   const path = chapterUrl(chapter)
@@ -176,6 +181,7 @@ function bookshelf() {
     ${shelves.join('')}`
 }
 function content(path) {
+  if (Object.hasOwn(roadmapHtml,path.slice(1))) return roadmapHtml[path.slice(1)]
   if (Object.hasOwn(launchPages,path.slice(1))) {
     const item=launchPages[path.slice(1)]
     return '<h2>How to practise</h2><p>'+esc(item.lesson)+'</p><h2>Example</h2><pre>'+esc(item.example)+'</pre><p>'+esc(item.tip)+'</p>'+
@@ -590,7 +596,7 @@ for (const [path, [title, description]] of Object.entries(pages)) {
         '</h1><p>' +
         esc(description) +
         '</p>' +
-        content(path) +
+        (searchEnhancements[path]?.staticHtml || '') + content(path) +
         '</main></div>',
     )
   const file = path === '/' ? 'dist/index.html' : 'dist' + path + '.html'
@@ -629,7 +635,7 @@ await writeFile(
   ),
 )
 
-const pack = Object.entries(guides)
+const offlineGuides = Object.entries(guides)
   .map(
     ([key, [title, desc]]) =>
       '<details><summary>' +
@@ -641,20 +647,16 @@ const pack = Object.entries(guides)
       '</details>',
   )
   .join('')
-await writeFile(
-  'dist/offline.html',
-  '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="UTF-8"><meta name="robots" content="noindex"><title>Offline revision · InterviewPlanner.top</title><style>body{margin:auto;padding:1rem;max-width:700px;font:17px/1.6 system-ui;background:#f6f1e6;color:#183d31}a{color:inherit}summary{padding:1rem 0;font-weight:600;cursor:pointer}details{border-top:1px solid #a3bab3}h2{font-size:21px}</style></head><body data-offline-pack><h1>Offline revision pack</h1><p>Read these guides and practise the cases here. Interactive tools require a connection.</p><a href="/student-hub">Return to the student hub</a>' +
-    pack +
-    '</body></html>',
-)
+const { revisionDocument } = await import('./src/growth/offline.mjs')
+const pack = revisionDocument({ chapters, paths, esc, guides: offlineGuides })
+await writeFile('dist/offline.html', pack)
 
 const packId = createHash('sha256').update(pack).digest('hex').slice(0, 12)
 await writeFile(
   'dist/sw.js',
-  (await readFile('dist/sw.js', 'utf8')).replace(
-    'interviewer-offline-dev',
-    'interviewer-offline-' + packId,
-  ),
+  (await readFile('dist/sw.js', 'utf8'))
+    .replace('interviewer-offline-dev', 'interviewer-offline-' + packId)
+    .replace('/* public-lessons */ []', JSON.stringify(chapters.map(chapterUrl))),
 )
 
 const interpreters = [

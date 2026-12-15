@@ -3,7 +3,11 @@ import { download } from '../student/student'
 const names = {
   studio_view: 'Placement studio opens',
   studio_referral: 'Visits via a challenge invitation',
-  sprint_plan: 'Personalised plans created',
+  sprint_plan: 'Legacy plan interactions',
+  study_saved:'Plans saved',study_session_done:'Study sessions marked done',study_start:'Browsers completing their first plan session',
+  study_return7:'Browsers returning on day seven',job_match:'Job descriptions analysed',revision_started:'Revision sessions started',
+  daily_interview_done:'Daily interviews finished',live_contest_done:'Saturday contests finished',invite_shared:'Referral links copied or shared',
+  plus_view:'Practice pack visits',plus_done:'Practice packs reviewed',comparison_view:'Mock comparison views',
   simulation_finished: 'Company simulations completed',
   skill_track_done: 'Practice tracks reviewed',
   interest_view: 'Plan enquiry page opens',

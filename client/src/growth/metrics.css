@@ -1,0 +1,61 @@
+.gm {
+  min-width: 0;
+}
+.gm .panel-head {
+  flex-wrap: wrap;
+}
+.gm select {
+  width: auto;
+  max-width: 100%;
+}
+.gm-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(142px, 100%), 1fr));
+  gap: 16px;
+  margin: 22px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.gm-values strong {
+  display: block;
+  font-size: 32px;
+  color: var(--ink);
+}
+.gm-graph {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 88px;
+  border-bottom: 1px solid var(--line);
+}
+.gm-graph span {
+  background: var(--green);
+  flex: 1;
+  border-radius: 5px 5px 0 0;
+}
+.gm-scroll {
+  overflow-x: auto;
+}
+.gm table {
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 13px;
+}
+.gm :is(th, td) {
+  white-space: nowrap;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.gm details {
+  margin: 15px 0;
+}
+.gm summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.gm h3 {
+  margin-top: 22px;
+}
+.gm p {
+  line-height: 1.6;
+}

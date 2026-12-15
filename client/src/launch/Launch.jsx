@@ -28,7 +28,10 @@ const hub = slug === 'placement-studio'
 const section = Object.keys(groups).find((group) => groups[group].includes(slug))
 const page = launchPages[slug]
 const entries = Object.entries(groups)
-const topics = [Map, CodeXml, GraduationCap, UsersRound]
+const topics = [Map, CodeXml, GraduationCap, BookOpen, UsersRound]
+const Growth = load(() => import('../growth/Growth'))
+const Contests = load(() => import('../growth/Contests'))
+const Roadmap = load(() => import('../roadmaps/Roadmap'))
 const chosen = ['skill-assessment', 'placement-passport', 'public-passport'].includes(slug)
   ? Passport
   : ['college-league', 'code-battle', 'peer-review'].includes(slug)
@@ -40,7 +43,13 @@ const chosen = ['skill-assessment', 'placement-passport', 'public-passport'].inc
         : ['plans', 'ambassadors'].includes(slug)
           ? Partners
           : Practice
-const Tool = chosen
+const Tool = ['daily-interview', 'live-contest'].includes(slug)
+  ? Contests
+  : groups['Company roadmaps'].includes(slug)
+    ? Roadmap
+    : ['my-prep', 'invite-friends', 'smart-revision', 'mock-comparison', 'practice-plus'].includes(slug)
+      ? Growth
+      : chosen
 if (hub) track('studio_view')
 if (slug === 'plans') track('interest_view')
 if (new URLSearchParams(location.search).get('from') === 'campus') track('studio_referral')
@@ -71,9 +80,9 @@ function Studio() {
               <Timer size={18} />
               Take the 10-minute test
             </a>
-            <a href="/placement-passport" className="la-btn secondary">
+            <a href="/my-prep" className="la-btn secondary">
               <FileCheck2 size={18} />
-              My passport
+              My dashboard
             </a>
           </div>
         </div>
@@ -121,6 +130,7 @@ export default function Launch(props) {
           <Compass size={17} />
           Placement studio
         </a>
+        <a href="/my-prep">My prep</a>
         <a href="/prep-coach">Study plan</a>
         <a href="/placement-passport">Passport</a>
         <a href="/college-league">League</a>

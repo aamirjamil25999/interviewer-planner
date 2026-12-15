@@ -1,115 +1,202 @@
 import { useState, useEffect } from 'react'
-import { Check, Copy, Printer, ArrowRight } from 'lucide-react'
+import { Check, Copy, Printer, ArrowRight, CalendarDays, MessageCircle, QrCode, Download } from 'lucide-react'
 import { request } from '../api'
 import { track } from '../prep/tracking'
 import { offers } from './offers.mjs'
-const week = [
-  [
-    'Set a baseline',
-    'Take a 10-minute assessment privately. Note one topic to practise.',
-    '/skill-assessment',
-  ],
-  ['Work through a pattern', 'Compare two solutions to a search problem.', '/dsa-patterns'],
-  ['Explain data', 'Predict which customers have no orders. Run a left join.', '/sql-visualizer'],
-  ['Learn in pairs', 'Review a practice answer and give one specific improvement.', '/peer-review'],
-  ['Practise under time pressure', 'Pair up for a short coding round. Discuss edge cases.', '/code-battle'],
-  ['Rehearse an interview', 'Practise a scenario and a behavioural follow-up.', '/company-simulator'],
-  ['Review as a group', 'Run the second assignment and compare the group summary.', '/college-league'],
-]
+import { tracks, validDate, scheduleFor, agendaFile, posterFor } from '../growth/campusToolkit.mjs'
+import { dateKey } from '../bookshelf/academy/progress.mjs'
+import '../growth/ambassador.css'
+
 function Ambassador() {
-  const [title, write] = useState('Campus practice week'),
-    [start, date] = useState(''),
-    [copied, set] = useState(false)
-  const url = location.origin + '/ambassadors?from=campus'
-  const invitation =
-    (title.trim() || 'Campus practice week') +
-    (start ? ' · Starts ' + start : '') +
-    '\nJoin seven days of free placement practice. We’ll try an assessment, solve challenges and practise explaining a project. Independent student event. No job or interview offer.\n' +
-    url
+  const params = new URLSearchParams(location.search)
+  const [title, write] = useState('Campus practice week')
+  const [start, date] = useState(() => (validDate(params.get('week')) ? params.get('week') : dateKey()))
+  const [focus, pick] = useState(() =>
+    Object.hasOwn(tracks, params.get('track')) ? params.get('track') : 'general',
+  )
+  const week = scheduleFor(start, focus)
+  useEffect(() => {
+    if (location.hash === '#agenda') document.getElementById('agenda')?.scrollIntoView({ block: 'start' })
+  }, [])
   return (
-    <>
-      <div className="la-grid">
+    <div className="cp-invite">
+      <div className="la-grid cp-settings">
         <section className="la-card">
           <h2>Invite your club</h2>
           <label>
-            Event name
-            <input
-              maxLength={70}
-              value={title}
-              onChange={(e) => {
-                set(false)
-                write(e.target.value)
-              }}
-            />
+            Event name · print only
+            <input maxLength={70} value={title} onChange={(e) => write(e.target.value)} />
           </label>
           <label>
             Start date
             <input
               type="date"
+              min="2000-01-01"
+              max="2099-12-31"
               value={start}
-              onChange={(e) => {
-                set(false)
-                date(e.target.value)
-              }}
+              onChange={(e) => date(e.target.value)}
             />
           </label>
           <label>
-            Invitation
-            <textarea readOnly rows={6} onFocus={(e) => e.target.select()} value={invitation} />
+            Practice track
+            <select value={focus} onChange={(e) => pick(e.target.value)}>
+              {Object.entries(tracks).map(([id, name]) => (
+                <option value={id} key={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
           </label>
-          <button
-            className="la-btn"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(invitation)
-                set('Copied')
-                track('challenge_shared')
-              } catch {
-                set('Select and copy the invitation above')
-              }
-            }}
-          >
-            <Copy size={15} />
-            {copied || 'Copy invitation'}
-          </button>
+          {week ? (
+            <Invite key={week.url} week={week} />
+          ) : (
+            <p role="alert">Choose a valid start date between 2000 and 2099.</p>
+          )}
         </section>
         <section className="la-card">
           <h2>Host the first session</h2>
           <ol>
             <li>Agree on dates with your placement cell. Ask before sharing an invite in any class group.</li>
             <li>
-              <a href="/campus">Create a private group</a> and share its code only with invited students.
+              <a href="/campus">Create a private group</a> and send the code separately to invited students.
             </li>
             <li>
-              Choose a baseline assignment in <a href="/college-league">College league</a>. Allow everyone the
-              same time.
+              For a group comparison, assign a baseline in <a href="/college-league">College league</a> before
+              day one. Use the same time limit for the retest.
             </li>
-            <li>Compare with the retest. Report group participation and improvement only with permission.</li>
+            <li>On day seven, compare results. Share only group summaries with permission.</li>
           </ol>
-          <p>Use a separate group for each cohort. Keep the invite code out of public announcements.</p>
+          <p>Use a separate group for each cohort. Pair and group activities may require an account.</p>
+          <div className="la-feature">
+            Only the start date and track go into the public schedule link. Event names stay in this tab and
+            on your printed agenda. The link never grants access to a class.
+          </div>
           <a href="/plans?offer=organiser">Request organiser support →</a>
         </section>
       </div>
-      <div className="la-row space">
-        <h2>Your seven-day agenda</h2>
-        <button onClick={() => window.print()}>
-          <Printer size={15} />
-          Print schedule
+      {week && <Agenda key={week.url} title={title} week={week} />}
+    </div>
+  )
+}
+
+function Invite({ week }) {
+  const [note, tell] = useState('')
+  const [poster, preview] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(week.message)
+      tell('Invitation copied.')
+      track('challenge_shared')
+    } catch {
+      tell('Select the invitation above and copy it manually.')
+    }
+  }
+  async function makePoster() {
+    setBusy(true)
+    tell('')
+    try {
+      preview(await posterFor(week))
+    } catch {
+      tell('Could not create a poster. You can copy the invite or print the schedule.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <label>
+        Invitation
+        <textarea readOnly rows={6} onFocus={(e) => e.target.select()} value={week.message} />
+      </label>
+      <small>WhatsApp opens a draft. Choose the recipients and send it yourself.</small>
+      <div className="la-row">
+        <button className="la-btn" onClick={copy}>
+          <Copy size={16} />
+          Copy invitation
         </button>
+        <a
+          className="la-btn secondary"
+          href={week.whatsApp}
+          onClick={() => track('share_opened')}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <MessageCircle size={16} />
+          WhatsApp
+        </a>
+        {!poster && (
+          <button onClick={makePoster} disabled={busy}>
+            <QrCode size={16} />
+            {busy ? 'Preparing…' : 'Create QR poster'}
+          </button>
+        )}
       </div>
-      <div className="la-list">
-        {week.map(([name, task, path], i) => (
-          <section key={name}>
-            <h3>
-              Day {i + 1} · {name}
-            </h3>
-            <a href={path}>{task} →</a>
-          </section>
-        ))}
-      </div>
+      {poster && (
+        <div className="la-row">
+          <img width="132" height="165" src={poster} alt="Seven-day challenge poster with QR code" />
+          <a className="la-btn secondary" href={poster} download="campus-practice.png">
+            <Download size={16} />
+            Download poster
+          </a>
+        </div>
+      )}
+      <small role="status">{note}</small>
     </>
   )
 }
+
+function Agenda({ week, title }) {
+  const [note, tell] = useState('')
+  function calendar() {
+    try {
+      const data = agendaFile(week.rows[0].date, week.track)
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(new Blob([data], { type: 'text/calendar;charset=utf-8' }))
+      a.download = 'campus-practice.ics'
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+      tell('Open the downloaded .ics file in your calendar to import seven all-day tasks.')
+    } catch {
+      tell('Calendar export unavailable. Use Print schedule to save a copy.')
+    }
+  }
+  return (
+    <section id="agenda">
+      <div className="la-row space">
+        <div>
+          <h2>{title.trim() || 'Campus practice week'}</h2>
+          <small>{week.title} · Seven-day agenda</small>
+        </div>
+        <div className="la-row cp-actions">
+          <button onClick={calendar}>
+            <CalendarDays size={16} />
+            Download calendar
+          </button>
+          <button onClick={() => window.print()}>
+            <Printer size={15} />
+            Print schedule
+          </button>
+        </div>
+      </div>
+      <small role="status">{note}</small>
+      <div className="la-list">
+        {week.rows.map(({ name, task, date, short, path }, i) => (
+          <section key={name}>
+            <time dateTime={date}>{short}</time>
+            <div>
+              <h3>
+                Day {i + 1} · {name}
+              </h3>
+              <a href={path}>{task} →</a>
+            </div>
+          </section>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export default function Partners({ slug, user, login }) {
   const [account, set] = useState(null),
     [status, notice] = useState(''),
@@ -159,9 +246,10 @@ export default function Partners({ slug, user, login }) {
       <section className="la-card">
         <h2>Free practice · ₹0</h2>
         <p>Keep using lessons, mock interviews, the placement passport and college groups for free.</p>
-        <a className="la-btn" href="/placement-studio">
+        <div className="la-row"><a className="la-btn" href="/practice-plus">Try the practice pack · ₹0</a>
+        <a className="la-btn secondary" href="/placement-studio">
           Explore free tools <ArrowRight size={15} />
-        </a>
+        </a></div>
       </section>
       <h2 style={{ marginTop: 32 }}>Pilot interest</h2>
       <p>

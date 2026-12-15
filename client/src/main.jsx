@@ -1,6 +1,12 @@
 import './appearance/fonts.css'
 import './appearance/navigation.css'
 
+import { observeDay } from './prep/tracking'
+if (location.pathname !== '/admin' && !location.pathname.startsWith('/u/')) {
+  observeDay()
+  window.addEventListener('pageshow',e=>{if(e.persisted)observeDay()})
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)observeDay()})
+}
 function showReadingView(error) {
   // A failed chunk must leave the original, readable page available.
   document.getElementById('route-opening')?.remove()
