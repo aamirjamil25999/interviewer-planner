@@ -1,3 +1,4 @@
+import { companyPath } from '../roadmaps/meta.mjs'
 import Example from '../learn/Example'
 import { ArrowUpRight } from 'lucide-react'
 import { route } from './Nav'
@@ -42,6 +43,9 @@ export function Hub(props) {
           Independent exercises for {company.name} applicants. These questions are original practice
           material.
         </p>
+        {companyPath(company.id) && (
+          <a href={companyPath(company.id)}>Start the seven-day {company.name} plan →</a>
+        )}
         <QuestionList items={company.ids.map(findQuestion)} />
         {companyGuides[company.id] && (
           <a href={'/' + companyGuides[company.id]}>Read the {company.name} practice guide →</a>

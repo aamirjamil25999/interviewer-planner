@@ -1,3 +1,4 @@
+import { currentDay } from '../growth/shortcut.mjs'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
@@ -293,6 +294,7 @@ const faq = [
   ],
 ]
 export function HarbourIntro() {
+  const [day,setDay] = useState(currentDay)
   const [resume, setResume] = useState(() => readResume())
   function readResume() {
     try {
@@ -302,7 +304,7 @@ export function HarbourIntro() {
     return ''
   }
   useEffect(() => {
-    const refresh = () => setResume(readResume())
+    const refresh = () => { setResume(readResume()); setDay(currentDay()) }
     window.addEventListener('pageshow', refresh)
     window.addEventListener('storage', refresh)
     return () => {
@@ -326,8 +328,8 @@ export function HarbourIntro() {
         <Language />
         <p>Run your code, check the results and practise answering in English or Hinglish.</p>
         <div className="hp-actions">
-          <a className="hp-start" href={resume || '/learn#/continue'}>
-            {resume || started ? 'Continue practice' : 'Start practising'}
+          <a className="hp-start" href={day ? '/prep-coach#day-'+day : resume || '/learn#/continue'}>
+            {day ? 'Continue day '+day : resume || started ? 'Continue practice' : 'Start practising'}
             <ArrowRight size={18} />
           </a>
           <a href="/learn">
@@ -341,6 +343,11 @@ export function HarbourIntro() {
         </div>
       </div>
       <Harbour />
+      <nav className="prep-jumps" aria-label="Daily practice">
+        <a href="/my-prep">My preparation</a>
+        <a href="/daily-interview">Daily interview</a>
+        <a href="/live-contest">Saturday contest</a>
+      </nav>
       <div className="hp-metrics">
         {[
           [11, 'Learning tracks', '/learn#/courses'],

@@ -1,4 +1,5 @@
 // Independent practice scenarios, not employer interview transcripts.
+import { introMeta } from '../roadmaps/meta.mjs'
 import { fieldGuides } from './fieldGuides.js'
 export const guides = {
   ...fieldGuides,
@@ -95,8 +96,7 @@ export const guides = {
     ],
   ],
   'self-introduction-for-interview': [
-    'Self-introduction for a job interview with sample answers',
-    'Practise a 30-second answer to “Tell me about yourself” and a longer version for a technical round. Both examples work without previous employment.',
+    ...introMeta,
     'self-introduction',
     [
       [
@@ -406,7 +406,7 @@ export const information = {
     [
       [
         'In this browser',
-        'A public offline guide pack may be cached after you visit the student hub. Appearance, activity, bookmarks, study plans, application entries and scores can remain in this browser profile. They may be visible to others who share it. Clear this site’s storage to remove local history. Guest setup and temporary preview mocks use tab storage. Browser exports stay on your device unless you share them.',
+        'The homepage and selected study pages can cache a public offline pack of questions and worked examples. Offline mode does not cache account pages or API responses. Appearance, activity, bookmarks, study plans, application entries and scores can remain in this browser profile. They may be visible to others who share it. Clear this site’s storage to remove local history. Guest setup and temporary preview mocks use tab storage. Browser exports stay on your device unless you share them.',
       ],
       [
         'Accounts and interviews',
@@ -418,7 +418,7 @@ export const information = {
       ],
       [
         'Other services',
-        'Hosting and database providers process requests and records. The activity counter stores daily totals by action, such as checking answers, downloading a workbook or completing a course week. It does not store your answers or an account ID with these counts. It skips events when Do Not Track is on. Speech recognition may send audio to your browser provider. Camera recordings stay in the tab. GitHub review sends the supplied public username to GitHub. Email delivery, if enabled, shares your address with the mail provider. Optional external AI is disabled by default.',
+        'Hosting and database providers process requests and records. The activity counter stores daily totals by action, such as checking answers, downloading a workbook or completing a course week. It does not store your answers or an account ID with these counts. We count an active browser once per UTC day and a return seven days after its first completed plan session. Dates used to count these events stay on this device. Clearing storage can reset counts. Do Not Track and Global Privacy Control opt out of these event counts. Speech recognition may send audio to your browser provider. Camera recordings stay in the tab. GitHub review sends the supplied public username to GitHub. Email delivery, if enabled, shares your address with the mail provider. Optional external AI is disabled by default.',
       ],
       [
         'Placement studio and recordings',
@@ -431,6 +431,14 @@ export const information = {
       [
         'League and peer practice',
         'Campus members use aliases. Group assignments and results are stored on the server. Weekly league comparisons use opt-in group totals. A code battle shares a practice result with the other participant, without uploading your code. Peer review shares selected practice phrases and structured feedback with group members. Do not share invite codes publicly.',
+      ],
+      [
+        'Study plans and practice',
+        'Saving a plan keeps the role, minutes and topic IDs in this browser. The skills analyser extracts keywords locally. Moving excerpts to a full mock can send them to the server when you begin. Mock comparisons use local scores or your signed-in results. Daily interview answers and case notes stay in the current tab.',
+      ],
+      [
+        'Saturday contest and referrals',
+        'The server stores the most recent weekly attempt on your account. If you publish, a generated alias and score are visible on the weekly board. You can withdraw while the board is current. A personal invite code links the referring account and the new account at signup. Referral progress shows counts. Sharing opens the platform you choose and can send the invitation text and link to that platform.',
       ],
       [
         'Pilot enquiries',

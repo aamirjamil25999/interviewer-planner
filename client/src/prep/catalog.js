@@ -1,3 +1,4 @@
+import { topicMeta } from '../roadmaps/meta.mjs'
 import { worked } from './worked.js'
 import { hrBank, extraExamplesHi } from './hrBank.js'
 import { technicalBank } from './technicalBank.js'
@@ -156,7 +157,7 @@ export const pages = {
   ],
 }
 for (const t of topics)
-  pages['/interview-questions/' + t.id] = [
+  pages['/interview-questions/' + t.id] = topicMeta[t.id] ?? [
     t.label + ' interview questions and answers',
     'Practise ' + t.label + ' with prompts, answer checklists and follow-up questions.',
   ]

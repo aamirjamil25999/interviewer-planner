@@ -12,9 +12,14 @@ export async function request(path, options) {
 }
 
 export function signup(body) {
+  let invite
+  try {invite=sessionStorage.getItem('prep-invite')}catch{}
   return request('/api/auth/signup', {
     method: 'POST',
-    body: JSON.stringify({ ...body, invite: sessionStorage.getItem('prep-invite') }),
+    body: JSON.stringify({ ...body, invite }),
+  }).then(data=>{
+    try {sessionStorage.removeItem('prep-invite')}catch{}
+    return data
   })
 }
 

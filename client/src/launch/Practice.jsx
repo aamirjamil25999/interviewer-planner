@@ -1,8 +1,18 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
 import { profiles } from './tracks.mjs'
-import { topics, roles, coachState, match, plan, record, result, read } from './logic.mjs'
+import { topics, roles, coachState, match, record, result, read } from './logic.mjs'
 import { track } from '../prep/tracking'
+import {
+  settings,
+  schedule,
+  savePlan,
+  completeDay,
+  clearPlan,
+  minuteOptions,
+  topicIds,
+} from '../growth/coach.mjs'
+import '../growth/coach.css'
 import { Simulate } from './Simulator'
 import { Projects, CodeReview } from './Projects'
 
@@ -21,7 +31,7 @@ function Comparison({ onMock }) {
     step(0)
     draft('')
     set(match(cv, jd))
-    track('sprint_plan')
+    track('job_match')
   }
   const current = report?.drill[i]
   const summary = ([heading, ids]) => (
@@ -48,7 +58,7 @@ function Comparison({ onMock }) {
           onClick={() => {
             clear()
             setCV('Built a React timetable in JavaScript and reviewed changes using Git.')
-            setJD('Frontend trainee with React, REST APIs, testing, Git and SQL.')
+            setJD('Required skills: React, REST APIs, testing and Git. Preferred: SQL.')
           }}
         >
           Use sample
@@ -100,7 +110,9 @@ function Comparison({ onMock }) {
         <div className="la-grid">
           <div className="la-card">
             <h2>Your keyword map</h2>
-            {report.needs.length > 0 ? (
+            {jd.trim() && !cv.trim() ? (
+              <p>Job-only view. Add a resume excerpt to check which skills you’ve described.</p>
+            ) : report.needs.length > 0 ? (
               <p>
                 {report.shared.length} of {report.needs.length} recognised job skills also appear in your
                 resume. A missing keyword does not establish a skill gap.
@@ -112,10 +124,13 @@ function Comparison({ onMock }) {
             )}
             {[
               ['In both', report.shared],
-              ['Study next', report.missing],
+              [cv.trim() ? 'Study next' : 'Job topics', report.missing],
               ['Also in your resume', report.skills.filter((k) => !report.shared.includes(k))],
-            ].map(summary)}
-            <a href={'/prep-coach?topics=' + report.drill.join(',')}>Build a seven-day plan →</a>
+            ]
+              .filter(([, items]) => items.length)
+              .map(summary)}
+            <a href={'/prep-coach?topics=' + report.drill.slice(0, 7).join(',')}>Build a seven-day plan →</a>
+            <small className="co-meta">Uses up to seven topic names. No pasted text in the link.</small>
           </div>
           <div className="la-card">
             <small>
@@ -146,6 +161,43 @@ function Comparison({ onMock }) {
           </div>
         </div>
       )}
+      {report?.focus.length > 0 && (
+        <section className="la-card">
+          <h2>Job requirements and evidence</h2>
+          <p>
+            These suggestions use keyword and phrasing clues. Check the job description before treating any
+            skill as essential. Only mention work you have actually done.
+          </p>
+          {report.focus.map((k) => {
+            const found = report.skills.includes(k)
+            const label = report.required.includes(k)
+              ? 'Required'
+              : report.optional.includes(k)
+                ? 'Preferred'
+                : 'Mentioned'
+            return (
+              <div key={k} className="co-bullet">
+                <div className="la-row space">
+                  <strong>
+                    {topics[k][0]} · {label}
+                  </strong>
+                  <a href={topics[k][2]}>Practise {topics[k][0]} ↗</a>
+                </div>
+                <p>
+                  {!found
+                    ? cv.trim()
+                      ? 'Not seen in your resume. Try the exercise, then describe one result you can demonstrate.'
+                      : 'Practise this skill and prepare one relevant example.'
+                    : report.evidence.includes(k)
+                      ? 'An action verb appears near this skill. Explain what you changed and how you checked the result.'
+                      : 'The skill appears without a clear action. Add the part you built, fixed or measured.'}
+                </p>
+                <small>{topics[k][3]}</small>
+              </div>
+            )
+          })}
+        </section>
+      )}
       {report && (
         <details>
           <summary>Practise in the full mock interview</summary>
@@ -159,38 +211,82 @@ function Comparison({ onMock }) {
     </>
   )
 }
+function draftConfig() {
+  const saved = settings()
+  const params = new URLSearchParams(location.search)
+  const focus = topicIds((params.get('topics') || '').split(','))
+  if (!focus.length || focus.join() === saved.priorities.join()) return saved
+  return { ...saved, priorities: focus, order: [], hasPlan: false }
+}
 function Coach() {
   const [s, update] = useState(coachState)
-  const [role, pick] = useState(() => {
-    try {
-      const r = localStorage.getItem('ip:coach:role')
-      if (Object.hasOwn(roles, r)) return r
-    } catch {}
-    return Object.keys(roles)[0]
-  })
-  const [mins, set] = useState(20)
+  const [config, setConfig] = useState(draftConfig)
+  const [stored, setStored] = useState(settings)
   const [issue, warn] = useState('')
-  const priorities = (new URLSearchParams(location.search).get('topics') || '')
-    .split(',')
-    .filter((k) => Object.hasOwn(topics, k))
-  const rows = plan(role, priorities, s, 7, mins)
-  const done = rows.filter((r) => s.completed[r.id]).length
+  const [status, say] = useState('')
+  const { role, minutes, priorities } = config
+  const rows = schedule(config, s)
+  const done = rows.filter((r) => r.done).length
+  const next = rows.find((r) => !r.done)
+  useEffect(() => {
+    const jump = () => {
+      if (/^#day-[1-7]$/.test(location.hash))
+        document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' })
+    }
+    jump()
+    const refresh = () => update(coachState())
+    window.addEventListener('hashchange', jump)
+    window.addEventListener('storage', refresh)
+    window.addEventListener('pageshow', refresh)
+    return () => {
+      window.removeEventListener('hashchange', jump)
+      window.removeEventListener('storage', refresh)
+      window.removeEventListener('pageshow', refresh)
+    }
+  }, [])
+  function edit(changes) {
+    setConfig({ ...config, order: [], ...changes, hasPlan: false })
+    say('')
+    warn('')
+  }
+  function loadSaved() {
+    const base = settings()
+    setConfig(base)
+    setStored(base)
+    update(coachState())
+    warn('')
+    history.replaceState(history.state, '', location.pathname)
+  }
+  function save() {
+    if (!savePlan({ ...config, order: rows.map((row) => row.topic) }))
+      return warn('Unable to save. Enable storage in this browser.')
+    loadSaved()
+    track('study_saved')
+    say('Your plan is saved on this device.')
+  }
+  function clear() {
+    if (!clearPlan()) return warn('Browser storage is unavailable.')
+    loadSaved()
+    say('Plan settings cleared. Practice history and completed sessions are unchanged.')
+  }
+  function toggle(row) {
+    const current = read().completed[row.id]
+    if (!!current === row.done) {
+      if (!completeDay(row.id, !row.done))
+        return warn('Unable to update progress. Enable storage in this browser.')
+      if (!row.done) track('study_session_done')
+    }
+    update(coachState())
+    warn('')
+    say('')
+  }
   return (
     <>
       <div className="la-card">
         <div className="la-split">
           <label>
             Target role
-            <select
-              value={role}
-              onChange={(e) => {
-                pick(e.target.value)
-                try {
-                  localStorage.setItem('ip:coach:role', e.target.value)
-                } catch {}
-                track('sprint_plan')
-              }}
-            >
+            <select value={role} onChange={(e) => edit({ role: e.target.value })}>
               {Object.keys(roles).map((r) => (
                 <option key={r}>{r}</option>
               ))}
@@ -198,71 +294,136 @@ function Coach() {
           </label>
           <label>
             Minutes per day
-            <select value={mins} onChange={(e) => set(+e.target.value)}>
-              {[10, 20, 30, 45, 60].map((n) => (
+            <select value={minutes} onChange={(e) => edit({ minutes: +e.target.value, order: config.order })}>
+              {minuteOptions.map((n) => (
                 <option key={n}>{n}</option>
               ))}
             </select>
           </label>
         </div>
-        <div className="la-row space">
-          <strong>{done}/7 sessions complete</strong>
-          <a href="/skill-assessment">Update skills with a test →</a>
-        </div>
-        <p>
-          Topics with low practice scores or more outstanding reviews come first. This uses scores you choose
-          to save and your Bookshelf activity on this device.
-        </p>
-        {priorities.length > 0 && <p>Interview focus · {priorities.map((k) => topics[k][0]).join(', ')}</p>}
-        <a href="/resume-interview">Compare a resume with a job description</a>
-      </div>
-      {issue && <p role="alert">{issue}</p>}
-      <div className="la-list">
-        {rows.map(({ topic, id, title, prompt, learn, review, url }, i) => (
-          <section key={id}>
-            <div className="la-row space">
-              <h3>
-                Day {i + 1} · {title}
-              </h3>
-              <small>
-                {s.skills[topic]
-                  ? s.skills[topic].score + ' / ' + s.skills[topic].total + ' successful or clear of review'
-                  : 'No local score'}
-              </small>
-            </div>
-            <p>
-              {learn} min · <a href={url}>Open {title} practice ↗</a>
-            </p>
-            <p>
-              {review} min · {prompt}
-            </p>
-            <button
-              aria-pressed={!!s.completed[id]}
-              onClick={() => {
-                const fresh = coachState()
-                if (fresh.completed[id]) {
-                  try {
-                    const base = read()
-                    delete base.completed[id]
-                    localStorage.setItem('ip:sprint:v1', JSON.stringify(base))
-                  } catch {
-                    warn('Browser storage is unavailable.')
+        <details>
+          <summary>
+            Focus topics ·{' '}
+            {priorities.length ? priorities.map((k) => topics[k][0]).join(', ') : 'Choose up to seven'}
+          </summary>
+          <p>
+            Pick up to seven topics. Your focus comes first and the remaining days follow your role. Lower
+            scores come first within each group.
+          </p>
+          <div className="co-focus">
+            {Object.keys(topics).map((k) => (
+              <label key={k}>
+                <input
+                  type="checkbox"
+                  checked={priorities.includes(k)}
+                  disabled={priorities.length === 7 && !priorities.includes(k)}
+                  onChange={(e) =>
+                    edit({
+                      priorities: e.target.checked ? [...priorities, k] : priorities.filter((t) => t !== k),
+                    })
                   }
-                } else if (!record(id)) warn('Unable to save in this browser.')
+                />
+                {topics[k][0]}
+              </label>
+            ))}
+          </div>
+          <button disabled={!priorities.length} onClick={() => edit({ priorities: [] })}>
+            Use role topics
+          </button>
+        </details>
+        <small>
+          Save only the role, time and topic order in this browser. Anyone using this device can see the plan.
+          Completed topics carry over for the same role.
+        </small>
+        <div className="la-row">
+          {!config.hasPlan ? (
+            <button className="la-btn" onClick={save}>
+              Save plan
+            </button>
+          ) : (
+            <button
+              onClick={() => {
                 update(coachState())
+                edit({})
               }}
             >
-              {s.completed[id] ? (
-                <>
-                  <Check size={16} />
-                  Complete · Undo
-                </>
-              ) : (
-                'Mark complete'
-              )}
+              Rebuild from latest scores
             </button>
-          </section>
-        ))}
+          )}
+          {!config.hasPlan && stored.hasPlan && (
+            <button
+              onClick={() => {
+                loadSaved()
+                say('Saved plan restored.')
+              }}
+            >
+              Restore saved plan
+            </button>
+          )}
+          {stored.hasPlan && <button onClick={clear}>Clear saved plan</button>}
+          <a href="/my-prep">My dashboard →</a>
+        </div>
+        <small className="co-banner" role="status">
+          {status ||
+            (config.hasPlan
+              ? 'Saved on this device. Rebuild to preview a new order.'
+              : stored.hasPlan
+                ? 'Preview only. Save to replace your current plan.'
+                : 'Save this plan to continue from the homepage.')}
+        </small>
+        {issue && <p role="alert">{issue}</p>}
+      </div>
+      <div className="la-row space">
+        <strong>{done}/7 sessions complete</strong>
+        {next ? (
+          <a href={'#day-' + next.day}>
+            Continue day {next.day} · {next.title} ↓
+          </a>
+        ) : (
+          <a href="/skill-assessment">Reassess your skills →</a>
+        )}
+      </div>
+      <progress className="co-bar" max="7" value={done} aria-label="Completed study sessions" />
+      <div className="la-row">
+        <a href="/resume-interview">Compare a resume with a job description</a>
+        <a href="/smart-revision">Review missed questions</a>
+        <a href="/skill-assessment">Update skills with a test</a>
+      </div>
+      <div className="la-list">
+        {rows.map((row) => {
+          const { id, topic, title, prompt, learn, review, url, day, done } = row
+          const skill = s.skills[topic]
+          return (
+            <section key={id} id={'day-' + day} className="co-day">
+              <div className="la-row space">
+                <h3>
+                  Day {day} · {title}
+                </h3>
+                <small>
+                  {skill
+                    ? skill.score + ' / ' + skill.total + ' successful or clear of review'
+                    : 'No local score'}
+                </small>
+              </div>
+              <p>
+                {learn} min · <a href={url}>Open {title} practice ↗</a>
+              </p>
+              <p>
+                {review} min · {prompt}
+              </p>
+              <button aria-pressed={done} onClick={() => toggle(row)}>
+                {done ? (
+                  <>
+                    <Check size={16} />
+                    Complete · Undo
+                  </>
+                ) : (
+                  'Mark complete'
+                )}
+              </button>
+            </section>
+          )
+        })}
       </div>
       <a className="la-btn" href="/company-simulator">
         Try a placement round

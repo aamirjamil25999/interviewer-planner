@@ -1,12 +1,12 @@
 {
   "name": "InterviewPlanner.top",
   "short_name": "InterviewPlanner",
-  "description": "Mock interviews, study guides and placement practice.",
-  "start_url": "/student-hub",
+  "description": "Interview practice, coding lessons and offline revision in English and Hinglish.",
+  "start_url": "/my-prep",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f1e6",
-  "theme_color": "#0b4f3e",
+  "background_color": "#0c0d11",
+  "theme_color": "#111521",
   "icons": [
     {
       "src": "/icon.svg",
@@ -22,6 +22,21 @@
       "src": "/prep-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    }
+  ],
+  "id": "/student-hub",
+  "shortcuts": [
+    {
+      "name": "Offline revision",
+      "url": "/offline"
+    },
+    {
+      "name": "Daily interview",
+      "url": "/daily-interview"
+    },
+    {
+      "name": "Bookshelf",
+      "url": "/learn"
     }
   ]
 }

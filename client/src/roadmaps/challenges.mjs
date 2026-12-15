@@ -1,0 +1,125 @@
+// Original small interview cases. The learner predicts a result before revealing the explanation.
+export const drills = {
+  git: {
+    title: 'What will Git keep?',
+    lab: ['/git-simulator', 'Try the Git simulator'],
+    cases: [
+      {
+        prompt: 'A tracked file starts at 10. What value will the new commit contain?',
+        code: '# Edit limit.txt to 15\ngit add limit.txt\n# Edit limit.txt again to 20\ngit commit -m "Adjust limit"',
+        choices: ['10', '15', '20'],
+        correct: 1,
+        why: 'The staging area contains the version from git add. The later edit to 20 stays in the working tree. Use git diff and git diff --cached before committing to see both changes.',
+        mix: 'git add ke waqt value 15 thi. Commit mein wahi jaayegi. Baad mein likha 20 abhi working tree mein hai.',
+        follow: 'How would you include the second edit before making the commit?',
+        source: ['Git · staging files', 'https://git-scm.com/docs/git-add'],
+      },
+      {
+        prompt: 'The diagram shows the full history. What changes when this succeeds?',
+        code: 'A ── B ── C  feature\n     ↑ main\n\ngit switch main\ngit merge --ff-only feature',
+        choices: ['main points to C', 'Git creates a merge commit', 'feature points to B'],
+        correct: 0,
+        why: 'B is an ancestor of C. A fast-forward moves main to C and both branch names now point there. It adds no commit. The same command would refuse a divergent history.',
+        mix: 'B se seedha C pahunch sakte hain, isliye main ka pointer C par aa jaata hai. Naya merge commit nahi banta.',
+        follow: 'What if main had gained its own commit after B?',
+        source: ['Git · fast-forward merges', 'https://git-scm.com/docs/git-merge'],
+      },
+      {
+        prompt:
+          'A merge stops on one conflict in fee.js. You edit and test the combined rule below. What finishes the merge?',
+        code: '// Preserve free passes and the new member price\nconst fee = free ? 0 : member ? 50 : 80',
+        choices: ['git merge --abort', 'git status only', 'git add fee.js, then git merge --continue'],
+        correct: 2,
+        why: 'Staging the resolved file tells Git which content to keep. Confirm no paths remain unmerged with git status, then continue the merge. Aborting would abandon the merge.',
+        mix: 'File mein dono rules check karne ke baad git add se resolution stage karo. git status dekh kar merge continue karo.',
+        follow: 'Which input proves a free pass still wins over a member discount?',
+        source: ['Git · resolving conflicts', 'https://git-scm.com/docs/git-merge'],
+      },
+    ],
+  },
+  react: {
+    title: 'Predict the next render',
+    lab: ['/machine-coding', 'Try frontend machine coding'],
+    cases: [
+      {
+        prompt: 'The counter starts at 3. What is shown after one click?',
+        code: 'function add() {\n  setCount(count + 1)\n  setCount(count + 1)\n  setCount(n => n + 1)\n}',
+        choices: ['4', '6', '5'],
+        correct: 2,
+        why: 'Both replacements read 3 from this render, so they each request 4. The final updater receives the queued 4 and produces 5. Three functional increments would produce 6.',
+        mix: 'Dono direct updates ko isi render ka count 3 milta hai. Queue mein 4 set hota hai. Aakhri updater us 4 ko 5 banata hai.',
+        follow: 'How would you express three independent increments?',
+        source: [
+          'React · queueing state updates',
+          'https://react.dev/learn/queueing-a-series-of-state-updates',
+        ],
+      },
+      {
+        prompt:
+          'Each row stores a private note in local state. A sort moves a different student to row 1. Which key keeps the note with the student?',
+        code: 'students.map((s, i) => (\n  <Row key={i} student={s} />\n))',
+        choices: ['The new row index', 'The stable, unique student ID', 'A random value on every render'],
+        correct: 1,
+        why: 'React matches siblings by key. An index describes a position, so the state can follow the position after sorting. A stable student ID preserves the identity of each row.',
+        mix: 'Sort karte hi index par doosra student aa sakta hai. Unique aur stable student ID ko key banao taaki note sahi student ke saath rahe.',
+        follow: 'Why would a new random key lose the note?',
+        source: ['React · rendering lists', 'https://react.dev/learn/rendering-lists'],
+      },
+      {
+        prompt: 'The input value is controlled by name. Which change lets typing update the field?',
+        code: 'const [name, setName] = useState("")\nreturn <input value={name} />',
+        choices: ['Add onChange={e => setName(e.target.value)}', 'Add readOnly', 'Set a placeholder'],
+        correct: 0,
+        why: 'The state supplies the displayed text. Update that state synchronously from the change event so the next render reflects the edit.',
+        mix: 'Input ka text name state se aata hai. onChange mein nayi value turant state mein rakho, tab typing dikhegi.',
+        follow: 'When would defaultValue be a better fit?',
+        source: ['React · controlled inputs', 'https://react.dev/reference/react-dom/components/input'],
+      },
+    ],
+  },
+  javascript: {
+    title: 'Predict the console output',
+    lab: ['/javascript-event-loop', 'Visualize the event loop'],
+    cases: [
+      {
+        prompt: 'In a browser, in what order are the letters logged?',
+        code: 'console.log("A")\nsetTimeout(() => console.log("B"), 0)\nPromise.resolve().then(() => console.log("C"))\nconsole.log("D")',
+        choices: ['A D C B', 'A C D B', 'A D B C'],
+        correct: 0,
+        why: 'The running script prints A and D. The fulfilled promise queues a microtask, so C runs before the browser takes the timer task that prints B.',
+        mix: 'Pehle current script A aur D print karta hai. Promise ka microtask C, timer ke B se pehle chalta hai.',
+        follow: 'What changes if the promise is created inside the timer callback?',
+        source: [
+          'MDN · using promises',
+          'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises',
+        ],
+      },
+      {
+        prompt: 'Two independent counters are created. What does the last line print?',
+        code: 'function make() {\n  let n = 0\n  return () => ++n\n}\nconst a = make(), b = make()\nconsole.log(a(), a(), b())',
+        choices: ['1 1 1', '1 2 3', '1 2 1'],
+        correct: 2,
+        why: 'Each call to make creates its own binding for n. The closure a keeps its counter across both calls. The closure b increments a different counter for the first time.',
+        mix: 'Har baar make chalne par alag n banta hai. a apna counter do baar badhata hai, b ka pehla call 1 deta hai.',
+        follow: 'What changes if n is declared outside make?',
+        source: [
+          'MDN · closures',
+          'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures',
+        ],
+      },
+      {
+        prompt: 'Which values remain in the original array and the result?',
+        code: 'const fees = [5, 10]\nconst adjusted = fees.map(n => n + 2)\nconsole.log(fees[0], adjusted[1])',
+        choices: ['7 12', '5 12', '5 10'],
+        correct: 1,
+        why: 'This callback returns a new number for each element without assigning to the original array. The result is [7, 12] and fees stays [5, 10].',
+        mix: 'Callback har number mein 2 jod kar naya number deta hai. Original fees mein pehla number 5 hi rehta hai.',
+        follow: 'Could a callback still mutate an object stored inside an array?',
+        source: [
+          'MDN · Array.map',
+          'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map',
+        ],
+      },
+    ],
+  },
+}

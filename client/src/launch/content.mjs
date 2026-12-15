@@ -1,8 +1,10 @@
+import { growthPages } from '../growth/pages.mjs'
 import { pages as labs } from './labs/data.mjs'
 import { profiles } from './tracks.mjs'
 const entry = (title, intro, lesson, example, tip) => ({ title, intro, lesson, example, tip })
 export const launchPages = {
   ...labs,
+  ...growthPages,
   ...Object.fromEntries(
     Object.entries(profiles).map(([slug, profile]) => [
       slug,

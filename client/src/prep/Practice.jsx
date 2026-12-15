@@ -1,4 +1,5 @@
-import { useRef, useEffect, useState } from 'react'
+import { lazy, Suspense, useRef, useEffect, useState } from 'react'
+import { topicMeta } from '../roadmaps/meta.mjs'
 import { Mic, Video, Share2, Clock, Volume2, ChevronRight, Bookmark } from 'lucide-react'
 import { topicGuides, readingLabels } from '../learn/paths'
 import { topics, questions, hr, practice, findQuestion } from './catalog'
@@ -92,6 +93,8 @@ export function QuestionList({ items, notes = false }) {
     </div>
   )
 }
+const Scenario = lazy(() => import('../roadmaps/Scenario'))
+
 export function Library({ topic }) {
   const [term, set] = useState('')
   const [saved, show] = useState(false)
@@ -115,6 +118,11 @@ export function Library({ topic }) {
   )
   return (
     <>
+      {Object.hasOwn(topicMeta, topic) && (
+        <Suspense fallback={<p role="status">Opening the practice cases…</p>}>
+          <Scenario topic={topic} key={topic} />
+        </Suspense>
+      )}
       <div className="bar">
         {topic && <a href="/interview-questions">All topics</a>}
         <a href="/interview-planner">Interview planner</a>

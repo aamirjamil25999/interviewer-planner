@@ -1,0 +1,88 @@
+.roadmap progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  accent-color: var(--green);
+}
+.roadmap-layout {
+  display: grid;
+  grid-template-columns: minmax(255px, 32%) 1fr;
+  gap: 26px;
+  margin: 28px 0;
+  align-items: start;
+}
+.roadmap-days {
+  display: grid;
+  gap: 6px;
+}
+.roadmap-days button {
+  display: grid;
+  grid-template-columns: 24px 1fr 18px;
+  text-align: left;
+  border: 1px solid transparent;
+  color: var(--copy);
+  background: transparent;
+  padding: 11px 14px;
+}
+.roadmap-days button[aria-current] {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--green);
+}
+.roadmap-days span {
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+.roadmap-days svg {
+  margin: auto;
+}
+.roadmap .la-card h2 {
+  margin: 12px 0;
+}
+.roadmap .la-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.roadmap .la-card details {
+  margin-top: 20px;
+}
+.roadmap-print {
+  display: none;
+}
+@media (max-width: 700px) {
+  .roadmap-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .roadmap-days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .roadmap-days button {
+    display: flex;
+    flex-direction: column;
+    padding: 5px 2px;
+    gap: 3px;
+    min-height: 48px;
+  }
+  .roadmap-days b {
+    display: none;
+  }
+  .roadmap-days span {
+    color: inherit;
+  }
+}
+@media print {
+  .roadmap :is(.roadmap-layout, nav, button, progress),
+  .launch:has(.roadmap) :is(.la-related, .la-nav, footer) {
+    display: none;
+  }
+  .roadmap-print {
+    display: block;
+  }
+  .roadmap-print li {
+    break-inside: avoid;
+  }
+}

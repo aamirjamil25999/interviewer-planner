@@ -3,8 +3,11 @@ import { track } from '../prep/tracking'
 import { topicGuides, companyGuides } from './paths'
 import { drills } from './drills'
 import { guides, information } from './guides'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
+import { companyPath } from '../roadmaps/meta.mjs'
 import AdSlot from '../AdSlot'
+const Intro = lazy(() => import('../roadmaps/Intro.jsx'))
+
 export default function Reader({ slug }) {
   const [search, set] = useState('')
   const company = Object.keys(companyGuides).find((id) => companyGuides[id] === slug)
@@ -53,6 +56,14 @@ export default function Reader({ slug }) {
         <a href="/tcs-nqt-mock-test">Try the timed TCS NQT mini-mock →</a>
       )}
       {guide && <small>{info.note}</small>}
+      {companyPath(company) && (
+        <p><a href={companyPath(company)}>Follow the seven-day practice plan →</a></p>
+      )}
+      {slug === 'self-introduction-for-interview' && (
+        <Suspense fallback={<p role="status">Opening the introduction builder…</p>}>
+          <Intro />
+        </Suspense>
+      )}
       <article>
         {sections.map(([h, p], i) => (
           <section key={h}>

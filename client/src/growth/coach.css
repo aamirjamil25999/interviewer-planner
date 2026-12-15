@@ -1,0 +1,75 @@
+.launch .co-title {
+  font-size: 17px;
+  margin: 0 0 5px;
+  flex-wrap: nowrap;
+}
+.launch .co-title svg,
+.launch .co-meta svg {
+  flex-shrink: 0;
+}
+.launch .co-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.launch .co-source {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.launch .co-source select {
+  margin: 0;
+}
+.launch .co-focus {
+  margin: 12px 0 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 6px 14px;
+}
+.launch .co-focus label {
+  line-height: 1.4;
+  margin: 0;
+  padding: 5px 0;
+  cursor: pointer;
+  font-size: 14px;
+}
+.launch .co-focus input {
+  margin-right: 6px;
+}
+.launch .co-day {
+  scroll-margin-top: 100px;
+}
+.launch .co-day:target {
+  border-left: 3px solid var(--accent);
+  padding-left: 16px;
+}
+.launch .co-bar {
+  height: 8px;
+  width: 100%;
+  accent-color: var(--accent);
+  display: block;
+  margin: 6px 0 18px;
+}
+.launch .co-bullet {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.launch .co-bullet p {
+  margin: 4px 0;
+}
+.launch .co-banner {
+  color: var(--accent);
+  font-weight: 725;
+}
+.launch .co-feedback {
+  margin: 10px 0;
+  font-size: 14px;
+}
+@media (max-width: 500px) {
+  .launch .co-focus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .launch .co-source {
+    width: 100%;
+  }
+}

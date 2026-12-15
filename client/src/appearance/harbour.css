@@ -743,3 +743,4 @@ body:has(.hp-modal[open]) {
  .hp-actions {flex-wrap:wrap}
  .hp-actions .hp-studio{flex-basis:100%;background:transparent;color:var(--accent);box-shadow:none;border:none;min-height:36px}
 }
+.hp .prep-jumps{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;margin:20px auto}.hp .prep-jumps a{font-size:14px;color:var(--green);font-weight:700;text-decoration:none}.hp .prep-jumps a:hover{text-decoration:underline}

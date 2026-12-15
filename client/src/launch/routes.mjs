@@ -1,6 +1,9 @@
 // Keep the root bundle independent of the courses, editors and camera.
 export const groups = {
   'Prepare for a role': [
+    'my-prep',
+    'smart-revision',
+    'mock-comparison',
     'skill-assessment',
     'placement-passport',
     'prep-coach',
@@ -27,7 +30,23 @@ export const groups = {
     'btech-placement',
     'bcom-placement',
   ],
-  'Practise together': ['code-battle', 'college-league', 'peer-review', 'ambassadors', 'plans'],
+  'Company roadmaps': [
+    'tcs-preparation-plan',
+    'infosys-preparation-plan',
+    'amazon-preparation-plan',
+    'accenture-preparation-plan',
+  ],
+  'Practise together': [
+    'daily-interview',
+    'live-contest',
+    'invite-friends',
+    'practice-plus',
+    'code-battle',
+    'college-league',
+    'peer-review',
+    'ambassadors',
+    'plans',
+  ],
 }
 export const launchSlugs = ['placement-studio', 'public-passport', ...Object.values(groups).flat()]
 export function launchSlug(path) {

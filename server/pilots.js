@@ -3,7 +3,7 @@ import { hashToken } from './passwords.js'
 
 const offers = new Set(['pro', 'company', 'report', 'college', 'sponsor', 'organiser'])
 let setup
-function init() {
+export function init() {
   return (setup ??= withTx(async (query) => {
     await query('SELECT pg_advisory_xact_lock(7572464)')
     const installed = await query("SELECT to_regclass('placement_interest') AS installed")

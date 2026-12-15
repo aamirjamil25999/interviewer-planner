@@ -17,6 +17,9 @@ import {
 import { heading, intro } from '../search'
 export const route = location.pathname.replace(/\/+$/, '') || '/'
 const tools = [
+  ['/my-prep', 'My preparation', CalendarDays],
+  ['/daily-interview', 'Daily interview', MessagesSquare],
+  ['/live-contest', 'Saturday live contest', UsersRound],
   ['/placement-studio', 'Placement studio', GraduationCap],
   ['/skill-assessment', '10-minute assessment', CalendarDays],
   ['/placement-passport', 'Placement passport', FileText],

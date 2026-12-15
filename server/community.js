@@ -14,6 +14,8 @@ export function community(app, { q, many, one, requireUser, publicUser, temporar
       }
     })
   const events = new Set([
+    'active_browser','first_visit','study_saved','study_session_done','study_start','study_return7',
+    'daily_interview_done','live_contest_done','job_match','revision_started','invite_shared','plus_done','plus_view','comparison_view',
     'studio_view','studio_referral','sprint_plan','simulation_finished','skill_track_done','interest_view','challenge_shared',
     'practice_view',
     'answer_checked',
@@ -57,7 +59,10 @@ export function community(app, { q, many, one, requireUser, publicUser, temporar
    AND EXISTS(SELECT 1 FROM interviews i WHERE i.user_id=r.invited AND i.status='completed')`,
       [user.id, user.id],
     )
-    return { ...row, ...totals }
+    const referrals = await one(`SELECT count(*)::int AS joined, count(*) FILTER (WHERE EXISTS (
+      SELECT 1 FROM interviews i WHERE i.user_id=r.invited AND i.status='completed'))::int AS activated
+      FROM prep_referrals r WHERE r.sponsor=?`, [user.id])
+    return { ...row, ...totals,...referrals }
   })
   app.get('/api/stories', async (_, res) => {
     try {

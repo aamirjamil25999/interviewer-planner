@@ -1,3 +1,4 @@
+import GrowthMetrics from '../growth/GrowthMetrics'
 import PilotInbox from '../launch/PilotInbox'
 import PracticeActivity from './PracticeActivity'
 import Studio from '../studio/Studio'
@@ -40,7 +41,7 @@ export default function Admin({ onBack }) {
   return (
     <main className="wrap">
       <Studio/>
-      {totals && <PilotInbox/>}
+      {totals && <><GrowthMetrics/><PilotInbox/></>}
       <section className="panel">
         <div className="panel-head">
           <h2>Users</h2>

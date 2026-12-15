@@ -1,0 +1,46 @@
+.cp-invite #agenda {
+  scroll-margin-top: 96px;
+  margin-top: 35px;
+}
+.cp-invite .la-list section {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 16px;
+}
+.cp-invite time {
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 650;
+}
+.cp-invite ol {
+  padding-left: 22px;
+}
+.cp-invite li {
+  margin-bottom: 14px;
+}
+.cp-invite img {
+  border-radius: 8px;
+}
+@media (max-width: 600px) {
+  .cp-invite .la-list section {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+}
+@media print {
+  body:has(.cp-invite) :is(header, nav, footer, .cp-settings, .cp-actions, .la-related, [role='status']) {
+    display: none !important;
+  }
+  .cp-invite #agenda {
+    margin: 0;
+  }
+  .cp-invite .la-list section {
+    break-inside: avoid;
+    grid-template-columns: 120px 1fr;
+    padding: 10px 0;
+  }
+  .cp-invite .la-list a::after {
+    content: ' · interviewplanner.top' attr(href);
+    font-size: 10pt;
+  }
+}
