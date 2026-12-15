@@ -76,6 +76,7 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   const route = name === 'index.html' ? '/' : '/' + name.slice(0, -5)
   if (cases.some(c=>c.path===route)) {
     assert(!html.includes('<script type="module"') && html.includes('Your turn') && html.includes('<article>'),route)
+    assert(html.includes('<script defer src="/assets/arrival-'),route)
     if(base) assert(html.includes('"@type":"Article"'),route)
   }
   const chapter = lessons.get(route)

@@ -17,9 +17,9 @@ import {
 } from '../src/launch/logic.mjs'
 
 test('Studio entries are distinct, reachable and include a lesson and example', () => {
-  assert.equal(launchSlugs.length, 39)
+  assert.equal(launchSlugs.length, 40)
   assert.deepEqual([...launchSlugs].sort(), Object.keys(launchPages).sort())
-  assert.equal(new Set(Object.values(groups).flat()).size, 37)
+  assert.equal(new Set(Object.values(groups).flat()).size, 38)
   for (const slug of launchSlugs) {
     assert.equal(launchSlug('/' + slug), slug)
     const { title, intro, lesson, example, tip } = launchPages[slug]
@@ -85,7 +85,7 @@ test('Browser progress tolerates corrupt storage and uses outstanding bookshelf 
 })
 
 test('Each company practice report only counts two screening questions', () => {
-  assert.equal(Object.keys(scenarios).length, 4)
+  assert.equal(Object.keys(scenarios).length, 12)
   for (const [, brief, a, b, exercise, words, solution] of Object.values(scenarios)) {
     assert.ok(brief && exercise && words.length && solution)
     for (const [q, choices, index, why] of [a, b]) {

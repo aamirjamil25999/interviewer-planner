@@ -1,3 +1,5 @@
+import { withTx } from './db.js'
+import { ensureExperiences, checkSearchSubmission, personalDetails } from './experiences.js'
 import { randomUUID, randomBytes } from 'node:crypto'
 
 export function community(app, { q, many, one, requireUser, publicUser, temporary }) {
@@ -17,6 +19,7 @@ export function community(app, { q, many, one, requireUser, publicUser, temporar
     'active_browser','first_visit','study_saved','study_session_done','study_start','study_return7',
     'daily_interview_done','live_contest_done','job_match','revision_started','invite_shared','plus_done','plus_view','comparison_view',
     'studio_view','studio_referral','sprint_plan','simulation_finished','skill_track_done','interest_view','challenge_shared',
+    'source_search','source_instagram','source_youtube','source_linkedin','source_whatsapp','source_telegram','source_college','source_reddit','source_quora','source_github',
     'practice_view',
     'answer_checked',
     'retry_checked',
@@ -66,10 +69,15 @@ export function community(app, { q, many, one, requireUser, publicUser, temporar
   })
   app.get('/api/stories', async (_, res) => {
     try {
-      const stories =
-        await many(`SELECT s.id, s.parent, s.company,s.role,s.outcome,s.body,s.created,
-   (SELECT count(*)::int FROM prep_votes v WHERE v.story=s.id) AS votes
-   FROM prep_stories s WHERE s.status='published' ORDER BY created DESC LIMIT 200`)
+      await ensureExperiences()
+      const stories = await many(`SELECT s.id,s.parent,s.company,s.role,s.outcome,s.body,s.created,
+        e.rounds,e.difficulty,e.published_at IS NOT NULL AS searchable,
+        (SELECT count(*)::int FROM prep_votes v WHERE v.story=s.id) AS votes
+        FROM prep_stories s
+        LEFT JOIN prep_experience_pages e ON e.story=s.id AND e.published_at IS NOT NULL
+        WHERE s.status='published' AND (s.parent IS NULL OR EXISTS(
+          SELECT 1 FROM prep_stories root WHERE root.id=s.parent AND root.status='published'
+        )) ORDER BY s.created DESC LIMIT 200`)
       res.json({ stories })
     } catch {
       res.status(500).json({ error: 'Stories unavailable.' })
@@ -83,9 +91,13 @@ export function community(app, { q, many, one, requireUser, publicUser, temporar
     if (
       text.length < 15 ||
       text.length > 1800 ||
-      /@|https?:|www\.|(?:\d[\s.-]*){8}/i.test([text, role, company].join(' '))
+      personalDetails(text, role, company)
     )
       return { error: 'Write 15–1800 characters without contact details or links.' }
+    if (b.searchConsent) {
+      const error = checkSearchSubmission(b, text, company)
+      if (error) return { error }
+    }
     if (b.parent) {
       if (
         !(await one(
@@ -107,19 +119,36 @@ export function community(app, { q, many, one, requireUser, publicUser, temporar
       [user.id],
     )
     if (+count.n >= 10) return { error: 'Daily submission limit reached.' }
-    await q(
-      'INSERT INTO prep_stories(id,author,parent,company,role,outcome,body) VALUES(?,?,?,?,?,?,?)',
-      [
-        randomUUID(),
-        user.id,
-        b.parent || null,
-        b.parent ? '' : company,
-        b.parent ? '' : role,
-        b.parent ? '' : outcome,
-        text,
-      ],
-    )
-    return { ok: true }
+    const id = randomUUID()
+    if (b.searchConsent) await ensureExperiences()
+    return withTx(async query => {
+      await query(
+        'INSERT INTO prep_stories(id,author,parent,company,role,outcome,body) VALUES(?,?,?,?,?,?,?)',
+        [id, user.id, b.parent || null, b.parent ? '' : company, b.parent ? '' : role,
+          b.parent ? '' : outcome, text],
+      )
+      if (b.searchConsent) {
+        await query(
+          'INSERT INTO prep_experience_pages(story,rounds,difficulty,lesson) VALUES(?,?,?,?)',
+          [id, b.rounds, b.difficulty, b.lesson.trim()],
+        )
+      }
+      return { ok: true }
+    })
+  })
+  route('get', 'stories/mine', async user => {
+    await ensureExperiences()
+    const submissions = await many(`SELECT s.id,s.company,s.role,s.status,e.published_at IS NOT NULL AS searchable
+      FROM prep_stories s LEFT JOIN prep_experience_pages e ON e.story=s.id
+      WHERE s.author=? AND s.company<>'Study forum' AND s.parent IS NULL AND s.status IN ('published','pending')
+      ORDER BY s.created DESC`, [user.id])
+    return { submissions }
+  })
+  route('post', 'stories/:id/withdraw', async (user, _, {id}) => {
+    const removed = await one(`UPDATE prep_stories SET status='withdrawn'
+      WHERE id=? AND author=? AND parent IS NULL AND company<>'Study forum'
+      AND status IN ('published','pending') RETURNING id`, [id, user.id])
+    return removed ? { ok: true } : null
   })
   route('post', 'stories/:id/vote', async (user, b, { id }) => {
     await q(
@@ -128,20 +157,43 @@ export function community(app, { q, many, one, requireUser, publicUser, temporar
     )
     return { ok: true }
   })
-  route('get', 'moderation', async (user) =>
-    publicUser(user).admin
-      ? {
-          items: await many(
-            "SELECT id,company,role,outcome,body,parent,status FROM prep_stories WHERE status IN ('pending','published') ORDER BY status,created DESC LIMIT 200",
-          ),
-        }
-      : null,
-  )
-  route('post', 'moderation/:id', async (user, b, { id }) => {
+  route('get', 'moderation', async user => {
     if (!publicUser(user).admin) return null
-    if (b.publish === true) await q("UPDATE prep_stories SET status='published' WHERE id=?", [id])
-    else await q('DELETE FROM prep_stories WHERE id=?', [id])
-    return { ok: true }
+    await ensureExperiences()
+    return {
+      items: await many(`SELECT s.id,s.company,s.role,s.outcome,s.body,s.parent,s.status,
+        e.rounds,e.difficulty,e.lesson,e.published_at IS NOT NULL AS searchable
+        FROM prep_stories s LEFT JOIN prep_experience_pages e ON e.story=s.id
+        WHERE s.status IN ('pending','published') AND (s.parent IS NULL OR EXISTS(
+          SELECT 1 FROM prep_stories root WHERE root.id=s.parent AND root.status='published'
+        )) ORDER BY s.status,s.created DESC LIMIT 200`),
+    }
+  })
+  route('post', 'moderation/:id', async (user, b, { id }) => {
+    if (!publicUser(user).admin || typeof b.publish !== 'boolean') return null
+    if (!b.publish) {
+      await q("DELETE FROM prep_stories WHERE id=? AND status IN ('pending','published')", [id])
+      return { ok: true }
+    }
+    await ensureExperiences()
+    return withTx(async query => {
+      // A stale moderation tab must not revive withdrawn posts or promote feed-only reports.
+      const { rows } = await query(`SELECT s.id, s.body, e.story
+        FROM prep_stories s LEFT JOIN prep_experience_pages e ON e.story=s.id
+        WHERE s.id=? AND s.status='pending' AND (s.parent IS NULL OR EXISTS(
+          SELECT 1 FROM prep_stories root WHERE root.id=s.parent AND root.status='published'
+        )) FOR UPDATE OF s`, [id])
+      if (!rows.length) return { error: 'This submission is no longer pending. Refresh the list.' }
+      if (b.searchPage === true) {
+        if (!rows[0].story) return null
+        const {rows: duplicate} = await query(`SELECT id FROM prep_stories
+          WHERE status='published' AND lower(body)=lower(?) LIMIT 1`, [rows[0].body])
+        if (duplicate.length) return { error: 'The same interview text is already in the feed. Check for a duplicate.' }
+        await query('UPDATE prep_experience_pages SET published_at=now() WHERE story=?', [id])
+      }
+      await query("UPDATE prep_stories SET status='published' WHERE id=?", [id])
+      return { ok: true }
+    })
   })
   route('post', 'groups', async (user, b) => {
     if (b.leave) {

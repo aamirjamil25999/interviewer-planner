@@ -32,7 +32,7 @@ export const growthPages = {
   ),
   'daily-interview': page(
     'Daily interview challenge',
-    'Practise an interview answer and check three short questions. Come back tomorrow for another round.',
+    'Rehearse in English or Hinglish, solve five questions and challenge a friend. Get a practice suggestion based on what you missed.',
     'Read the prompt aloud. Describe your role, the decision you took and how you checked the result. In a second attempt, give the same answer in half the time.',
     'A timetable showed two classes at once. I compared the room IDs and fixed a missing campus filter. I checked two campuses with the same room number before release. The duplicate was gone.',
     'Apna contribution aur result dono batao. Keep identifiable details out of shared results.',

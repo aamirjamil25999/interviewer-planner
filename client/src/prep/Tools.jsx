@@ -1,3 +1,4 @@
+import { ATS } from './ATS.jsx'
 import { CalendarReminder } from '../student/Reminders'
 import { planOptions, mockLabel, deadlineHint } from './planOptions'
 import { demoCv, demoJob, reviewLines, skillPrompt, downloadReview } from './evidence'
@@ -170,6 +171,7 @@ export function Resume({ onMock }) {
                 {!pass && <small>{fix}</small>}
               </div>
             ))}
+            <ATS text={cv} />
             <p>Recognised skills · {report.skills.join(', ') || 'None detected'}</p>
             {jd.trim() && (
               <p>

@@ -25,6 +25,7 @@ export default function SiteFooter() {
           <a href="/learn#/paths">Learning paths</a>
           {__NETLIFY__ && <a href="/library">Interview library</a>}
           <a href="/study-guides">Study guides</a>
+          <a href="/opportunities">Placement calendar</a>
         </nav>
         <nav aria-label="Practice resources">
           <strong>Practise</strong>
@@ -32,6 +33,7 @@ export default function SiteFooter() {
           <a href="/daily-interview">Daily interview</a>
           <a href="/coding-practice">Coding lab</a>
           <a href="/my-prep">My preparation</a>
+          <a href="/interview-experiences">Interview experiences</a>
         </nav>
         <nav aria-label="Support resources">
           <strong>Support</strong>

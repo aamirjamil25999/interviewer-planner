@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Queue from './Queue.jsx'
 import { drills } from './challenges.mjs'
 import { track } from '../prep/tracking'
 import './exercises.css'
@@ -71,6 +72,7 @@ export default function Scenario({ topic }) {
           <p>
             <b>Follow-up</b> · {follow}
           </p>
+          {topic === 'react' && i === 0 && <Queue />}
           <div className="row between">
             <a href={source[1]} target="_blank" rel="noreferrer">
               {source[0]} ↗

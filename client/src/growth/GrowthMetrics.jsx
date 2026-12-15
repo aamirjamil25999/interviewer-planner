@@ -5,7 +5,12 @@ import { dailySeries } from './metrics.mjs'
 import Sandbox from './Sandbox'
 import './metrics.css'
 
+import { channels } from '../prep/privacy.mjs'
+const sourceColumns = Object.fromEntries(
+  channels.map((c) => ['source_' + c, c[0].toUpperCase() + c.slice(1) + ' arrivals']),
+)
 const columns = {
+  ...sourceColumns,
   active_browser: 'Active browsers',
   first_visit: 'New browsers',
   study_saved: 'Plan saves',
@@ -55,7 +60,11 @@ export default function GrowthMetrics() {
     <section className="panel gm">
       <div className="panel-head">
         <h2>Student activity</h2>
-        <select aria-label="Reporting period" value={period} onChange={(e) => choose(+e.target.value)}>
+        <select
+          aria-label="Reporting period"
+          value={period}
+          onChange={(e) => choose(+e.target.value)}
+        >
           <option value={7}>Last 7 full days</option>
           <option value={28}>Last 28 full days</option>
         </select>
@@ -69,8 +78,8 @@ export default function GrowthMetrics() {
       ) : (
         <>
           <p>
-            {days[0].day} – {days.at(-1).day} · UTC · Browser counts are estimates. Shared devices and cleared
-            storage affect them.
+            {days[0].day} – {days.at(-1).day} · UTC · Browser counts are estimates. Shared devices
+            and cleared storage affect them.
           </p>
           <div className="gm-values">
             {[
@@ -99,19 +108,34 @@ export default function GrowthMetrics() {
             ))}
           </div>
           <p>
-            {sum('study_return7')} returns from {sum('eligible')} browsers that first completed a session
-            seven days earlier. A dash means there is no usable comparison yet. Counts start at launch and
-            exclude privacy opt-outs.
+            {sum('study_return7')} returns from {sum('eligible')} browsers that first completed a
+            session seven days earlier. A dash means there is no usable comparison yet. Counts start
+            at launch and exclude privacy opt-outs.
           </p>
+          <h3>Search and campaign arrivals</h3>
+          <p>
+            Recognised arrivals on practice pages and worked cases, including repeat visits. These
+            totals exclude unknown sources and browsers with counts disabled.
+          </p>
+          <div className="gm-values">
+            {Object.entries(sourceColumns).map(([event, label]) => (
+              <div key={event}>
+                <strong>{sum(event)}</strong>
+                {label}
+              </div>
+            ))}
+          </div>
           <h3>New account outcomes</h3>
           <p>
-            Of {a.signups} accounts created in this period, {a.referred} used an invite, {a.converted}{' '}
-            finished a mock ({rate(a.converted, a.signups)}) and {a.interested} have a pilot enquiry (
-            {rate(a.interested, a.signups)}). Outcomes include later activity to date.
+            Of {a.signups} accounts created in this period, {a.referred} used an invite,{' '}
+            {a.converted} finished a mock ({rate(a.converted, a.signups)}) and {a.interested} have a
+            pilot enquiry ({rate(a.interested, a.signups)}). Outcomes include later activity to
+            date.
           </p>
           <p>
-            {sum('invite_shared')} invites copied or shared · {sum('shared_visit')} visits from shared links ·{' '}
-            {sum('plus_done')} packs reviewed · {sum('interest_view')} visits to plans.
+            {sum('invite_shared')} invites copied or shared · {sum('shared_visit')} visits from
+            shared links · {sum('plus_done')} packs reviewed · {sum('interest_view')} visits to
+            plans.
           </p>
           <h3>All active pilot enquiries</h3>
           {data.products.length ? (

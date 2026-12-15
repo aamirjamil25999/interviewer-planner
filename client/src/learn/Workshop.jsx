@@ -1,8 +1,33 @@
 import { useState } from 'react'
 import { Check, Copy, Download } from 'lucide-react'
 import { starFields, letterFields, compose, tasks, readiness } from './workshops'
+import { checkedLabels, checklistKey, checklistPlan } from './readinessPlan'
+import PracticeShare from '../growth/PracticeShare.jsx'
+
 function Checklist() {
-  const [checked, select] = useState([])
+  const [checked, select] = useState(() => {
+    try {
+      return checkedLabels(JSON.parse(localStorage.getItem(checklistKey)))
+    } catch {
+      return []
+    }
+  })
+  const [note, tell] = useState('')
+  const { groups, priority } = checklistPlan(checked)
+  function saveProgress(reset = false) {
+    try {
+      if (reset) localStorage.removeItem(checklistKey)
+      else localStorage.setItem(checklistKey, JSON.stringify(checked))
+      tell(reset ? 'Checklist cleared.' : 'Progress saved on this device.')
+    } catch {
+      tell('Browser storage is unavailable. Saved progress could not be updated.')
+    }
+    if (reset) select([])
+  }
+  function change(next) {
+    select(next)
+    tell('Save to keep these changes after you leave.')
+  }
   const { score, remaining } = readiness(checked)
   return (
     <>
@@ -19,36 +44,71 @@ function Checklist() {
               type="checkbox"
               checked={checked.includes(label)}
               onChange={(e) =>
-                select(e.target.checked ? [...checked, label] : checked.filter((t) => t !== label))
+                change(e.target.checked ? [...checked, label] : checked.filter((t) => t !== label))
               }
             />
             {label}
           </label>
         ))}
+        <small>Saving is optional. Anyone using this browser can see your saved checklist.</small>
+        <div className="row">
+          <button type="button" className="btn" onClick={() => saveProgress()}>
+            Save progress
+          </button>
+          <button type="button" className="text-btn" onClick={() => saveProgress(true)}>
+            Reset checklist and clear saved progress
+          </button>
+        </div>
+        {note && <small role="status">{note}</small>}
       </section>
       <section className="sheet">
+        <h2>Your practice breakdown</h2>
+        <div className="readiness-areas">
+          {groups.map((group) => (
+            <div key={group.title}>
+              <strong>{group.title}</strong>
+              <small>
+                {group.total - group.open.length} of {group.total} checked
+              </small>
+              <progress
+                value={group.total - group.open.length}
+                max={group.total}
+                aria-label={group.title}
+              />
+            </div>
+          ))}
+        </div>
         <h2>Your next practice session</h2>
         <div aria-live="polite">
           {remaining.length ? (
-            <ol>
-              {remaining.slice(0, 3).map(([, link, url]) => (
-                <li key={link}>
-                  <a href={url} target="_blank" rel="noreferrer">
-                    {link} ↗
-                  </a>
-                </li>
-              ))}
-            </ol>
+            <>
+              <p>
+                <strong>Focus on {priority.title.toLowerCase()}.</strong> {priority.tip}
+              </p>
+              <ol>
+                {[...priority.open, ...remaining.filter((item) => !priority.open.includes(item))]
+                  .slice(0, 3)
+                  .map(([, link, url]) => (
+                    <li key={link}>
+                      <a href={url} target="_blank" rel="noreferrer">
+                        {link} ↗
+                      </a>
+                    </li>
+                  ))}
+              </ol>
+            </>
           ) : (
             <p>
-              All eight steps checked. <a href="/#practice">Try a new mock</a> and review the
-              questions you found hardest.
+              All eight steps checked. <a href="/#practice">Try a new mock</a> and review the questions
+              you found hardest.
             </p>
           )}
         </div>
-        <button className="text-btn" onClick={() => select([])}>
-          Reset checklist
-        </button>
+        <div className="row">
+          <a href="/daily-interview">Try five daily questions</a>
+          <a href="/prep-coach">Build a seven-day plan</a>
+        </div>
+        <PracticeShare key={checked.length} kind="readiness" score={checked.length} />
       </section>
     </>
   )
@@ -103,8 +163,7 @@ function Writer({ slug }) {
           </button>
         </div>
         <p>
-          Use full sentences and real examples. Your entries stay on this page and clear when you
-          leave.
+          Use full sentences and real examples. Your entries stay on this page and clear when you leave.
         </p>
         {fields.map(([label, example], i) => {
           const props = {
@@ -113,9 +172,7 @@ function Writer({ slug }) {
             value: values[label] || '',
             onChange: (e) => {
               set({ ...values, [label]: e.target.value })
-              notify(
-                draft !== null ? 'Inputs changed. Rebuilding will replace the draft below.' : '',
-              )
+              notify(draft !== null ? 'Inputs changed. Rebuilding will replace the draft below.' : '')
             },
           }
           return (

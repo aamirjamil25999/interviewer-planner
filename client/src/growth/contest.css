@@ -76,3 +76,36 @@
 .launch .gc-scores {
   margin-top: 18px;
 }
+.launch .gc-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 12px 0;
+  padding: 0;
+  gap: clamp(2px, 1vw, 10px);
+  list-style: none;
+}
+.launch .gc-week li {
+  display: grid;
+  text-align: center;
+  border-radius: 8px;
+  gap: 6px;
+  padding-block: 10px;
+  font-size: clamp(11px, 3vw, 16px);
+  color: var(--dim);
+  background: var(--secondary);
+}
+.launch .gc-week small {
+  font-size: clamp(9px, 2.7vw, 14px);
+}
+.launch .gc-week .gc-played {
+  color: var(--accent);
+  background: var(--tint);
+}
+.launch .practice-share {
+  margin-top: 1rem;
+}
+.launch .practice-share summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 700;
+}

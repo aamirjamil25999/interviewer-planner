@@ -35,7 +35,10 @@ export const sections = [
       ['/excel-interview-practice', 'Excel practice', 'spreadsheet'],
       ['/cgpa-calculator', 'CGPA calculator', 'grades'],
       ['/salary-calculator', 'Salary calculator', 'ctc'],
-      ['/resume-checker', 'Check resume', 'cv'],
+      ['/resume-checker', 'Check resume', 'cv ATS readability'],
+      ['/opportunities', 'Placement calendar', 'jobs applications internships deadlines'],
+      ['/company-simulator', 'Company mock', 'company simulator'],
+      ['/interview-questions/react', 'React questions', 'frontend interview state hooks'],
       ['/coding-practice', 'Coding lab', 'python javascript sql'],
       ['/daily-coding-challenge', 'Daily coding'],
       ['/weekly-coding-contest', 'Weekly contest'],
@@ -53,7 +56,9 @@ export function matchingSections(query, expanded) {
       i,
       links: terms.length
         ? list.filter(([, label, extras = '']) =>
-            terms.every((term) => (title + ' ' + label + ' ' + extras).toLowerCase().includes(term)),
+            terms.every((term) =>
+              (title + ' ' + label + ' ' + extras).toLowerCase().includes(term),
+            ),
           )
         : expanded
           ? list

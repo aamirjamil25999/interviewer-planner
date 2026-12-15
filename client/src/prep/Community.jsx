@@ -3,6 +3,7 @@ import { request } from '../api'
 import { companies, questions, practice } from './catalog'
 import { Share, BookmarkButton } from './Practice'
 import { read } from './logic'
+import './community.css'
 
 function useFeed(path) {
   const [feed, set] = useState({}),
@@ -32,17 +33,29 @@ function useFeed(path) {
   return [feed, post, message, refresh]
 }
 function Form({ post, parent, discussion }) {
+  const [searchConsent, consent] = useState(false)
+  const [pending, wait] = useState(false)
   async function send(e) {
     e.preventDefault()
     const form = e.currentTarget
-    if (
-      await post(
-        'stories',
-        { ...Object.fromEntries(new FormData(form)), parent },
-        'Submitted for admin review.',
-      )
-    )
-      form.reset()
+    if (pending) return
+    const body = { ...Object.fromEntries(new FormData(form)), parent, searchConsent }
+    if (searchConsent) body.rounds = Number(body.rounds)
+    wait(true)
+    try {
+      if (
+        await post(
+          'stories',
+          body,
+          'Submitted for review. Your post stays private until a moderator approves it.',
+        )
+      ) {
+        form.reset()
+        consent(false)
+      }
+    } finally {
+      wait(false)
+    }
   }
   return (
     <form className="sheet" onSubmit={send}>
@@ -63,7 +76,7 @@ function Form({ post, parent, discussion }) {
             <input name="company" required maxLength={60} />
           </label>
           <label>
-            Role and experience
+            Role
             <input name="role" required maxLength={70} />
           </label>
           <label>
@@ -78,26 +91,137 @@ function Form({ post, parent, discussion }) {
       )}
       <label>
         {parent ? 'Comment' : discussion ? 'What have you tried?' : 'Rounds, topics and tips'}
-        <textarea name="body" required minLength={15} maxLength={1800} rows={4} />
+        <textarea
+          name="body"
+          required
+          minLength={searchConsent ? 180 : 15}
+          maxLength={1800}
+          rows={5}
+        />
       </label>
       <small>
         Published without your username. Use your own words. Do not post copied tests, leaked
         questions or identifying details. Submissions remain linked to your account internally.
       </small>
-      <button className="btn primary">Submit for review</button>
+      {!parent && !discussion && __NETLIFY__ && (
+        <>
+          <label className="experience-permission">
+            <input
+              type="checkbox"
+              checked={searchConsent}
+              onChange={(e) => consent(e.target.checked)}
+            />
+            <span>
+              Also allow a public page for my own experience that can appear in search results
+              (optional).
+            </span>
+          </label>
+          {searchConsent && (
+            <>
+              <small>
+                Describe the interview in at least 180 characters above. Moderators can publish the
+                feed post alone. You can withdraw it later, though cached copies may remain.
+              </small>
+              <label>
+                Number of rounds
+                <input name="rounds" type="number" min="1" max="20" required />
+              </label>
+              <label>
+                Difficulty
+                <select name="difficulty" required defaultValue="">
+                  <option disabled value="">
+                    Choose difficulty
+                  </option>
+                  <option>Easy</option>
+                  <option>Moderate</option>
+                  <option>Challenging</option>
+                </select>
+              </label>
+              <label>
+                What would you practise next?
+                <textarea
+                  name="lesson"
+                  minLength={60}
+                  maxLength={600}
+                  rows={4}
+                  required
+                  placeholder="Give a specific practice tip in 60–600 characters."
+                />
+              </label>
+            </>
+          )}
+        </>
+      )}
+      <button className="btn primary" disabled={pending}>
+        {pending ? 'Submitting…' : 'Submit for review'}
+      </button>
     </form>
   )
 }
+function Contribute({ post, refresh }) {
+  const [{ submissions = [] }, withdraw, message, reload] = useFeed('stories/mine')
+  async function submit(...args) {
+    const ok = await post(...args)
+    if (ok) await reload()
+    return ok
+  }
+  return (
+    <>
+      <details className="sheet">
+        <summary>My submissions ({submissions.length})</summary>
+        <p role="status">{message}</p>
+        {!submissions.length && <p>No pending or published experiences.</p>}
+        {submissions.map((s) => (
+          <div key={s.id}>
+            <strong>
+              {s.company} · {s.role}
+            </strong>
+            <small>
+              {s.status}
+              {s.searchable && __NETLIFY__ && (
+                <>
+                  {' '}
+                  · <a href={'/library/experiences/' + s.id}>Read page</a>
+                </>
+              )}
+            </small>
+            <button
+              className="text-btn"
+              onClick={async () => {
+                if (
+                  confirm(
+                    'Withdraw this submission and hide replies from public view? Search engine copies may remain.',
+                  ) &&
+                  (await withdraw('stories/' + s.id + '/withdraw', {}, 'Withdrawn.'))
+                )
+                  await refresh()
+              }}
+            >
+              Withdraw
+            </button>
+          </div>
+        ))}
+      </details>
+      <Form post={submit} />
+    </>
+  )
+}
+
 export function Stories({ user, login, discussion = false }) {
-  const [{ stories = [] }, post, message] = useFeed('stories')
-  const [filter, set] = useState(''),
+  const [{ stories = [] }, post, message, refresh] = useFeed('stories')
+  const [filter, set] = useState(() =>
+      discussion ? '' : new URLSearchParams(location.search).get('company') || '',
+    ),
     [saved, setSavedOnly] = useState(false)
   const rows = stories.filter(
     (s) =>
       !s.parent &&
       (s.company === 'Study forum') === discussion &&
       (!saved || read('saved').includes(s.id)) &&
-      [s.company, s.role, s.outcome].join(' ').toLowerCase().includes(filter.toLowerCase()),
+      [s.company, s.role, s.outcome, s.difficulty, s.body]
+        .join(' ')
+        .toLowerCase()
+        .includes(filter.trim().toLowerCase()),
   )
   return (
     <>
@@ -115,7 +239,8 @@ export function Stories({ user, login, discussion = false }) {
           </button>
           {!rows.length && (
             <p>
-              No published posts here yet. <a href="/company">Try a company practice pack</a>
+              {saved || filter ? 'No posts match these filters.' : 'No published posts here yet.'}{' '}
+              <a href="/company">Try a company practice pack</a>
             </p>
           )}
           {rows.map((s) => {
@@ -128,6 +253,14 @@ export function Stories({ user, login, discussion = false }) {
                 <small>
                   {discussion ? 'Community discussion' : s.outcome + ' · Community report'}
                 </small>
+                {s.searchable && __NETLIFY__ && (
+                  <>
+                    <small>
+                      {s.rounds} {s.rounds === 1 ? 'round' : 'rounds'} · {s.difficulty}
+                    </small>
+                    <a href={'/library/experiences/' + s.id}>Read experience and practice tip →</a>
+                  </>
+                )}
                 <p>{s.body}</p>
                 <small>
                   <a href={'/contact?post=' + encodeURIComponent(s.id)}>Report a concern</a>
@@ -172,7 +305,11 @@ export function Stories({ user, login, discussion = false }) {
         <aside>
           <h2>{discussion ? 'Ask the community' : 'Share your experience'}</h2>
           {user ? (
-            <Form post={post} discussion={discussion} />
+            discussion ? (
+              <Form post={post} discussion />
+            ) : (
+              <Contribute key={user.id} post={post} refresh={refresh} />
+            )
           ) : (
             <button className="btn primary" onClick={login}>
               Log in to contribute
@@ -199,12 +336,40 @@ export function Moderation() {
             {i.status} · {i.parent ? 'Comment' : i.company + ' · ' + i.role + ' · ' + i.outcome}
           </strong>
           <p>{i.body}</p>
+          {i.rounds && (
+            <div>
+              <small>
+                {i.rounds} rounds · {i.difficulty} · Contributor opted in to a search page
+              </small>
+              <p>{i.lesson}</p>
+              {i.searchable && __NETLIFY__ && (
+                <a href={'/library/experiences/' + i.id}>View search page</a>
+              )}
+              {i.status === 'pending' && __NETLIFY__ && (
+                <button
+                  className="btn"
+                  onClick={() =>
+                    confirm(
+                      'Confirm this experience and tip are original, useful and free of personal or restricted material. Publish to the feed and a searchable public page?',
+                    ) &&
+                    post(
+                      'moderation/' + i.id,
+                      { publish: true, searchPage: true },
+                      'Published with a public page.',
+                    )
+                  }
+                >
+                  Publish with search page
+                </button>
+              )}
+            </div>
+          )}
           {i.status === 'pending' && (
             <button
               className="btn primary"
               onClick={() => post('moderation/' + i.id, { publish: true })}
             >
-              Publish
+              {i.rounds ? 'Publish feed only' : 'Publish'}
             </button>
           )}
           <button
@@ -232,7 +397,10 @@ export function Campus({ user, login }) {
     <div className="split">
       <section className="sheet">
         <h2>Weekly mock leaderboard</h2>
-        <p><a href="/college-league">Assignments & league</a> · <a href="/code-battle">Code battle</a> · <a href="/peer-review">Peer review</a></p>
+        <p>
+          <a href="/college-league">Assignments & league</a> ·{' '}
+          <a href="/code-battle">Code battle</a> · <a href="/peer-review">Peer review</a>
+        </p>
         <a href="/weekly-coding-contest">Open the campus coding contest leaderboard →</a>
         <small>
           Join one group at a time. Anyone with its code can see your random alias, completed mock

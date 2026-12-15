@@ -1,7 +1,21 @@
+import { build } from 'vite'
 import { readFile } from 'node:fs/promises'
 import { cases } from './src/learn/cases.mjs'
 import assert from 'node:assert/strict'
 
+// Keep articles readable without the app or its dependencies.
+const bundle = await build({
+  configFile: false,
+  logLevel: 'error',
+  publicDir: false,
+  build: {
+    emptyOutDir: false,
+    lib: { entry: 'src/prep/case-activity.js', formats: ['iife'], name: 'caseActivity' },
+    rollupOptions: { output: { entryFileNames: 'assets/arrival-[hash].js' } },
+  },
+})
+const counter = [bundle].flat()[0].output.find(entry => entry.isEntry)
+assert(counter && counter.code.length < 6000 && !counter.imports.length)
 const blocks = (await readFile(new URL('./case-notes.txt', import.meta.url), 'utf8'))
   .trim()
   .split(/^# /m)
@@ -96,5 +110,6 @@ export function casePage(item, template, meta, base, esc, pages) {
             '</script>'
           : ''),
     )
+    .replace('</head>', '<script defer src="/' + counter.fileName + '"></script></head>')
     .replace('<div id="root"></div>', () => page)
 }

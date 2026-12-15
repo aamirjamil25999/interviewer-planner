@@ -35,7 +35,7 @@ export function growthRoutes(api, { requireUser, publicUser }) {
       many(
         `SELECT day::text AS day, event,total::int AS n FROM prep_events
       WHERE day BETWEEN CURRENT_DATE - ?::int AND CURRENT_DATE
-      AND event IN ('active_browser','first_visit','study_saved','study_session_done','study_start','study_return7','daily_interview_done','live_contest_done','job_match','revision_started','shared_visit','invite_shared','plus_done','plus_view','comparison_view','interest_view')
+      AND event IN ('source_search','source_instagram','source_youtube','source_linkedin','source_whatsapp','source_telegram','source_college','source_reddit','source_quora','source_github','active_browser','first_visit','study_saved','study_session_done','study_start','study_return7','daily_interview_done','live_contest_done','job_match','revision_started','shared_visit','invite_shared','plus_done','plus_view','comparison_view','interest_view')
       ORDER BY day`,
         [period + 7],
       ),

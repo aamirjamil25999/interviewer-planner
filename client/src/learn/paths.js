@@ -1,4 +1,12 @@
 export const articles = [
+  'interview-answers-in-hindi',
+  'btech-interview-questions',
+  'amazon-interview-preparation',
+  'google-interview-preparation',
+  'microsoft-interview-preparation',
+  'flipkart-interview-preparation',
+  'razorpay-interview-preparation',
+  'swiggy-interview-preparation',
   'bcom-excel-interview-questions',
   'manual-testing-bug-report-example',
   'customer-support-mock-call',
@@ -31,6 +39,12 @@ export const articles = [
 
 // Reading and practice should link to each other in both HTML and React.
 export const companyGuides = {
+  amazon: 'amazon-interview-preparation',
+  google: 'google-interview-preparation',
+  microsoft: 'microsoft-interview-preparation',
+  flipkart: 'flipkart-interview-preparation',
+  razorpay: 'razorpay-interview-preparation',
+  swiggy: 'swiggy-interview-preparation',
   tcs: 'tcs-interview-questions',
   infosys: 'infosys-interview-questions',
   wipro: 'wipro-interview-preparation',
@@ -39,11 +53,14 @@ export const companyGuides = {
   capgemini: 'capgemini-interview-preparation',
 }
 export const topicGuides = {
+  dsa: ['btech-interview-questions', 'google-interview-preparation'],
+  systemdesign: ['amazon-interview-preparation', 'microsoft-interview-preparation'],
   qa: ['manual-testing-bug-report-example', 'wipro-interview-preparation'],
   htmlcss: ['accenture-interview-preparation'],
-  express: ['cognizant-interview-preparation'],
+  express: ['razorpay-interview-preparation', 'cognizant-interview-preparation'],
   git: ['capgemini-interview-preparation'],
   hr: [
+    'interview-answers-in-hindi',
     'customer-support-mock-call',
     'resume-for-freshers-without-internship',
     'bcom-excel-interview-questions',
@@ -53,15 +70,24 @@ export const topicGuides = {
     'how-to-explain-a-project-in-interview',
   ],
   sql: [
+    'flipkart-interview-preparation',
     'sql-join-interview-questions',
     'sql-interview-questions-for-freshers',
     'tcs-interview-questions',
   ],
   java: ['java-interview-questions'],
-  react: ['react-debugging-interview', 'react-interview-questions'],
+  react: ['swiggy-interview-preparation', 'react-debugging-interview', 'react-interview-questions'],
   oops: ['infosys-interview-questions'],
 }
 export const readingLabels = {
+  'interview-answers-in-hindi': 'Hindi and English answers',
+  'btech-interview-questions': 'BTech project viva',
+  'amazon-interview-preparation': 'Amazon practice',
+  'google-interview-preparation': 'Google practice',
+  'microsoft-interview-preparation': 'Microsoft practice',
+  'flipkart-interview-preparation': 'Flipkart practice',
+  'razorpay-interview-preparation': 'Razorpay practice',
+  'swiggy-interview-preparation': 'Swiggy practice',
   'bcom-excel-interview-questions': 'Excel interview case',
   'manual-testing-bug-report-example': 'Write a bug report',
   'customer-support-mock-call': 'Sample support call',

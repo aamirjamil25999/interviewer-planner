@@ -39,6 +39,10 @@ test('isolated preview sessions and write protections', async (t) => {
   assert.equal((await count({ event: 'guide_answered' })).status, 204)
   assert.equal((await count({ event: 'sql_pass', text: 'extra' })).status, 400)
   assert.equal((await count({ event: 'unregistered' })).status, 400)
+  for (const source of (await import('../client/src/prep/privacy.mjs')).channels)
+    assert.equal((await count({ event: 'source_' + source })).status, 204)
+  assert.equal((await count({ event: 'source_person' })).status, 400)
+  assert.equal((await count({ event: 'source_search', query: 'example' })).status, 400)
   const payload = {
     candidateName: 'Demo',
     role: 'Developer',

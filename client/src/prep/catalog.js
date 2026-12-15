@@ -132,8 +132,8 @@ export const pages = {
     '50 सवालों में से पाँच का एक सेट चुनें। Practise in Hindi or Hinglish, then compare your English retry.',
   ],
   '/resume-checker': [
-    'Resume checker for freshers',
-    'Compare your resume with a job description, review project bullets and practise interview questions about missing skills.',
+    'Free resume checker for freshers and ATS readability',
+    'Check the reading order of a PDF or text resume, compare job keywords and practise explaining the projects behind your skills.',
   ],
   '/interview-planner': [
     'Interview planner for freshers',

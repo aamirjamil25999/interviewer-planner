@@ -136,6 +136,11 @@ test('Guest and account messages are private, validated and limited, with contac
     await request('admin/contact', {}, 401)
     await request('admin/contact', { cookie: student.cookie }, 403)
     const { guard, rows } = await inbox()
+    const alert = 'admin/contact/test-alert'
+    await request(alert, { body: { guard } }, 401)
+    await request(alert, { cookie: student.cookie, body: { guard } }, 403)
+    await request(alert, { cookie: admin.cookie, body: { guard: 'wrong' } }, 403)
+    await request(alert, { cookie: admin.cookie, body: { guard } }, 503)
     const id = rows[0].id
     const change = (status, expected = 200, extra = {}) =>
       request('admin/contact', { cookie: admin.cookie, body: { guard, id, status, ...extra } }, expected)
