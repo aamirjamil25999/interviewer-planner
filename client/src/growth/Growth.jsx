@@ -24,7 +24,7 @@ const extras = {
   'practice-plus': lazy(() => import('./PracticePlus')),
 }
 const library = [
-  ['/daily-interview', 'Daily interview', Sunrise, 'One prompt and three checks'],
+  ['/daily-interview', 'Daily interview', Sunrise, 'One prompt and five checks'],
   ['/smart-revision', 'Smart revision', History, 'Retry your missed questions'],
   ['/mock-comparison', 'Compare mocks', ChartNoAxesCombined, 'Find your biggest improvement'],
   ['/live-contest', 'Saturday contest', Timer, '7–8 pm IST'],

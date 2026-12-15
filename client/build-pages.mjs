@@ -20,6 +20,8 @@ import { dirname } from 'node:path'
 import { pages, questions, topics, companies, findQuestion, practice } from './src/prep/catalog.js'
 
 import { publishing, indexable } from './publishing.js'
+import { practiceGuides, traces } from './src/learn/interviewPaths.mjs'
+import { verifiedSources, placementIntro } from './src/student/placements.mjs'
 import { guidePages, guides, information } from './src/learn/guides.js'
 import { workshops, starFields, letterFields, tasks } from './src/learn/workshops.js'
 import { tools, formulas } from './src/learn/tools.js'
@@ -117,11 +119,23 @@ function structuredData(path, title) {
       item: base + href,
     })),
   }
+  const guide = practiceGuides[path.slice(1)]
+  const article = guide && {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide[0],
+    description: guide[1],
+    mainEntityOfPage: base + path,
+    author: { '@type': 'Organization', name: brand, url: base + '/about' },
+    datePublished: '2026-12-16',
+    dateModified: '2026-12-16',
+  }
   const data = { '@context': 'https://schema.org', ...(path === '/' ? home : crumbs) }
   return (
     '<script type="application/ld+json">' +
     JSON.stringify(data).replaceAll('<', '\\u003c') +
-    '</script>'
+    '</script>' +
+    (article ? '<script type="application/ld+json">' + JSON.stringify(article).replaceAll('<', '\\u003c') + '</script>' : '')
   )
 }
 function sourceLinks(links) {
@@ -403,11 +417,16 @@ function content(path) {
       : ''
     const sections = guides[type]?.[3] || information[type][2]
     return (
+      (practiceGuides[type] ? '<p>By <a href="/about">InterviewPlanner.top</a> · AI-assisted example · Published and updated <time datetime="2026-12-16">16 Dec 2026</time></p>' : '') +
+      (traces[type] ? '<ol>' + traces[type].map(label => '<li>' + esc(label) + '</li>').join('') + '</ol>' : '') +
       (guides[type] ? '<p>' + esc(info.note) + '</p>' : '') +
       (type === 'tcs-interview-questions'
         ? '<a href="/tcs-nqt-mock-test">Try the timed TCS NQT mini-mock</a>'
         : '') +
-      sections.map(([h, p]) => '<h2>' + esc(h) + '</h2><p>' + esc(p) + '</p>').join('') +
+      sections.map(([h, p]) => {
+        const lang = /^[\u0900-\u097f]/.test(h) ? ' lang="hi"' : ''
+        return '<h2' + lang + '>' + esc(h) + '</h2><p' + lang + '>' + esc(p) + '</p>'
+      }).join('') +
       (info.links.length
         ? '<section><h2>Check the sources</h2><p>' +
           esc(info.date) +
@@ -615,6 +634,8 @@ for (const [path, [title, description]] of Object.entries(pages)) {
         esc(description) +
         '</p>' +
         (searchEnhancements[path]?.staticHtml || '') + content(path) + practiceNote +
+        (path === '/opportunities' ? '<h2>Explore employer programmes</h2><p>' + esc(placementIntro) +
+          '</p>' + sourceLinks(verifiedSources.map(([company, title, url]) => [company + ' ' + title, url])) : '') +
         '</main></div>',
     )
   const file = path === '/' ? 'dist/index.html' : 'dist' + path + '.html'
@@ -627,7 +648,7 @@ if (base && !preview)
     '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
       Object.keys(pages)
         .filter(indexable)
-        .map((p) => '<url><loc>' + base + p + '</loc>' + (caseIndex.has(p) ? '<lastmod>'+caseIndex.get(p).updated+'</lastmod>' : '') + '</url>')
+        .map((p) => '<url><loc>' + base + p + '</loc>' + (caseIndex.has(p) ? '<lastmod>'+caseIndex.get(p).updated+'</lastmod>' : practiceGuides[p.slice(1)] ? '<lastmod>2026-12-16</lastmod>' : '') + '</url>')
         .join('') +
       '</urlset>',
   )

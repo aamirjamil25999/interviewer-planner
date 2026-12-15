@@ -131,3 +131,13 @@
     width: 100%;
   }
 }
+
+.student .paper-options {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.student .paper-options a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

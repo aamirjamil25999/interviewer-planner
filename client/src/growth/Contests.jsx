@@ -4,6 +4,8 @@ import { request } from '../api.js'
 import { track } from '../prep/tracking'
 import { referralURL } from './referral.js'
 import { dayInIndia, localRound, localGrade } from './contestData.mjs'
+import { loadRounds, matchFromLink, updateJournal } from './dailyProgress.mjs'
+import { DailyLog, DailyFeedback } from './DailyFeedback'
 import './contest.css'
 
 const dateStamp = (ms) =>
@@ -166,8 +168,8 @@ function Quiz({ questions, deadline, busy, onFinish, drift = 0 }) {
       {deadline ? (
         <p>
           <small>
-            {answered} of 5 answered. Submit early. An automatic submission is attempted with four seconds
-            left. Late or offline entries cannot be scored. Refreshing clears your choices.
+            {answered} of 5 answered. Submit early. An automatic submission is attempted with four
+            seconds left. Late or offline entries cannot be scored. Refreshing clears your choices.
           </small>
         </p>
       ) : null}
@@ -187,7 +189,9 @@ function Quiz({ questions, deadline, busy, onFinish, drift = 0 }) {
   )
 }
 
-function Practice({ day, warmup }) {
+function Practice({ day, warmup, match, replay }) {
+  const [rows, store] = useState(() => (warmup || replay ? null : loadRounds(day)))
+  const [error, warn] = useState('')
   const [lang, set] = useState(false)
   const [result, finish] = useState(null)
   const [{ hr, questions }] = useState(() => localRound(day, warmup))
@@ -197,8 +201,17 @@ function Practice({ day, warmup }) {
     if (result) focus.current?.focus()
   }, [result])
   function grade(picks) {
-    finish(localGrade(questions, picks))
-    if (!warmup && !once.current) {
+    const graded = localGrade(questions, picks)
+    finish(graded)
+    if (!warmup && !replay && rows && loadRounds(day) && dayInIndia(Date.now()) === day) {
+      try {
+        store(updateJournal(day, graded))
+        warn('')
+      } catch {
+        warn('Daily score could not be saved on this device.')
+      }
+    }
+    if (!warmup && !replay && !once.current) {
       once.current = true
       track('daily_interview_done')
     }
@@ -206,16 +219,29 @@ function Practice({ day, warmup }) {
   const date = dateStamp(day * 86400000)
   return (
     <>
+      {match && (
+        <div className="la-card">
+          <strong>Friend challenge · {match.score}/5</strong>
+          <p>Try the same questions from {date}. Scores are self-reported.</p>
+          {replay && (
+            <a href="/daily-interview">This replay won’t extend your streak. Try today’s round →</a>
+          )}
+        </div>
+      )}
       {!warmup && (
         <section className="la-card">
           <div className="la-row space">
             <strong>
               {date} · {hr.topic}
             </strong>
-            <button onClick={() => set(!lang)}>{lang ? 'Switch to English' : 'Switch to Hinglish'}</button>
+            <button onClick={() => set(!lang)}>
+              {lang ? 'Switch to English' : 'Switch to Hinglish'}
+            </button>
           </div>
           <h2>{lang ? hr.mix : hr.prompt}</h2>
-          <p>Answer aloud in one minute. No recording. The three questions below count towards your score.</p>
+          <p>
+            Answer aloud in one minute. No recording. The five questions below count towards your score.
+          </p>
           <details>
             <summary>See an example and check your answer</summary>
             <p>{lang ? hr.exampleHi : hr.example}</p>
@@ -231,13 +257,17 @@ function Practice({ day, warmup }) {
       )}
       {result ? (
         <div ref={focus} className="gc-scores" tabIndex={-1}>
-          <Score
-            title={warmup ? 'contest warm-up' : 'daily interview challenge'}
-            date={date}
-            score={result.score}
-            total={questions.length}
-            path={warmup ? '/live-contest' : '/daily-interview'}
-          />
+          {warmup ? (
+            <Score
+              title="contest warm-up"
+              date={date}
+              score={result.score}
+              total={questions.length}
+              path="/live-contest"
+            />
+          ) : (
+            <DailyFeedback result={result} rows={rows} day={day} match={match} questions={questions} />
+          )}
           <div className="la-row">
             <button onClick={() => finish(null)}>Retry for practice</button>
             <a href={warmup ? '/daily-interview' : '/live-contest'}>
@@ -249,12 +279,14 @@ function Practice({ day, warmup }) {
       ) : (
         <Quiz questions={questions} onFinish={grade} />
       )}
+      {!warmup && !replay && (
+        <DailyLog day={day} rows={rows} onChange={store} result={result} error={error} onError={warn} />
+      )}
       <p>
         <small>
           {warmup
-            ? 'Unranked practice. These questions are separate from the live round.'
-            : 'A new prompt and rotating practice set appear at midnight IST.'}{' '}
-          Scores here stay in this tab.
+            ? 'Unranked practice. These questions are separate from the live round. Scores stay in this tab.'
+            : 'A new set appears at midnight IST. Questions can repeat. Answers stay in this tab.'}
         </small>
       </p>
     </>
@@ -262,16 +294,34 @@ function Practice({ day, warmup }) {
 }
 function Daily({ warmup = false }) {
   const [day, change] = useState(() => dayInIndia(Date.now()))
+  const [hash, setHash] = useState(location.hash)
+  const match = !warmup && matchFromLink(hash, day)
   useEffect(() => {
     const tick = () => change(dayInIndia(Date.now()))
     const timer = setInterval(tick, 15000)
+    const refresh = () => setHash(location.hash)
+    window.addEventListener('hashchange', refresh)
     document.addEventListener('visibilitychange', tick)
     return () => {
       clearInterval(timer)
+      window.removeEventListener('hashchange', refresh)
       document.removeEventListener('visibilitychange', tick)
     }
   }, [])
-  return <Practice key={day} day={day} warmup={warmup} />
+  return (
+    <>
+      {!warmup && hash.startsWith('#round=') && !match && (
+        <p role="status">This invitation expired or is incomplete. Here is today’s set.</p>
+      )}
+      <Practice
+        key={day + '-' + hash}
+        day={match?.day ?? day}
+        match={match}
+        warmup={warmup}
+        replay={match && match.day !== day}
+      />
+    </>
+  )
 }
 function Board({ data }) {
   return (
@@ -403,15 +453,18 @@ function Saturday({ login }) {
                   </button>
                 </div>
                 <h2>
-                  {live ? 'Live now · ' + clock(data.closes - at) + ' left to close' : 'Next Saturday round'}
+                  {live
+                    ? 'Live now · ' + clock(data.closes - at) + ' left to close'
+                    : 'Next Saturday round'}
                 </h2>
                 <p>
-                  Five questions. One entry per account. Your time is the shorter of five minutes and the time
-                  left before 8 pm IST. A new entry next week replaces this week’s result.
+                  Five questions. One entry per account. Your time is the shorter of five minutes and the
+                  time left before 8 pm IST. A new entry next week replaces this week’s result.
                 </p>
                 {data.expired && (
                   <p>
-                    Time expired before a score was saved for {dateStamp(data.opens)}. Try the warm-up below.
+                    Time expired before a score was saved for {dateStamp(data.opens)}. Try the warm-up
+                    below.
                   </p>
                 )}
                 {live && data.signedIn && !result && !data.expired && (
@@ -448,7 +501,10 @@ function Saturday({ login }) {
                         : 'Only publish if you want this generated alias and score on the public board.'}{' '}
                       {live ? 'Answers unlock at 8 pm IST.' : ''}
                     </p>
-                    <button disabled={busy} onClick={() => act('visibility', { publish: !result.published })}>
+                    <button
+                      disabled={busy}
+                      onClick={() => act('visibility', { publish: !result.published })}
+                    >
                       {result.published ? 'Remove from public board' : 'Publish alias and score'}
                     </button>
                   </div>

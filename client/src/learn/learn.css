@@ -119,3 +119,20 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+.workshop .readiness-areas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+}
+.workshop .readiness-areas > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.workshop .practice-share summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.workshop .practice-share textarea {
+  width: 100%;
+}

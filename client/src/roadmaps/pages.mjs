@@ -1,4 +1,5 @@
 // Static reading fallbacks use the same cases, answer keys and plans as the interactive view.
+import {queuePrompt,queueExplanation} from './queue.mjs'
 import { topicMeta, introMeta } from './meta.mjs'
 import { drills } from './challenges.mjs'
 import { buildIntro, sample, sampleMix } from './intro.mjs'
@@ -46,7 +47,7 @@ export const searchEnhancements = {
       {
         title: topicMeta[skill][0],
         description: topicMeta[skill][1],
-        staticHtml: casesHtml(drill),
+        staticHtml: casesHtml(drill)+(skill==='react'?'<h2>'+escape(queuePrompt)+'</h2><p>'+escape(queueExplanation)+'</p><a href="/react-debugging-interview">Debug a React component</a>':''),
       },
     ]),
   ),

@@ -5,7 +5,7 @@ export const topicMeta = {
   ],
   react: [
     'React interview questions and answers with code examples',
-    'Trace state updates, list keys and controlled inputs. Check your answers in English or Hinglish, then practise explaining the fix.',
+    'Predict React interview code output with an interactive state queue. Practise list keys and controlled inputs with answers in English and Hinglish.',
   ],
   javascript: [
     'JavaScript interview questions with output and answers',

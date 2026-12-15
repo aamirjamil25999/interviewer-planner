@@ -29,6 +29,7 @@ export const groups = {
     'bca-placement',
     'btech-placement',
     'bcom-placement',
+    'mba-placement',
   ],
   'Company roadmaps': [
     'tcs-preparation-plan',

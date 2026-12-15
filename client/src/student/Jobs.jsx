@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { dayKey, save, read } from '../prep/logic'
 import { matchRules, safeLink, download } from './student'
+import PlacementCalendar from './PlacementCalendar'
+import { verifiedSources, placementIntro, placementsICS, datesFor } from './placements.mjs'
 const sources = [
   ['Microsoft', 'Students', 'https://careers.microsoft.com/v2/global/en/students'],
   ['Amazon', 'Students', 'https://www.amazon.jobs/content/en/career-programs/university'],
@@ -16,8 +18,8 @@ function Eligibility() {
     <details className="sheet">
       <summary>Check eligibility against a posting</summary>
       <p>
-        Enter the criteria printed in the listing. Missing or invalid values stay unchecked. Use CGPA out
-        of 10.
+        Enter the criteria printed in the listing. Missing or invalid values stay unchecked. Use
+        CGPA out of 10.
       </p>
       <div className="pair">
         {[
@@ -55,20 +57,7 @@ function Eligibility() {
   )
 }
 function calendar(item) {
-  const date = item.deadline.replaceAll('-', '')
-  const text = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//InterviewPlanner.top//Jobs//EN',
-    'BEGIN:VEVENT',
-    'UID:' + item.id + '@interviewer-planner',
-    'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
-    'DTSTART;VALUE=DATE:' + date,
-    'SUMMARY:Application deadline - ' + item.title.replace(/[\\;,\r\n]/g, ' '),
-    'END:VEVENT',
-    'END:VCALENDAR',
-    '',
-  ].join('\r\n')
+  const text = placementsICS(datesFor([item]).filter((event) => event.kind === 'Apply by'))
   download('application.ics', text, 'text/calendar')
 }
 export default function Jobs({ onMock }) {
@@ -92,7 +81,10 @@ export default function Jobs({ onMock }) {
     if (!data.title.trim() || (data.url && !safeLink(data.url)))
       return E('Enter a role and use HTTPS for the optional posting link.')
     if (
-      update([...jobs, { ...data, url: safeLink(data.url), status: 'Saved', id: crypto.randomUUID() }])
+      update([
+        ...jobs,
+        { ...data, url: safeLink(data.url), status: 'Saved', id: crypto.randomUUID() },
+      ])
     ) {
       V('All')
       e.target.reset()
@@ -100,6 +92,19 @@ export default function Jobs({ onMock }) {
   }
   return (
     <>
+      <PlacementCalendar jobs={jobs} />
+      <details className="sheet">
+        <summary>Hiring updates from official sources</summary>
+        <p>{placementIntro}</p>
+        {verifiedSources.map(([name, group, url, note]) => (
+          <div key={name}>
+            <a href={url} target="_blank" rel="noreferrer">
+              {name} · {group} ↗
+            </a>
+            <p>{note}</p>
+          </div>
+        ))}
+      </details>
       <div className="split">
         <section className="sheet">
           <h2>Official career portals</h2>
@@ -112,7 +117,9 @@ export default function Jobs({ onMock }) {
           {sources
             .filter(
               ([name, group]) =>
-                filter === 'All' || filter === group || (filter === 'Bookmarks' && saved.includes(name)),
+                filter === 'All' ||
+                filter === group ||
+                (filter === 'Bookmarks' && saved.includes(name)),
             )
             .map(([name, group, url]) => (
               <div className="row between" key={name}>
@@ -160,7 +167,7 @@ export default function Jobs({ onMock }) {
           </label>
           <label>
             Apply by
-            <input name="deadline" type="date" />
+            <input name="deadline" type="date" min="1900-01-01" max="9999-12-31" />
           </label>
           <small>Stored only in this browser. Avoid private links or personal details.</small>
           <button className="btn primary">Add application</button>
@@ -190,7 +197,43 @@ export default function Jobs({ onMock }) {
                   View posting ↗
                 </a>
               )}
-              {x.deadline && (
+              <div className="row">
+                {['Saved', 'Applied'].includes(x.status) && (
+                  <label>
+                    Application deadline
+                    <input
+                      type="date"
+                      min="1900-01-01"
+                      max="9999-12-31"
+                      value={x.deadline || ''}
+                      onChange={(e) =>
+                        update(
+                          jobs.map((j) => (j.id === x.id ? { ...j, deadline: e.target.value } : j)),
+                        )
+                      }
+                    />
+                  </label>
+                )}
+                {!['Offer', 'Closed'].includes(x.status) && (
+                  <label>
+                    Interview date
+                    <input
+                      type="date"
+                      min="1900-01-01"
+                      max="9999-12-31"
+                      value={x.interview || ''}
+                      onChange={(e) =>
+                        update(
+                          jobs.map((j) =>
+                            j.id === x.id ? { ...j, interview: e.target.value } : j,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                )}
+              </div>
+              {x.deadline && x.status === 'Saved' && (
                 <div className="row">
                   {x.deadline < dayKey() ? 'Deadline passed' : 'Apply by'} {x.deadline}
                   <button className="text-btn" onClick={() => calendar(x)}>
@@ -216,7 +259,8 @@ export default function Jobs({ onMock }) {
                 <button
                   className="text-btn"
                   onClick={() => {
-                    if (confirm('Remove this application?')) update(jobs.filter((j) => j.id !== x.id))
+                    if (confirm('Remove this application?'))
+                      update(jobs.filter((j) => j.id !== x.id))
                   }}
                 >
                   Remove

@@ -1,16 +1,23 @@
 import { useState, useEffect } from 'react'
-import { scenarios } from './scenarios.mjs'
+import { companyGuides } from '../learn/paths'
+import { scenarios, scenarioFor } from './scenarios.mjs'
 import { result, record } from './logic.mjs'
 import { track } from '../prep/tracking'
 export function Simulate() {
-  const [company, set] = useState('TCS')
+  const [company, set] = useState(() => scenarioFor(new URLSearchParams(location.search).get('company')))
+  function select(name) {
+    const url = new URL(location.href)
+    url.searchParams.set('company', name.toLowerCase())
+    history.replaceState(history.state, '', url)
+    set(name)
+  }
   return (
     <>
       <p>
-        Independent practice scenarios. These rounds and scores do not represent an employer’s current process
-        or a selection decision.
+        Independent practice scenarios. These rounds and scores do not represent an employer’s current
+        process or a selection decision.
       </p>
-      <Round key={company} company={company} pick={set} />
+      <Round key={company} company={company} pick={select} />
     </>
   )
 }
@@ -59,6 +66,12 @@ function Round({ company, pick }) {
           Stage {step + 1} / 5 · {names[step]}
         </small>
       </div>
+      {(step === 0 || step === 4) && (
+        <div className="la-row">
+          <a href={'/' + companyGuides[company.toLowerCase()]}>Read the {company} guide →</a>
+          <a href={'/company/' + company.toLowerCase()}>Practise four questions →</a>
+        </div>
+      )}
       <div className="la-card">
         {step === 0 ? (
           <>
@@ -72,8 +85,8 @@ function Round({ company, pick }) {
             </label>
             <h2>{brief}</h2>
             <p>
-              Two minutes of screening, four for a case and two for a behavioural answer. Each stage locks at
-              zero. You choose when to continue.
+              Two minutes of screening, four for a case and two for a behavioural answer. Each stage
+              locks at zero. You choose when to continue.
             </p>
           </>
         ) : (
@@ -126,7 +139,8 @@ function Round({ company, pick }) {
             {step === 3 && (
               <>
                 <label>
-                  Describe a time you changed your approach after feedback. What was different afterwards?
+                  Describe a time you changed your approach after feedback. What was different
+                  afterwards?
                   <textarea
                     disabled={!left}
                     rows={6}
@@ -147,7 +161,9 @@ function Round({ company, pick }) {
                       type="checkbox"
                       disabled={!left}
                       checked={proof.includes(k)}
-                      onChange={(e) => mark(e.target.checked ? [...proof, k] : proof.filter((t) => t !== k))}
+                      onChange={(e) =>
+                        mark(e.target.checked ? [...proof, k] : proof.filter((t) => t !== k))
+                      }
                     />
                     {k}
                   </label>
@@ -189,7 +205,11 @@ function Round({ company, pick }) {
         <div className="la-row">
           {step < 4 && (
             <button className="la-btn" onClick={() => next(step + 1)}>
-              {['Start timed round', 'Continue to case', 'Continue to interview', 'Show my report'][step]}
+              {
+                ['Start timed round', 'Continue to case', 'Continue to interview', 'Show my report'][
+                  step
+                ]
+              }
             </button>
           )}
           {step > 0 && (

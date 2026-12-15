@@ -1,0 +1,49 @@
+.ip-month {
+  display: grid;
+  gap: clamp(1rem, 4vw, 3.5rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.ip-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 12px 0;
+  text-align: center;
+}
+.ip-days button {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--hp-gold, #ffd397);
+  color: #302011;
+  min-height: 40px;
+  font-weight: 750;
+  padding: 0;
+  cursor: pointer;
+}
+.ip-days button:disabled {
+  color: inherit;
+  background: transparent;
+  opacity: 0.76;
+  cursor: default;
+}
+.ip-days button[aria-current='date'] {
+  border-color: currentColor;
+}
+.ip-days button[aria-pressed='true'] {
+  outline: 2px solid var(--green-deep, currentColor);
+  outline-offset: 1px;
+}
+.ip-calendar small {
+  display: block;
+  line-height: 1.6;
+}
+@media (max-width: 760px) {
+  .ip-month {
+    grid-template-columns: 1fr;
+  }
+  .ip-days {
+    gap: 2px;
+  }
+}

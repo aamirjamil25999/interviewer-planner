@@ -1,3 +1,4 @@
+import { experiencePath, publishedExperiences, experienceById } from './experiences.js'
 import { isPreview } from './runtime.js'
 import { validateEntry, paragraphs } from './editorial.js'
 import { one, many, q } from './db.js'
@@ -123,7 +124,12 @@ export function libraryRoutes(api, { requireUser, publicUser }) {
       const links = await many(
         'SELECT slug FROM library_entries WHERE published IS NOT NULL ORDER BY slug',
       )
-      const paths = ['/library', ...links.map((x) => '/library/' + x.slug)]
+      const reports = await publishedExperiences()
+      const paths = [
+        '/library',
+        ...links.map((x) => '/library/' + x.slug),
+        ...reports.map((x) => experiencePath(x.id)),
+      ]
       res
         .type('application/xml')
         .send(
@@ -139,6 +145,13 @@ export function libraryRoutes(api, { requireUser, publicUser }) {
       const rows = await many(
         "SELECT slug,published->>'title' as title,published->>'description' as description FROM library_entries WHERE published IS NOT NULL ORDER BY published_at DESC",
       )
+      const reports = await publishedExperiences()
+      const interviews = reports
+        .map(
+          (x) =>
+            `<li><a href="${experiencePath(x.id)}">${escape(x.company)} · ${escape(x.role)}</a> · ${x.rounds} ${x.rounds === 1 ? 'round' : 'rounds'} · ${escape(x.difficulty)}</li>`,
+        )
+        .join('')
       const list = rows
         .map(
           (x) =>
@@ -151,8 +164,44 @@ export function libraryRoutes(api, { requireUser, publicUser }) {
           'Interview preparation library',
           'Read interview examples, technical walkthroughs and practice questions.',
           '<h1>Interview preparation library</h1>' +
+            '<h2>Interview experiences</h2>' +
+            (interviews ? '<ul>' + interviews + '</ul>' : '') +
+            '<p><a href="/interview-experiences">Browse community notes or share your experience</a>. A moderator checks each submission before it appears. Only contributors who opt in can have a standalone page.</p>' +
             list +
             '<h2>Start practising</h2><p><a href="/self-introduction-for-interview">Prepare a self-introduction</a> with two timed examples.</p><p><a href="/sql-interview-questions-for-freshers">Work through a SQL join</a> and predict the result before running the query.</p><p><a href="/interview-readiness">Check your preparation</a> before your next mock.</p>',
+        ),
+      )
+    }),
+  )
+  api.get(
+    '/api/library/experiences/:id',
+    read(async (req, res) => {
+      const x = await experienceById(req.params.id)
+      if (!x) return res.status(404).type('text').send('Experience unavailable.')
+      const title = x.company + ' interview experience for ' + x.role
+      const rounds = x.rounds + (x.rounds === 1 ? ' round' : ' rounds')
+      const description =
+        rounds +
+        ' · ' +
+        x.difficulty +
+        ' · ' +
+        x.outcome +
+        '. ' +
+        Array.from(x.body.replace(/\s+/g, ' ')).slice(0, 110).join('') +
+        '…'
+      res.send(
+        page(
+          experiencePath(x.id),
+          title,
+          description,
+          `<a href="/library">← Interview library</a><article><h1>${escape(title)}</h1>
+        <p>Anonymous contributor · Published <time datetime="${x.published}">${x.published}</time></p>
+        <p>${rounds} · ${escape(x.difficulty)} · ${escape(x.outcome)}</p>
+        <h2>What happened in my interview</h2><p>${escape(x.body)}</p>
+        <h2>What I would practise next</h2><p>${escape(x.lesson)}</p>
+        <p><small>This is a personal account. Moderation checks the content for publication. We cannot verify the outcome or predict what an employer will ask.</small></p></article>
+        <p><a href="/interview-planner">Plan your next practice session</a> · <a href="/interview-experiences">Browse more experiences</a></p>
+        <a href="/contact?post=${x.id}">Report this experience</a>`,
         ),
       )
     }),

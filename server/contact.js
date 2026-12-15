@@ -1,3 +1,4 @@
+import { notifyInbox } from './inboxAlert.js'
 import { randomUUID } from 'node:crypto'
 import { one, many, q, withTx } from './db.js'
 import { hashToken } from './passwords.js'
@@ -65,7 +66,8 @@ function emailAddress(input) {
   const [local, domain, extra] = email.split('@')
   if (extra != null || !domain?.includes('.') || !local || local.length > 64) return null
   if (local.startsWith('.') || local.endsWith('.') || !/^[a-z0-9._'+-]+$/.test(local)) return null
-  if (!domain.split('.').every((part) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part))) return null
+  if (!domain.split('.').every((part) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part)))
+    return null
   return email
 }
 
@@ -79,12 +81,15 @@ function phoneNumber(input) {
 function validate(body) {
   if (
     !body ||
-    Object.keys(body).some((k) => !['name', 'email', 'topic', 'message', 'website', 'reference'].includes(k))
+    Object.keys(body).some(
+      (k) => !['name', 'email', 'topic', 'message', 'website', 'reference'].includes(k),
+    )
   )
     return { error: 'Check your contact details.' }
   const name = typeof body.name === 'string' ? body.name.trim() : ''
   const email = emailAddress(body.email)
-  const message = typeof body.message === 'string' ? body.message.trim().replace(/\r\n?/g, '\n') : ''
+  const message =
+    typeof body.message === 'string' ? body.message.trim().replace(/\r\n?/g, '\n') : ''
   const reference = body.reference === '' || body.reference == null ? null : body.reference
   if (name.length < 2 || name.length > 80 || /[\p{Cc}<>]/u.test(name))
     return { error: 'Enter a name with 2 to 80 characters.' }
@@ -111,23 +116,23 @@ async function save({ name, email, topic, message, reference }) {
       FROM support_messages WHERE email=? AND created_at > now()-interval '1 hour'`,
       [topic, message, reference, email],
     )
-    if (rows[0].duplicate) return true
+    if (rows[0].duplicate) return 'duplicate'
     if (rows[0].total >= 3) return false
-    await query('INSERT INTO support_messages(id,name,email,topic,message,reference) VALUES (?,?,?,?,?,?)', [
-      randomUUID(),
-      name,
-      email,
-      topic,
-      message,
-      reference,
-    ])
+    await query(
+      'INSERT INTO support_messages(id,name,email,topic,message,reference) VALUES (?,?,?,?,?,?)',
+      [randomUUID(), name, email, topic, message, reference],
+    )
     return true
   })
 }
 
 async function inbox(query, guard) {
   const { status = 'all', page = '1' } = query
-  if ((status !== 'all' && !states.has(status)) || typeof page !== 'string' || !/^[1-9]\d{0,6}$/.test(page))
+  if (
+    (status !== 'all' && !states.has(status)) ||
+    typeof page !== 'string' ||
+    !/^[1-9]\d{0,6}$/.test(page)
+  )
     return { error: 'Choose a valid inbox page and filter.' }
   await q(expiry)
   const counts = await one(`SELECT count(*)::int AS "all",
@@ -162,15 +167,19 @@ export function contactRoutes(api, { requireUser, publicUser }) {
         .set('Retry-After', '60')
         .status(429)
         .json({ error: 'Please wait a minute before sending another message.' })
-    if (req.body?.website != null && req.body.website !== '') return res.status(201).json({ ok: true })
+    if (req.body?.website != null && req.body.website !== '')
+      return res.status(201).json({ ok: true })
     const form = validate(req.body)
     if (form.error) return res.status(400).json(form)
     await initialise()
-    if (!(await save(form)))
+    const inserted = await save(form)
+    if (!inserted)
       return res
         .set('Retry-After', '3600')
         .status(429)
         .json({ error: 'Too many requests. Please try again in an hour.' })
+    if (inserted === true && (await notifyInbox()) === 'failed')
+      console.warn('Support inbox notification unavailable')
     res.status(201).json({ ok: true })
   })
 
@@ -190,6 +199,16 @@ export function contactRoutes(api, { requireUser, publicUser }) {
     return guard
   }
 
+  api.post('/api/admin/contact/test-alert', async (req, res) => {
+    if (!(await admin(req, res))) return
+    if (tooMany(req)) return res.status(429).json({ error: 'Wait one minute before retrying.' })
+    const status = await notifyInbox(true)
+    if (status !== 'accepted')
+      return res
+        .status(503)
+        .json({ error: 'Test alert unavailable. Check production form settings.' })
+    res.json({ ok: true })
+  })
   api.get('/api/admin/contact', async (req, res) => {
     const guard = await admin(req, res)
     if (!guard) return
@@ -213,7 +232,8 @@ export function contactRoutes(api, { requireUser, publicUser }) {
     if (!(await admin(req, res))) return
     const phone = phoneNumber(req.body.phone)
     const email = emailAddress(req.body.email)
-    if (phone === null) return res.status(400).json({ error: 'Include the country code, starting with +.' })
+    if (phone === null)
+      return res.status(400).json({ error: 'Include the country code, starting with +.' })
     if (email === null) return res.status(400).json({ error: 'Enter a valid public email.' })
     await q(
       `INSERT INTO public_contact(singleton,phone,email) VALUES (true,?,?)

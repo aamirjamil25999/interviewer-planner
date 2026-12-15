@@ -1,3 +1,4 @@
+import { quiz } from '../learn/questionSets.js'
 import { hrBank } from '../prep/hrBank.js'
 import { sets } from '../student/nqtQuestions.js'
 import { patterns } from '../launch/labs/exercises.mjs'
@@ -99,8 +100,19 @@ export function localRound(day, warmup = false) {
   const options = distractors.slice(0, 2)
   const key = (Math.floor(n / patterns.length) + n) % 3
   options.splice(key, 0, right)
-  const questions = [tool(n), aptitude(n), { prompt: 'Choose an approach. ' + prompt, options, key, why }]
+  const questions = [
+    tool(n),
+    aptitude(n),
+    { prompt: 'Choose an approach. ' + prompt, options, key, why },
+  ]
   if (warmup) questions.push(tool(n + 4), aptitude(n + 7))
+  else {
+    for (const topic of ['CS fundamentals', n % 2 ? 'English grammar' : 'Workplace vocabulary']) {
+      const bank = quiz[topic]
+      const [prompt, options, key, why] = bank[n % bank.length]
+      questions.push({ prompt, options, key, why })
+    }
+  }
   return { hr: hrBank[n % hrBank.length], questions }
 }
 export function localGrade(questions, picks) {

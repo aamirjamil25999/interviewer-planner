@@ -45,8 +45,8 @@ export const routes = {
   ],
   'placement-test': ['Placement mock test', 'Practise six timed rounds from aptitude to HR.'],
   opportunities: [
-    'Jobs & internships',
-    'Explore official career portals. Track applications and compare your details with criteria from each posting.',
+    'Placement calendar for jobs and internships',
+    'Track application deadlines and interview dates, export calendar reminders and check eligibility against official employer listings.',
   ],
   revision: [
     'Mistake notebook',

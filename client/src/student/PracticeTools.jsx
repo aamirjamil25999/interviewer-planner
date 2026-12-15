@@ -1,3 +1,4 @@
+import { companyGuides } from '../learn/paths'
 import { useState, useEffect, useRef } from 'react'
 import { Share } from '../prep/Practice'
 import { questions, practice, findQuestion, companies } from '../prep/catalog'
@@ -364,18 +365,31 @@ function Papers() {
   return (
     <div className="pair">
       <section className="sheet">
-        <h2>Official archives</h2>
+        <h2>Official exam archives</h2>
+        <p>Use these public exam papers for timed practice. They are separate from employer assessments. Check the paper year and subject before starting.</p>
         <a href="https://gate2026.iitg.ac.in/download.html">GATE previous papers ↗</a>
         <a href="https://www.upsc.gov.in/exam-documents/question-papers/">UPSC question papers ↗</a>
+        <h3>Try a 12-minute review</h3>
+        <p>Pick three quantitative questions from the same paper. Allow two minutes per problem. Spend six more comparing your steps with the official key, if available. For each miss, record the first wrong decision and retry with different numbers.</p>
+        <details>
+          <summary>Warm-up with an original question</summary>
+          <p>A student completes 24 questions in 30 minutes. At that pace, how many fit in 45 minutes?</p>
+          <p>Multiply 24 by 45/30 to get 36. If five minutes are reserved for checking, the available 40 minutes allow 32 at the same pace.</p>
+        </details>
         <a href="/interview-experiences">Student interview reports</a>
       </section>
       <section className="sheet">
         <h2>Company practice sets</h2>
         <small>Original exercises. Companies have not verified these as past papers.</small>
         {companies.map((c) => (
-          <a key={c.id} href={'/company/' + c.id}>
-            {c.name} · {c.title}
-          </a>
+          <div className="paper-options" key={c.id}>
+            <strong>{c.name} · {c.title}</strong>
+            <div className="row">
+              <a href={'/'+companyGuides[c.id]} aria-label={c.name+' guide'}>Guide</a>
+              <a href={'/company/'+c.id} aria-label={c.name+' four questions'}>4 questions</a>
+              <a href={'/company-simulator?company='+c.id} aria-label={c.name+' timed mock'}>8 min mock →</a>
+            </div>
+          </div>
         ))}
       </section>
     </div>

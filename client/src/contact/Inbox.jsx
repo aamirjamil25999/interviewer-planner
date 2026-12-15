@@ -103,7 +103,10 @@ function Message({ row, busy, update }) {
           <strong>{row.name}</strong> · {topics[row.topic]}
         </span>
         <small>
-          {new Date(row.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+          {new Date(row.createdAt).toLocaleString('en-IN', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })}
         </small>
         <span data-status={row.status}>{filters[row.status]}</span>
         <ChevronDown size={16} aria-hidden />
@@ -225,6 +228,35 @@ export default function SupportInbox() {
       )}
       <div hidden={!open} id="student-messages">
         {mode === 'settings' && data && <PublicDetails guard={data.guard} />}
+        {mode === 'settings' && data && (
+          <section>
+            <h3>Private inbox alerts</h3>
+            <p>
+              Netlify sends a generic alert to the notification address configured for inbox-alert.
+              The public reply address above is separate. Open this dashboard to read messages.
+            </p>
+            <button
+              className="btn"
+              disabled={busy}
+              onClick={async () => {
+                wait(true)
+                say('')
+                warn('')
+                try {
+                  await send('/test-alert', { guard: data.guard })
+                  say('Test submitted to Netlify. Confirm delivery in your notification inbox.')
+                } catch (e) {
+                  warn(e.message)
+                } finally {
+                  wait(false)
+                }
+              }}
+            >
+              Send test alert
+            </button>
+          </section>
+        )}
+        <div role="status">{notice}</div>
         {mode === 'messages' && data && (
           <>
             <p>Messages expire after 90 days. Reply opens your email app.</p>
@@ -257,7 +289,6 @@ export default function SupportInbox() {
                 Refresh
               </button>
             </div>
-            <div role="status">{notice}</div>
             {!loading && (
               <>
                 {data.rows.length === 0 && (

@@ -1,6 +1,8 @@
 // Each case has its own decision and explanation, visible even without JavaScript.
 import { fieldDrills } from './fieldGuides.js'
+import { practiceDrills } from './interviewPaths.mjs'
 export const drills = {
+  ...practiceDrills,
   ...fieldDrills,
   'wipro-interview-preparation': [
     'Triage a second report',

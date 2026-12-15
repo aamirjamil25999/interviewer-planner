@@ -1,7 +1,9 @@
 import { fieldSources, fieldNext } from './fieldGuides.js'
 
 // These portals can change without notice. The examples never represent an open posting.
+import { practiceSources } from './interviewPaths.mjs'
 const hiring = {
+  ...practiceSources,
   'tcs-interview-questions': [
     ['TCS Careers India', 'https://www.tcs.com/careers/india'],
     [
@@ -49,7 +51,16 @@ const sources = {
     ['SQLite SELECT reference', 'https://www.sqlite.org/lang_select.html'],
   ],
 }
+import { companyGuides } from './paths.js'
 const next = {
+  ...Object.fromEntries(
+    Object.entries(companyGuides).map(([company, slug]) => [
+      slug,
+      ['/company-simulator?company=' + company, 'Try the eight-minute practice round'],
+    ]),
+  ),
+  'btech-interview-questions': ['/btech-placement', 'Start the BTech placement check'],
+  'interview-answers-in-hindi': ['/hindi-mock-interview', 'हिंदी में मॉक इंटरव्यू करें'],
   ...fieldNext,
   'sql-join-interview-questions': ['/sql-lab?exercise=95', 'Run exercise 95 in the SQL lab'],
   'self-introduction-for-interview': ['/self-introduction-practice', 'Try a timed introduction'],
@@ -78,6 +89,10 @@ export function referenceFor(slug) {
       : Object.hasOwn(fieldSources, slug)
         ? 'Original worked example developed with AI assistance for InterviewPlanner.top. The scenario is fictional. Use the references to check the method and adapt the answer to your own experience.'
         : 'Independent practice from InterviewPlanner.top. Use your own facts when adapting sample answers.',
-    date: sources[slug] ? 'References checked on 12 December 2026' : '',
+    date: practiceSources[slug]
+      ? 'Careers page checked on 16 December 2026'
+      : sources[slug]
+        ? 'References checked on 12 December 2026'
+        : '',
   }
 }

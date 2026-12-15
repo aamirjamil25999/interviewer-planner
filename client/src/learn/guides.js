@@ -1,7 +1,9 @@
 // Independent practice scenarios, not employer interview transcripts.
 import { introMeta } from '../roadmaps/meta.mjs'
 import { fieldGuides } from './fieldGuides.js'
+import { practiceGuides } from './interviewPaths.mjs'
 export const guides = {
+  ...practiceGuides,
   ...fieldGuides,
   'wipro-interview-preparation': [
     'Wipro interview preparation for freshers — QA and bug reports',
@@ -395,6 +397,10 @@ export const information = {
         'InterviewPlanner.top is the publishing author of the worked cases. We use AI assistance to draft fictional examples and explain their reasoning. Aamir Jamil runs the site and receives correction requests through Contact. Include the guide title and the step you want checked. Publication dates show when a case first appeared, and updates reflect edits to the case.',
       ],
       [
+        'Corrections and review policy',
+        'We distinguish fictional exercises from student accounts. Company guides link to official sources where available. A sample answer is a way to practise, never a promise that an employer will ask that question. For a correction, use Contact with the page URL, the disputed step and a source or reproducible example. We check the report against the example or original source and update or remove inaccurate guidance.',
+      ],
+      [
         'How practice works',
         'Our original exercises combine written guides, short quizzes and practice interviews. Automated feedback checks expected points and phrases. It can miss correct wording and cannot predict hiring decisions.',
       ],
@@ -421,12 +427,20 @@ export const information = {
         'We use session and guest cookies for access. The server can store your email, password hash, profile, CV text, interview answers, feedback and community activity. Uploaded PDFs go to the server for text extraction. Guest interviews in the temporary preview run in your tab. Use sample data and avoid sensitive personal details. Logging out ends your session. Clearing your browser does not delete server records.',
       ],
       [
+        'Interview experiences and search',
+        'Your submission stays linked to your account internally. If you opt in to a public search page, an approved experience can appear in the public library, sitemap and search engines. Leave out identifying details, confidential questions and contact information. To withdraw a pending or published experience, sign in and open Interview experiences, then My submissions and Withdraw. This removes the experience and its comments from public view. Internal records remain and search engines may retain cached copies. Use Contact to request deletion of stored data. Discussion posts and comments do not get separate search pages.',
+      ],
+      [
         'Campus coding contest',
         'Contest code runs in your browser. If you share a result, we store the score, week and alias with your membership. The private group sees your alias and current weekly score. You can remove it from the contest page or leave the group. A new shared week replaces the previous score. Sharing via WhatsApp opens the selected link and message in that service.',
       ],
       [
+        'Practice history and sharing',
+        'If you enable saving, daily challenge scores, missed categories, dates and readiness checklist choices stay in this browser. Clear progress in the relevant tool. Sharing a result may send a score, date and public question link to the destination you choose. Treat shared links and downloaded cards as public. Placement dates are stored on this device. Exporting a calendar file includes role titles and dates.',
+      ],
+      [
         'Other services',
-        'Hosting and database providers process requests and records. The activity counter stores daily totals by action, such as checking answers, downloading a workbook or completing a course week. It does not store your answers or an account ID with these counts. We count an active browser once per UTC day and a return seven days after its first completed plan session. Dates used to count these events stay on this device. Clearing storage can reset counts. Do Not Track and Global Privacy Control opt out of these event counts. Speech recognition may send audio to your browser provider. Camera recordings stay in the tab. GitHub review sends the supplied public username to GitHub. Email delivery, if enabled, shares your address with the mail provider. Optional external AI is disabled by default.',
+        'Hosting and database providers process requests and records. The activity counter stores daily totals by action, such as checking answers, downloading a workbook or completing a course week. It does not store your answers or an account ID with these counts. We count an active browser once per UTC day and a return seven days after its first completed plan session. Dates used to count these events stay on this device. Clearing storage can reset counts. On interactive pages and worked cases we may count a recognised arrival channel such as search or LinkedIn. This counter never sends the referring URL or an arbitrary campaign value. Turn off counts using Privacy choices on this page. Do Not Track and Global Privacy Control also opt out of these event counts. This choice does not affect the hosting provider’s server logs. Speech recognition may send audio to your browser provider. Camera recordings stay in the tab. GitHub review sends the supplied public username to GitHub. Email delivery, if enabled, shares your address with the mail provider. Optional external AI is disabled by default.',
       ],
       [
         'Placement studio and recordings',
@@ -450,7 +464,7 @@ export const information = {
       ],
       [
         'Private support messages',
-        'When you use Contact, we store your name, reply email, topic and message. Reporting a post can also include its ID. Only site administrators can view the inbox. We use these details to respond and handle your request. Messages expire after 90 days and are removed on the next valid submission or inbox visit. For a privacy request, choose the account topic. Avoid sharing passwords, verification codes and private documents.',
+        'When you use Contact, we store your name, reply email, topic and message. Reporting a post can also include its ID. Only site administrators can view the inbox. A separate Netlify email notification signals a new request and its time. The alert contains no sender details or message text. We use these details to respond and handle your request. Messages expire after 90 days and are removed on the next valid submission or inbox visit. For a privacy request, choose the account topic. Avoid sharing passwords, verification codes and private documents.',
       ],
       [
         'Pilot enquiries',

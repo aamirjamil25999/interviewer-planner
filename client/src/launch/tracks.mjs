@@ -57,19 +57,55 @@ export const profiles = {
     checklist: ['Context in one sentence', 'One action starting with I', 'Explain how you checked'],
     next: '/speaking',
   },
+  'mba-placement': {
+    title: 'MBA placement practice with a pricing case',
+    intro:
+      'Compare the effect of a discount on units sold and contribution. Recommend a next step and explain one assumption.',
+    lesson:
+      'Start from the selling price and the variable cost per unit. Multiply the difference by the quantity sold. State which costs your estimate leaves out.',
+    challenge:
+      'A stall sold 100 notebooks at ₹50 each. At ₹45 it sold 120. Each notebook costs ₹30 to supply. Should the stall keep the discount?',
+    sample:
+      'Revenue grew from ₹5,000 to ₹5,400. Contribution fell from ₹2,000 to ₹1,800. At ₹15 per notebook we would need at least 134 sales to match the original contribution. I would pause the discount and compare similar days before attributing the change to price.',
+    quiz: [
+      [
+        'How much did revenue grow?',
+        ['4%', '8%', '20%'],
+        1,
+        'The ₹400 increase is 8% of the original ₹5,000.',
+      ],
+      [
+        'What does the discounted stall earn after variable costs?',
+        ['₹5,400', '₹2,000', '₹1,800'],
+        2,
+        'Each unit contributes ₹15. At 120 units that is ₹1,800 before fixed costs.',
+      ],
+    ],
+    checklist: [
+      'Compare both revenues',
+      'Show both contribution totals',
+      'Explain a factor besides price',
+    ],
+    next: '/mba-interview-questions',
+  },
   'bca-placement': {
     title: 'BCA placement practice',
     intro:
       'Rehearse the SQL, web fundamentals and project questions that connect a college application to an entry-level job.',
     lesson:
       'Trace a form submission from the browser to storage. Explain why server checks still matter when the input already passed a client check.',
-    challenge: 'Your student portal sometimes registers the same enrolment twice. Explain a fix and a test.',
+    challenge:
+      'Your student portal sometimes registers the same enrolment twice. Explain a fix and a test.',
     sample:
       'I would identify a registration by student and course, enforce a unique pair in the database and return a helpful response to a duplicate request. I would submit twice together and count the saved rows.',
     quiz: [
       [
         'Which join keeps students with no enrolment?',
-        ['Students LEFT JOIN enrolments', 'Students INNER JOIN enrolments', 'A filter on enrolments alone'],
+        [
+          'Students LEFT JOIN enrolments',
+          'Students INNER JOIN enrolments',
+          'A filter on enrolments alone',
+        ],
         0,
         'Start with the table whose missing matches must remain.',
       ],
@@ -80,12 +116,17 @@ export const profiles = {
         'Both devices write to the same database so it can enforce the rule.',
       ],
     ],
-    checklist: ['Identify the unique pair', 'Describe the duplicate response', 'Test concurrent submissions'],
+    checklist: [
+      'Identify the unique pair',
+      'Describe the duplicate response',
+      'Test concurrent submissions',
+    ],
     next: '/sql-visualizer',
   },
   'btech-placement': {
     title: 'BTech placement practice',
-    intro: 'Move from algorithm selection to implementation trade-offs and a short technical explanation.',
+    intro:
+      'Move from algorithm selection to implementation trade-offs and a short technical explanation.',
     lesson:
       'State constraints before selecting a data structure. Account for input order, memory and the number of times a query will run.',
     challenge:

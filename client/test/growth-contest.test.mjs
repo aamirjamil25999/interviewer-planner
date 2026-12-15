@@ -11,7 +11,9 @@ test('daily interview rotates at midnight IST and includes a bilingual rehearsal
     const { hr, questions } = localRound(n)
     assert.ok(hr.mix && hr.exampleHi && hr.stretch)
     assert.notEqual(hr.id, localRound(n - 1).hr.id)
-    assert.equal(questions.length, 3)
+    assert.equal(questions.length, 5)
+    assert.equal(new Set(questions.map((q) => q.prompt)).size, 5)
+    assert.equal(new Set([...questions, ...localRound(n - 1).questions].map((q) => q.prompt)).size, 10)
     assert.deepEqual(localRound(n).questions, questions)
     const warm = localRound(n, true).questions
     assert.equal(new Set(warm.map((q) => q.prompt)).size, 5)
@@ -24,7 +26,7 @@ test('daily interview rotates at midnight IST and includes a bilingual rehearsal
         questions,
         questions.map((q) => q.key),
       ).score,
-      3,
+      5,
     )
     assert.equal(localGrade(warm, []).score, 0)
   }

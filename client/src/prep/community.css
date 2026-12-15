@@ -1,0 +1,16 @@
+.prep .sheet label.experience-permission {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  line-height: 1.55;
+  cursor: pointer;
+  padding-block: 8px;
+}
+.prep .experience-permission input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 2px 0 0;
+  padding: 0;
+  flex-shrink: 0;
+}

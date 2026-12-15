@@ -1,3 +1,4 @@
+import { extraRounds } from './rounds.mjs'
 export const scenarios = {
   TCS: [
     'Campus fundamentals',
@@ -67,7 +68,11 @@ export const scenarios = {
     ],
     [
       'Which question clarifies “late” first?',
-      ['What colour should we use?', 'Which due date and time zone define overdue?', 'Can we add animation?'],
+      [
+        'What colour should we use?',
+        'Which due date and time zone define overdue?',
+        'Can we add animation?',
+      ],
       1,
       'Agree on the business rule before styling the indicator.',
     ],
@@ -75,7 +80,13 @@ export const scenarios = {
     ['date', 'timezone', 'time zone', 'filter', 'duplicate', 'sample'],
     'Agree on the date and time zone and exclude paid or cancelled invoices. Reconcile a sample by ID and compare unmatched rows before looking at the total.',
   ],
+  ...extraRounds,
 }
+
+export function scenarioFor(id) {
+  return Object.keys(scenarios).find((name) => name.toLowerCase() === id?.toLowerCase()) || 'TCS'
+}
+
 export const projects = [
   [
     'queue',
@@ -83,7 +94,11 @@ export const projects = [
     'JavaScript',
     'Build an accessible waiting list with a next-ticket action.',
     'A student joining twice must keep their original position.',
-    ['Join A, B, A and get A, B', 'Serve A and show B first', 'Serving an empty queue gives a clear state'],
+    [
+      'Join A, B, A and get A, B',
+      'Serve A and show B first',
+      'Serving an empty queue gives a clear state',
+    ],
     '/learn/javascript/sets',
     'How would you keep a queue consistent across two counters?',
   ],

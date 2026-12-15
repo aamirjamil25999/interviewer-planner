@@ -7,7 +7,9 @@ import { guidePages, guides } from '../src/learn/guides.js'
 import { referenceFor } from '../src/learn/references.js'
 import { fieldGuides } from '../src/learn/fieldGuides.js'
 
+import { launchSlug } from '../src/launch/routes.mjs'
 const valid = (path) =>
+  !!launchSlug(path.split('?')[0]) ||
   Object.hasOwn(pages, path.split('?')[0]) ||
   Object.hasOwn(guidePages, path.split('?')[0]) ||
   Object.hasOwn(tools, path.slice(1).split('?')[0])

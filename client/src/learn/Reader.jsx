@@ -1,6 +1,9 @@
+import PrivacySettings from './PrivacySettings.jsx'
 import { referenceFor } from './references'
 import { track } from '../prep/tracking'
 import { topicGuides, companyGuides } from './paths'
+import { traces, practiceGuides } from './interviewPaths.mjs'
+import './guide-paths.css'
 import { drills } from './drills'
 import { cases } from './cases.mjs'
 import { guides, information } from './guides'
@@ -9,18 +12,38 @@ import { companyPath } from '../roadmaps/meta.mjs'
 import AdSlot from '../AdSlot'
 const Intro = lazy(() => import('../roadmaps/Intro.jsx'))
 
+const degrees = {
+  'bca-interview-questions': 'bca',
+  'btech-interview-questions': 'btech',
+  'bcom-excel-interview-questions': 'bcom',
+  'mba-interview-questions': 'mba',
+}
+const categoryFor = (slug) =>
+  Object.hasOwn(degrees, slug)
+    ? 'By degree'
+    : Object.values(companyGuides).includes(slug)
+      ? 'Companies'
+      : slug === 'interview-answers-in-hindi'
+        ? 'Hindi & English'
+        : 'By topic'
+
 export default function Reader({ slug }) {
   const [search, set] = useState('')
+  const [filter, select] = useState('All')
   const company = Object.keys(companyGuides).find((id) => companyGuides[id] === slug)
   if (slug === 'study-guides') {
-    const list = Object.entries(guides).filter(([, items]) =>
-      items.slice(0, 2).join(' ').toLowerCase().includes(search.toLowerCase().trim()),
+    const list = Object.entries(guides).filter(
+      ([key, items]) =>
+        (filter === 'All' || filter === categoryFor(key)) &&
+        items.slice(0, 2).join(' ').toLowerCase().includes(search.toLowerCase().trim()),
     )
-    const matches = cases.filter((c) =>
-      [c.category, c.title, c.description]
-        .join(' ')
-        .toLowerCase()
-        .includes(search.toLowerCase().trim()),
+    const matches = cases.filter(
+      (c) =>
+        (filter === 'All' || filter === 'Cases') &&
+        [c.category, c.title, c.description]
+          .join(' ')
+          .toLowerCase()
+          .includes(search.toLowerCase().trim()),
     )
     return (
       <>
@@ -34,6 +57,17 @@ export default function Reader({ slug }) {
             onChange={(e) => set(e.target.value)}
           />
         </label>
+        <div className="guide-filters" role="group" aria-label="Filter study guides">
+          {['All', 'By degree', 'Companies', 'Hindi & English', 'Cases', 'By topic'].map((name) => (
+            <button type="button" key={name} aria-pressed={name === filter} onClick={() => select(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
+        <small role="status">
+          {matches.length + list.length} matching{' '}
+          {matches.length + list.length === 1 ? 'guide' : 'guides'}
+        </small>
         {matches.length > 0 && (
           <>
             <h2>Worked interview cases</h2>
@@ -49,17 +83,30 @@ export default function Reader({ slug }) {
             </div>
           </>
         )}
-        {list.length > 0 && <h2>Study by topic</h2>}
+        {list.length > 0 && <h2>{filter === 'All' ? 'Study by topic' : filter}</h2>}
         <div className="toolgrid">
-          {list.map(([id, [title, desc]], i) => (
+          {list.map(([id, [title, desc]]) => (
             <a key={id} href={'/' + id}>
-              <span className="eyebrow">Guide {String(i + 1).padStart(2, '0')}</span>
+              <span className="eyebrow">{categoryFor(id)}</span>
               <strong>{title}</strong>
               <small>{desc}</small>
             </a>
           ))}
         </div>
-        {!matches.length && !list.length && <p>No guides match. Try another topic.</p>}
+        {!matches.length && !list.length && (
+          <p>
+            No guides match.{' '}
+            <button
+              className="text-btn"
+              onClick={() => {
+                set('')
+                select('All')
+              }}
+            >
+              Clear search and filters
+            </button>
+          </p>
+        )}
       </>
     )
   }
@@ -73,10 +120,40 @@ export default function Reader({ slug }) {
     <div className="reader">
       <h1>{title}</h1>
       <p className="lede">{desc}</p>
+      {slug==='privacy' && <PrivacySettings/>}
+      {slug==='about' && <p><a href="/contact?topic=feedback">Suggest a correction →</a></p>}
       {slug === 'tcs-interview-questions' && (
         <a href="/tcs-nqt-mock-test">Try the timed TCS NQT mini-mock →</a>
       )}
       {guide && <small>{info.note}</small>}
+      {Object.hasOwn(practiceGuides, slug) && (
+        <small className="guide-source">
+          By <a href="/about">InterviewPlanner.top</a> · AI-assisted example · Published and updated{' '}
+          <time dateTime="2026-12-16">16 Dec 2026</time>
+        </small>
+      )}
+      {traces[slug] && (
+        <ol className="guide-flow" aria-label="Worked example in three steps">
+          {traces[slug].map((label, i) => (
+            <li key={label}>
+              <b aria-hidden="true">{i + 1}</b>
+              {label}
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="row">
+        {company && (
+          <a className="btn primary" href={info.next[0]}>
+            {info.next[1]} →
+          </a>
+        )}
+        {degrees[slug] && (
+          <a className="btn primary" href={'/' + degrees[slug] + '-placement'}>
+            Open placement practice →
+          </a>
+        )}
+      </div>
       {companyPath(company) && (
         <p>
           <a href={companyPath(company)}>Follow the seven-day practice plan →</a>
@@ -89,7 +166,7 @@ export default function Reader({ slug }) {
       )}
       <article>
         {sections.map(([h, p], i) => (
-          <section key={h}>
+          <section key={h} lang={/^[\u0900-\u097f]/.test(h) ? 'hi' : undefined}>
             <h2>{h}</h2>
             {p.startsWith('SELECT ') ? (
               <pre className="reader-code">
@@ -116,7 +193,7 @@ export default function Reader({ slug }) {
           <a href="/contact?topic=feedback">Report a correction</a>
         </aside>
       )}
-      {guide && info.next && (
+      {guide && !company && info.next && info.next[0] !== '/' + degrees[slug] + '-placement' && (
         <p>
           <a className="btn" href={info.next[0]}>
             {info.next[1]} →

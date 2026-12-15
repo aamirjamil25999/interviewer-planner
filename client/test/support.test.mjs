@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { searchEnhancements } from '../src/roadmaps/pages.mjs'
 import { pages } from '../src/prep/catalog.js'
 import { launchSlug } from '../src/launch/routes.mjs'
 import { routes } from '../src/student/routes.js'
@@ -9,14 +10,15 @@ import { matchingSections, tools } from '../src/prep/directory.mjs'
 import { supportContext, readablePhone, emailLink } from '../src/contact/topics.mjs'
 
 test('Every shortcut is a distinct registered destination and featured tools are grouped into threes', () => {
-  assert.equal(tools.length, 28)
-  assert.equal(new Set(tools.map(([href]) => href)).size, 28)
+  assert.equal(tools.length, 31)
+  assert.equal(new Set(tools.map(([href]) => href)).size, tools.length)
   for (const [href, label] of tools) {
     const slug = href.slice(1)
     assert.ok(
       label &&
         (Object.hasOwn(pages, href) ||
           launchSlug(href) ||
+          Object.hasOwn(searchEnhancements, href) ||
           Object.hasOwn(routes, slug) ||
           articles.includes(slug) ||
           Object.hasOwn(learning, slug)),
