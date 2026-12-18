@@ -28,7 +28,7 @@ for (const file of files) {
     const dest = link.split(/[?#]/)[0]
     links.add(dest)
     assert(
-      dest === '/' || files.has(dest.slice(1)) || files.has(dest.slice(1) + '.html'),
+      dest === '/' || (dest === '/library' && process.env.PLANNER_SITE === 'netlify') || files.has(dest.slice(1)) || files.has(dest.slice(1) + '.html'),
       route + ' → ' + dest,
     )
   }
@@ -36,6 +36,10 @@ for (const file of files) {
   const destinations = [...html.matchAll(/<a\b[^>]*?\bhref="(\/[^"?#]*)/gi)].map(match => match[1])
   navigation.set(route, destinations)
   const body = text(html.split('<body>')[1] || html)
+  assert.doesNotMatch(body, /\{domain\}|\b(?:this|every|the) a shopping app\b/i, route)
+  for (const page of ['/contact', '/privacy', '/terms']) {
+    assert(destinations.includes(page), route + ' must link to ' + page)
+  }
   if (examples[route]) {
     assert.equal(html.split('id="worked-case"').length, 2, route)
     assert(html.includes('<summary>Compare your answer</summary>'), route)
@@ -53,7 +57,7 @@ for (const file of files) {
   assert(!seen.has(body), 'Duplicate ' + route + ' ' + seen.get(body))
   seen.set(body, route)
   const desc = html.match(/name="description" content="([^"]+)"/)?.[1]
-  if (descriptions.has(desc)) console.log('Shared description', route, descriptions.get(desc))
+  assert(desc && !descriptions.has(desc), 'Missing or repeated description at ' + route)
   descriptions.set(desc, route)
   if (count < 100) short.push([route, count])
   if (cases.some((c) => c.path === route)) {

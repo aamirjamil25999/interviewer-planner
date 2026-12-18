@@ -1,5 +1,6 @@
 import { cppShape } from '../../prep/languages.js'
 import { cppSolution } from './cpp-references.mjs'
+import { explanations } from './dsa-explanations.mjs'
 import { transfer } from './transfer.mjs'
 // Each lab combines a worked example, boundary traces, a source-level repair
 // and an independent implementation. Only the author's functions run here.
@@ -529,7 +530,7 @@ export const dsa = units.map(
     const example = [lines[0], ...lines.slice(1).map((s) => s.slice(indent))].join('\n')
     const cases = inputs.map((input) => ({ input, expected: fn(JSON.parse(pretty(input))) }))
     const output = pretty(cases[0].expected)
-    const interview = 'How would you solve this and justify your approach? ' + task
+    const { interview, walkthrough, cost: costExplanation } = explanations[slug]
     const scope =
       slug === 'matrix'
         ? 'n is the side length.'
@@ -544,18 +545,7 @@ export const dsa = units.map(
                 : slug === 'breadth-first-search'
                   ? 'V counts vertices and E counts edges.'
                   : 'n is the input length or integer argument.'
-    const model =
-      concept +
-      ' For ' +
-      pretty(inputs[0]) +
-      ', the answer is ' +
-      output +
-      '. ' +
-      pitfall +
-      ' Worst-case time is ' +
-      cost +
-      '. ' +
-      scope
+    const model = walkthrough + ' ' + costExplanation
     const snippet = example.replace(good, bad)
     if (snippet === example) throw new Error('Missing bug in ' + slug)
     const questions = [
@@ -584,7 +574,7 @@ export const dsa = units.map(
         'Which running time describes this implementation most tightly? ' + scope,
         cost,
         costs.filter((c) => c !== cost && (c !== 'O(V + E)' || slug === 'breadth-first-search')).slice(0, 3),
-        model,
+        costExplanation,
         example,
       ),
       {

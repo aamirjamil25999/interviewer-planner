@@ -7,7 +7,7 @@ import { heading, intro } from '../search.js'
 import { companies } from './options.js'
 import { routes } from '../student/routes.js'
 export { companies }
-import { BANK, SKILL_LIST } from '../../../server/questions.js'
+import { BANK, questionForDomain, SKILL_LIST } from '../../../server/questions.js'
 
 const prompts = [
   [
@@ -95,15 +95,10 @@ export const hr = [...firstRound, ...hrBank]
 export const questions = [
   ...firstRound,
   ...traces,
-  ...BANK.map((q) => ({
-    ...q,
-    example: q.example || worked[q.id],
-    prompt: q.prompts[0]
-      .replace(/\b(a|the|one) \{domain\}/gi, '$1 shopping app')
-      .replaceAll('{domain}', 'a shopping app')
-      .replace('every a shopping app', 'every shopping app')
-      .replace(/^a shopping app/, 'A shopping app'),
-  })),
+  ...BANK.map((template) => {
+    const q = questionForDomain(template, 'shopping app')
+    return { ...q, example: q.example || worked[q.id], prompt: q.prompts[0] }
+  }),
   ...hrBank,
   ...technicalBank,
 ]

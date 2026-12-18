@@ -86,3 +86,99 @@ footer a:last-child {
     font-size: 14px;
   }
 }
+
+/* The reading library works without scripts, including the answer reveals. */
+.library-intro {
+  margin: 0 0 1.4rem;
+  font-size: 1.07em;
+}
+.library-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 2.1rem;
+}
+.library-topics a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.library-topics a:hover,
+.library-lesson summary:hover {
+  color: var(--ink);
+  border-color: var(--link);
+}
+:is(a, summary):focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 4px;
+  border-radius: 5px;
+}
+.library-lesson,
+.library-posts,
+.library-experiences {
+  border-top: 1px solid var(--line);
+  margin-block: 32px;
+  scroll-margin-top: 16px;
+}
+.library-lesson h2,
+.library-posts h2,
+.library-experiences h2 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.library-lesson h3,
+.library-posts h3 {
+  font-size: 1.05em;
+  margin: 24px 0 6px;
+  line-height: 1.4;
+}
+.library-lesson :is(h2, h3) + p {
+  margin-top: 8px;
+}
+.library-lesson pre {
+  padding: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #181920;
+  color: #faf7ef;
+  font: 15px/1.65 ui-monospace, monospace;
+  border-radius: 12px;
+}
+.library-lesson details {
+  background: color-mix(in srgb, var(--link) 7%, var(--bg));
+  border-radius: 14px;
+  padding: 2px 18px;
+  margin-top: 22px;
+}
+.library-lesson summary {
+  padding-block: 13px;
+  line-height: 1.45;
+  color: var(--link);
+  font-weight: 650;
+  cursor: pointer;
+}
+.library-lesson details p { margin: 0 0 16px; }
+.library-next {
+  font-size: 16px;
+  font-weight: 600;
+}
+@media (max-width: 520px) {
+  body:has(.library-intro) {
+    font-size: 16px;
+    padding: 14px 5vw;
+  }
+  body:has(.library-intro) header {
+    gap: 4px 12px;
+    padding-block: 6px;
+  }
+  body:has(.library-intro) header a { font-size: 14px; }
+  main:has(.library-intro) { padding: 0; }
+  .library-lesson h2 { font-size: 24px; }
+  .library-lesson details { padding-inline: 13px; }
+}

@@ -702,7 +702,7 @@ export const BANK = [
     levels: ['intermediate', 'advanced'],
     stretch: 'Mention the 16MB document limit if you know it.',
     prompts: [
-      'This {domain} user has many comments that grow forever. Should comments be embedded in the user document or stored in another collection with a user id? Explain the tradeoff.',
+      'In {domain}, each user can post an unlimited number of comments. Would you embed the comments in the user document or store them in another collection with a user ID? Explain the tradeoff.',
       'Explain referencing versus embedding for products and reviews in {domain}.',
     ],
     concepts: [
@@ -718,7 +718,7 @@ export const BANK = [
     levels: ['intermediate'],
     stretch: 'Use words like explain plan or COLLSCAN if you know them.',
     prompts: [
-      'This {domain} query finds users by email and is getting slower. Explain a MongoDB index and what a collection scan means.',
+      'Finding a user by email in {domain} gets slower as the collection grows. How could an index help? What does a collection scan mean?',
       'How would you index a {domain} orders collection that is usually filtered by status?',
     ],
     concepts: [
@@ -796,7 +796,7 @@ export const BANK = [
     skill: 'java',
     topic: 'OOP pillars',
     levels: ['beginner'],
-    stretch: 'Give a small {domain} example for each pillar.',
+    stretch: 'How would you demonstrate encapsulation, inheritance and polymorphism in {domain}?',
     prompts: [
       'Explain encapsulation, inheritance, and polymorphism with a {domain} example, such as a User and an Admin.',
       'A Payment class in {domain} should hide its fields. Explain OOP pillars and why public fields are a weak design.',
@@ -876,16 +876,16 @@ export const BANK = [
     skill: 'dsa',
     topic: 'Time complexity',
     levels: ['beginner', 'intermediate'],
-    stretch: 'Call a nested loop O(n^2) and give a {domain} example.',
+    stretch: 'In {domain}, an outer loop visits n items. How does the running time change if the inner loop makes three comparisons per item instead of n?',
     prompts: [
-      'This {domain} search checks every item, then a later version jumps by half each time. Explain Big O for a linear scan versus binary search. You can describe it in words.',
+      'In {domain}, you need to find an item in a sorted array of n IDs. Compare the worst-case time for a linear scan and binary search. How much of the array can each comparison rule out?',
       'Explain O(1), O(n), and O(n^2) with examples from a {domain} list. Why do we ignore constants?',
     ],
     concepts: [
       c('Big O grows with input', ['big o', 'complexity', 'input size', 'grows'], 'Big O says how the steps grow as the input grows.', 2),
-      c('Linear scan', ['o(n)', 'linear', 'every item', 'one by one'], 'Looking at every item is linear.', 1),
-      c('Nested loops', ['n^2', 'n squared', 'nested', 'o n 2'], 'A loop inside a loop is often quadratic.', 1),
-      c('Binary search', ['binary', 'half', 'log', 'sorted'], 'Cutting a sorted list in half each time is binary search, and it is fast.', 1),
+      c('Linear scan', ['o(n)', 'linear', 'every item', 'one by one'], 'A linear scan may check all n items, so its worst-case time is O(n).', 1),
+      c('Nested loops', ['n^2', 'n squared', 'nested', 'o n 2'], 'Count the inner iterations. With constant-time comparisons, n checks for each of n items take O(n^2) time. Three checks per item take O(n) time.', 1),
+      c('Binary search', ['binary', 'half', 'log', 'sorted'], 'Binary search on a sorted array halves the remaining range at each step, taking O(log n) time in the worst case.', 1),
     ],
   },
   {
@@ -1007,7 +1007,7 @@ export const BANK = [
     levels: ['beginner'],
     stretch: 'Do not make the setter a pass-through. Say where the rule lives.',
     prompts: [
-      'This {domain} wallet balance should never go negative. Explain encapsulation. Where do you put that rule?',
+      'A wallet in {domain} must never have a negative balance. How would you use encapsulation to enforce that rule?',
       'Explain why other classes in {domain} should not edit object fields directly.',
     ],
     concepts: [
@@ -1055,7 +1055,7 @@ export const BANK = [
     levels: ['advanced'],
     stretch: 'What goes wrong when the inheritance tree gets deep?',
     prompts: [
-      'This {domain} admin user is a user, but also has audit logging and billing rules. Explain composition over inheritance. When is extends still fine?',
+      'In {domain}, administrators need audit logging and billing rules. How could you use composition to share those features with other roles? When would you use inheritance?',
       'Explain the fragile base class idea. How would {domain} share logging without a deep subclass chain?',
     ],
     concepts: [
@@ -1356,8 +1356,20 @@ function foldText(value) {
 }
 
 function fill(template, domain) {
-  const text = template.replaceAll('{domain}', domain)
+  // A domain may stand alone ("in a shopping app") or modify a noun ("your shopping app branch").
+  const article = /^[aeiou]/i.test(domain) ? 'an' : 'a'
+  const text = template
+    .replace(/\b(the|this|one|every|your|same|missing|which) \{domain\}/gi, '$1 ' + domain)
+    .replace(/(?:\ban? )?\{domain\}/gi, article + ' ' + domain)
   return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+export function questionForDomain(item, domain) {
+  return {
+    ...item,
+    prompts: item.prompts.map((text) => fill(text, domain)),
+    stretch: fill(item.stretch, domain),
+  }
 }
 
 const LEVEL_FALLBACK = {
@@ -1442,9 +1454,10 @@ export function buildQuestions({
   return {
     domain,
     skills: primary,
-    questions: picked.map((item) => {
+    questions: picked.map((template) => {
+      const item = questionForDomain(template, domain)
       const prompts = item.prompts.filter(Boolean)
-      const prompt = fill(prompts[Math.floor(Math.random() * prompts.length)], domain)
+      const prompt = prompts[Math.floor(Math.random() * prompts.length)]
       const topicQuery = encodeURIComponent(`${item.topic} interview`)
       return {
         templateId: item.id,

@@ -1,3 +1,4 @@
+import { batchSize, questionRanges } from './src/prep/questionRanges.mjs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Workshop from './src/workshops/Workshop.mjs'
@@ -81,9 +82,9 @@ function workedAnswer(q) {
     (q.exampleHi ? '<p><b>Hinglish</b> · ' + esc(q.exampleHi) + '</p>' : '')
   )
 }
-function answerNotes(q) {
+function answerNotes(q, index) {
   return (
-    '<li><a href="' +
+    '<li id="question-' + (index + 1) + '"><a href="' +
     practice(q.id) +
     '">' +
     esc(q.topic) +
@@ -562,9 +563,14 @@ function content(path) {
     const related = id ? '<a href="/interview-questions">All topics</a>' : ''
     const reading = (topicGuides[id] || []).map((key) => link('/' + key)).join('')
     const nav = topics.map((t) => link('/interview-questions/' + t.id)).join('')
-    const items = id ? questions.filter((q) => q.skill === id) : questions.slice(0, 15)
+    const items = id ? questions.filter((q) => q.skill === id) : questions.slice(0, batchSize)
+    const ranges = questionRanges(items.length)
+    const jump = ranges.length
+      ? '<nav class="question-ranges" aria-label="Jump to questions"><strong>Questions</strong>' +
+        ranges.map(({ href, label }) => '<a href="' + href + '">' + label + '</a>').join('') + '</nav>'
+      : ''
     return (
-      related +
+      related + ' ' +
       '<a href="/interview-preparation-pdf">Download revision PDFs</a> ' +
       ' <a href="/interview-planner">Interview planner</a> ' +
       (id === 'sql'
@@ -575,13 +581,19 @@ function content(path) {
       '<ul>' +
       nav +
       reading +
-      '</ul><ol>' +
+      '</ul>' + jump + '<ol>' +
       items.map(answerNotes).join('') +
       '</ol>'
     )
   }
   return '<ul>' + links.map(link).join('') + '</ul>'
 }
+// Keep support and privacy links available before hydration or with scripts disabled.
+const readingFooter = '<footer class="reading-footer" aria-label="Student resources">' +
+  '<a href="/study-guides">Study guides</a>' +
+  (process.env.PLANNER_SITE === 'netlify' ? '<a href="/library">Interview library</a>' : '') +
+  '<a href="/about">About</a><a href="/contact">Contact</a>' +
+  '<a href="/privacy">Privacy and cookies</a><a href="/terms">Terms</a></footer>'
 for (const [path, [title, description]] of Object.entries(pages)) {
   const name = esc(title + ' | ' + brand)
   const nav =
@@ -651,7 +663,7 @@ for (const [path, [title, description]] of Object.entries(pages)) {
         (searchEnhancements[path]?.staticHtml || '') + content(path) + workshop + practiceNote +
         (path === '/opportunities' ? '<h2>Explore employer programmes</h2><p>' + esc(placementIntro) +
           '</p>' + sourceLinks(verifiedSources.map(([company, title, url]) => [company + ' ' + title, url])) : '') +
-        '</main></div>',
+        (indexable(path) ? readingFooter : '') + '</main></div>',
     )
   const file = path === '/' ? 'dist/index.html' : 'dist' + path + '.html'
   await mkdir(dirname(file), { recursive: true })

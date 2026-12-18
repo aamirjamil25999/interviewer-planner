@@ -1,4 +1,5 @@
 import { lazy, Suspense, useRef, useEffect, useState } from 'react'
+import { batchSize, questionRanges } from './questionRanges.mjs'
 import { topicMeta } from '../roadmaps/meta.mjs'
 import { Mic, Video, Share2, Clock, Volume2, ChevronRight, Bookmark } from 'lucide-react'
 import { topicGuides, readingLabels } from '../learn/paths'
@@ -42,8 +43,8 @@ export function Share({ path, text = '', label = 'Challenge a friend', whatsapp 
     </>
   )
 }
-export function BookmarkButton({ id }) {
-  const [saved, set] = useState(() => read('saved').includes(id))
+export function BookmarkButton({ id, initialSaved }) {
+  const [saved, set] = useState(() => initialSaved ?? read('saved').includes(id))
   return (
     <button
       className="text-btn"
@@ -59,16 +60,20 @@ export function BookmarkButton({ id }) {
     </button>
   )
 }
-export function QuestionList({ items, notes = false }) {
+export function QuestionList({ items, notes = false, numbered = false, bookmarks }) {
   return (
     <div className="sheet lines">
-      {items.map((q) => (
-        <div key={q.id} className={notes ? 'question-with-notes' : undefined}>
+      {items.map((q, i) => (
+        <div
+          key={q.id}
+          id={numbered ? 'question-' + (i + 1) : undefined}
+          className={notes ? 'question-with-notes' : undefined}
+        >
           <a href={practice(q.id)}>
-            <strong>{q.topic}</strong>
+            <strong>{numbered && (i + 1) + '. '}{q.topic}</strong>
             <small>{q.prompt}</small>
           </a>
-          <BookmarkButton id={q.id} />
+          <BookmarkButton id={q.id} initialSaved={bookmarks?.has(q.id)} />
           {notes && (
             <details className="answer-notes">
               <summary>Answer notes for {q.topic}</summary>
@@ -98,10 +103,10 @@ const Scenario = lazy(() => import('../roadmaps/Scenario'))
 export function Library({ topic }) {
   const [term, set] = useState('')
   const [saved, show] = useState(false)
-  const [limit, showMore] = useState(15)
+  const [limit, showMore] = useState(batchSize)
   const [status, setStatus] = useState('All')
   const [history] = useState(() => new Map(read('activity').map((item) => [item.id, item.score])))
-  const bookmarks = read('saved')
+  const bookmarks = new Set(read('saved'))
   const pool = questions.filter((q) => !topic || q.skill === topic)
   const tried = pool.filter((q) => history.has(q.id)).length
   const filtered = pool.filter(
@@ -110,12 +115,20 @@ export function Library({ topic }) {
         (status === 'New' && !history.has(q.id)) ||
         (status === 'Review' && history.get(q.id) < 100) ||
         (status === 'Completed' && history.get(q.id) === 100)) &&
-      (!saved || bookmarks.includes(q.id)) &&
+      (!saved || bookmarks.has(q.id)) &&
       [q.prompt, q.topic, q.skill, q.mix, q.hi]
         .join(' ')
         .toLowerCase()
         .includes(term.trim().toLowerCase()),
   )
+  // A topic has at most 100 notes. Keep them all searchable with the browser's
+  // Find command, and retain the smaller batches on the combined index.
+  const numbered = Boolean(topic && !saved && !term.trim() && status === 'All')
+  const ranges = numbered ? questionRanges(pool.length) : []
+  useEffect(() => {
+    if (!topic || !/^#question-\d+$/.test(location.hash)) return
+    document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }, [topic])
   return (
     <>
       {Object.hasOwn(topicMeta, topic) && (
@@ -144,7 +157,7 @@ export function Library({ topic }) {
           value={term}
           onChange={(e) => {
             set(e.target.value)
-            showMore(15)
+            showMore(batchSize)
           }}
         />
         <select
@@ -153,7 +166,7 @@ export function Library({ topic }) {
           value={status}
           onChange={(e) => {
             setStatus(e.target.value)
-            showMore(15)
+            showMore(batchSize)
           }}
         >
           <option value="All">All questions</option>
@@ -187,9 +200,20 @@ export function Library({ topic }) {
       )}
       {filtered.length ? (
         <>
-          <QuestionList items={filtered.slice(0, limit)} notes />
-          {limit < filtered.length && (
-            <button className="btn" onClick={() => showMore((n) => n + 15)}>
+          {ranges.length > 0 && (
+            <nav className="question-ranges" aria-label="Jump to questions">
+              <strong>Questions</strong>
+              {ranges.map(({ href, label }) => <a href={href} key={href}>{label}</a>)}
+            </nav>
+          )}
+          <QuestionList
+            items={topic ? filtered : filtered.slice(0, limit)}
+            notes
+            numbered={numbered}
+            bookmarks={bookmarks}
+          />
+          {!topic && limit < filtered.length && (
+            <button className="btn" onClick={() => showMore((n) => n + batchSize)}>
               Show more questions · {filtered.length - limit} left
             </button>
           )}

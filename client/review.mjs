@@ -173,6 +173,8 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   }
   if (route.startsWith('/interview-questions/')) {
     const topic = route.split('/').pop()
+    for (const [, id] of html.matchAll(/href="#(question-\d+)"/g))
+      assert(html.includes('id="' + id + '"'), route + ' missing jump target ' + id)
     assert.equal(
       html.split('<summary>Answer notes for ').length - 1,
       questions.filter((q) => q.skill === topic).length,
@@ -182,6 +184,9 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   if (sitemap)
     assert.equal(sitemap.includes('<loc>' + base + route + '</loc>'), indexable(route), name)
   for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) {
+    // The library is rendered by the Netlify function. Its output is covered
+    // by the server tests rather than by a static HTML file.
+    if (href === '/library' && process.env.PLANNER_SITE === 'netlify') continue
     if (href.startsWith('/resources/')) assert(files.includes(href.slice(1)), href)
     if (href.startsWith('/#') || href.startsWith('/assets/') || href.includes('.')) continue
     assert(

@@ -1,6 +1,7 @@
 import { experiencePath, publishedExperiences, experienceById } from './experiences.js'
 import { isPreview } from './runtime.js'
 import { validateEntry, paragraphs } from './editorial.js'
+import { libraryReading } from './library-reading.js'
 import { one, many, q } from './db.js'
 
 const base = 'https://interviewplanner.top'
@@ -31,7 +32,7 @@ function page(path, title, description, html) {
     <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48 96x96">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"></head>
     <body><header><a href="/">InterviewPlanner.top</a><a href="/study-guides">Study guides</a></header>
-    <main>${html}</main><footer><a href="/interview-questions">Practise questions</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></footer></body></html>`
+    <main>${html}</main><footer><a href="/interview-questions">Practise questions</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></footer></body></html>`
 }
 export function libraryRoutes(api, { requireUser, publicUser }) {
   const admin = (action) => async (req, res) => {
@@ -155,20 +156,22 @@ export function libraryRoutes(api, { requireUser, publicUser }) {
       const list = rows
         .map(
           (x) =>
-            `<section><h2><a href="/library/${x.slug}">${escape(x.title)}</a></h2><p>${escape(x.description)}</p></section>`,
+            `<h3><a href="/library/${x.slug}">${escape(x.title)}</a></h3><p>${escape(x.description)}</p>`,
         )
         .join('')
+      const articles = list
+        ? `<section class="library-posts" id="articles"><h2>Articles and questions</h2>${list}</section>`
+        : ''
       res.send(
         page(
           '/library',
           'Interview preparation library',
-          'Read interview examples, technical walkthroughs and practice questions.',
-          '<h1>Interview preparation library</h1>' +
-            '<h2>Interview experiences</h2>' +
+          'Practise a project viva, a SQL join, an Excel invoice check and a software testing question. Compare worked answers and try each follow-up.',
+          libraryReading(rows.length > 0) +
+            articles +
+            '<section class="library-experiences" id="experiences"><h2>Interview experiences</h2>' +
             (interviews ? '<ul>' + interviews + '</ul>' : '') +
-            '<p><a href="/interview-experiences">Browse community notes or share your experience</a>. A moderator checks each submission before it appears. Only contributors who opt in can have a standalone page.</p>' +
-            list +
-            '<h2>Start practising</h2><p><a href="/self-introduction-for-interview">Prepare a self-introduction</a> with two timed examples.</p><p><a href="/sql-interview-questions-for-freshers">Work through a SQL join</a> and predict the result before running the query.</p><p><a href="/interview-readiness">Check your preparation</a> before your next mock.</p>',
+            '<p><a href="/interview-experiences">Browse community notes or share your experience</a>. A moderator checks each submission before it appears. Only contributors who opt in can have a standalone page.</p></section>',
         ),
       )
     }),
