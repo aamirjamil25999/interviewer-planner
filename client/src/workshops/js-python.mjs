@@ -10,7 +10,7 @@ onShelf -= 4
 console.log(onShelf - opening)`,
     expected: '2',
     walkthrough: 'The two names initially hold the number 14. Only onShelf needs a new value during the shift, so it uses let. Number converts the text to 6 before addition. The shelf count reaches 20, then falls to 16. Subtracting the unchanged opening count gives 2.',
-    pitfall: 'Without conversion, the addition joins the digits into "146". Subtraction then converts that text to a number, leaving 142 kits. The final answer looks numeric even though an earlier step went wrong.',
+    pitfall: 'Without Number, addition joins the digits into "146". Subtracting 4 converts that text to a number and gives a shelf count of 142. The program would print 142 − 14 = 128 as the change. Compare that with the actual movement of 6 returns and 4 loans to spot the error.',
     task: 'The volunteer sometimes submits only spaces. How can the form distinguish a missing count from an explicit zero?',
     solution: 'Check whether returnedText.trim() is empty before calling Number. Request a count when it is empty. The text "0" survives that check and converts to zero, so lending four kits gives a change of −4.',
   },
@@ -153,7 +153,7 @@ Promise.all([price, coupon])
   .then(total => console.log(total))
   .catch(() => console.log("Quote unavailable"))`,
     expected: '360',
-    walkthrough: 'The coupon handler returns zero. That return fulfils the promise stored in coupon, so Promise.all receives two successful values in input order. The next handler subtracts 0 from 360 and passes 360 to the logging handler. These callbacks run after the current synchronous code finishes.',
+    walkthrough: 'The coupon request rejects. Its catch handler returns zero, so the new promise stored in coupon fulfils with 0. Promise.all collects the results in input order, even if the coupon finishes first. The next handler subtracts 0 from 360 and passes 360 to the logging handler. The callbacks run after the current synchronous code finishes.',
     pitfall: 'A catch handler with an empty body recovers with undefined. Subtracting undefined would produce NaN and the final catch would stay silent. Arithmetic can produce an unusable value without throwing an exception.',
     task: 'Replace the coupon request with a successful discount of 40. Then try a rejected price request alongside the successful coupon. What appears in each case?',
     solution: 'The successful pair prints 320. A price rejection reaches Promise.all because only the coupon has a local recovery handler. Both success callbacks are skipped and the final catch prints Quote unavailable. A discount alone cannot establish the payable amount.',

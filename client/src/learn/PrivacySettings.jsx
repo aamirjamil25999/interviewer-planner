@@ -1,16 +1,28 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { countsAllowed, preferenceKey } from '../prep/privacy.mjs'
 
+function readChoice() {
+  try {
+    return localStorage.getItem(preferenceKey)
+  } catch {
+    return 'off'
+  }
+}
+
 export default function PrivacySettings() {
-  const [choice, set] = useState(() => {
-    try {
-      return localStorage.getItem(preferenceKey)
-    } catch {
-      return 'off'
-    }
-  })
+  const [choice, set] = useState(readChoice)
   const [note, show] = useState('')
   const locked = !countsAllowed(navigator, null)
+  const enabled = countsAllowed(navigator, choice)
+  useEffect(() => {
+    function sync(event) {
+      if (event.key !== preferenceKey && event.key !== null) return
+      set(readChoice())
+      show('Privacy choices updated in another tab.')
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
   function change(on) {
     try {
       localStorage.setItem(preferenceKey, on ? 'on' : 'off')
@@ -25,21 +37,20 @@ export default function PrivacySettings() {
     <section className="sheet" aria-label="Activity preferences">
       <h2>Privacy choices</h2>
       <p>
-        Essential login cookies keep your account signed in. We do not load ad trackers or session
-        replay tools. You can disable the site’s optional activity counter independently of saving
-        your study progress.
+        This switch controls anonymous activity counts in this browser. Turning them off keeps
+        your study progress. Neither choice enables ads or gives consent to personalised advertising.
       </p>
       <strong role="status">
-        Activity counts · {countsAllowed(navigator, choice) ? 'On' : 'Off'}
+        Activity counts · {enabled ? 'On' : 'Off'}
       </strong>
       {locked ? (
         <p>Your browser has requested privacy protection. Activity counts are paused.</p>
       ) : (
         <div className="row">
-          <button className="btn" aria-pressed={choice === 'off'} onClick={() => change(false)}>
+          <button className="btn" aria-pressed={!enabled} onClick={() => change(false)}>
             Turn off counts
           </button>
-          <button className="btn" aria-pressed={choice === 'on'} onClick={() => change(true)}>
+          <button className="btn" aria-pressed={enabled} onClick={() => change(true)}>
             Allow counts
           </button>
         </div>

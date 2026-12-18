@@ -1,4 +1,5 @@
 import { batchSize, questionRanges } from './src/prep/questionRanges.mjs'
+import { answerSources } from './src/prep/answerSources.mjs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Workshop from './src/workshops/Workshop.mjs'
@@ -82,6 +83,10 @@ function workedAnswer(q) {
     (q.exampleHi ? '<p><b>Hinglish</b> · ' + esc(q.exampleHi) + '</p>' : '')
   )
 }
+function answerFootnote(q) {
+  const source = answerSources.get(q.id)
+  return (q.stretch ? '<p>' + esc(q.stretch) + '</p>' : '') + (source ? sourceLinks([source]) : '')
+}
 function answerNotes(q, index) {
   return (
     '<li id="question-' + (index + 1) + '"><a href="' +
@@ -97,7 +102,7 @@ function answerNotes(q, index) {
     '<ul>' +
     q.concepts.map((c) => '<li>' + esc(c.fix) + '</li>').join('') +
     '</ul>' +
-    (q.stretch ? '<p>' + esc(q.stretch) + '</p>' : '') +
+    answerFootnote(q) +
     '</details></li>'
   )
 }
@@ -428,9 +433,10 @@ function content(path) {
       (type === 'tcs-interview-questions'
         ? '<a href="/tcs-nqt-mock-test">Try the timed TCS NQT mini-mock</a>'
         : '') +
-      sections.map(([h, p]) => {
+      sections.map(([h, p, links]) => {
         const lang = /^[\u0900-\u097f]/.test(h) ? ' lang="hi"' : ''
-        return '<h2' + lang + '>' + esc(h) + '</h2><p' + lang + '>' + esc(p) + '</p>'
+        return '<h2' + lang + '>' + esc(h) + '</h2><p' + lang + '>' + esc(p) + '</p>' +
+          (links ? sourceLinks(links) : '')
       }).join('') +
       (type === 'terms' ? '<p><a href="/contact?topic=feedback">Report a concern</a> · <a href="/privacy">Privacy and cookies</a></p>' : '') +
       (info.links.length
@@ -544,7 +550,7 @@ function content(path) {
       '<ul>' +
       q.concepts.map((c) => '<li>' + esc(c.fix) + '</li>').join('') +
       '</ul>' +
-      (q.stretch ? '<p>' + esc(q.stretch) + '</p>' : '') +
+      answerFootnote(q) +
       '<a href="/interview-questions/' +
       q.skill +
       '">Related questions</a>'

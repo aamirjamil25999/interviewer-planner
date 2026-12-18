@@ -110,15 +110,15 @@ export const tooling = {
     [
       'files',
       'Reading files asynchronously',
-      'The promise-based file API resolves with a Buffer unless an encoding is requested. Failed reads reject the promise.',
+      'The readFile method from node:fs/promises returns a promise. A successful read gives you a Buffer by default or a string when you request an encoding. A failed read rejects the promise.',
       'File ko text ke roop mein padhna ho toh encoding do. Read fail ho toh rejected promise handle karo.',
       'How would you read a text file and handle a missing file gracefully?',
       'encoding,promise,read',
       'UTF-8 option~What should readFile receive to resolve with a UTF-8 string?~// fs from node:fs/promises, file contains Hi\nawait fs.readFile("a.txt","utf8")~The result is the string Hi~Passing an encoding asks readFile to decode the bytes.',
       'Buffer~What data type preserves the raw bytes of an image?~// fs from node:fs/promises, image exists\nBuffer.isBuffer(await fs.readFile("logo.png"))~true~A successful read with no encoding resolves to a Buffer.',
       'writeFile~Which promise method writes a complete small text document?~// fs from node:fs/promises, writable file\nawait fs.writeFile("note.txt","done")~The file contains done~Await a successful write before reading the new contents.',
-      'Await before parsing~When should JSON.parse run relative to an asynchronous read?~// fs from node:fs/promises\nJSON.parse(fs.readFile("a.json","utf8"))~A promise is passed to the parser~Resolve the read before parsing its text.',
-      'Catch the rejection~How can a missing input file trigger a fallback message?~// Missing file, no surrounding error handler\nawait fs.readFile("absent.txt","utf8")~The read rejects without local handling~Wrap the awaited read in try/catch and handle the missing-file case separately.',
+      'Await before parsing~When should JSON.parse run relative to an asynchronous read?~// fs from node:fs/promises, a.json contains {}\nJSON.parse(fs.readFile("a.json","utf8"))~A promise is passed to the parser~Even valid JSON fails here. Await the read before calling JSON.parse so the parser receives the file text.',
+      'Catch the rejection~How can a missing input file trigger a fallback message?~// fs from node:fs/promises, file is missing\nasync function load() {\n  return await fs.readFile("absent.txt","utf8")\n}\nconst result = load()~The read rejects without local handling~The caller can attach result.catch(handleError) or await result inside try/catch. Show a missing-file message for ENOENT. Report a permissions failure separately.',
     ],
     [
       'http',

@@ -11,6 +11,7 @@ import { tools } from './src/learn/tools.js'
 import { planOptions, mockLabel } from './src/prep/planOptions.js'
 import { brand, startingPoints } from './src/search.js'
 import { pages, questions } from './src/prep/catalog.js'
+import { answerSources } from './src/prep/answerSources.mjs'
 import { books, href, total } from './src/bookshelf/books.mjs'
 import { chapters } from './src/bookshelf/academy/catalog.mjs'
 import { chapterUrl, exerciseUrl, keyOf, paths } from './src/bookshelf/academy/tracks.mjs'
@@ -44,6 +45,15 @@ for (const icon of install.icons) assert(files.includes(icon.src.slice(1)), icon
 for (const asset of ['favicon.png', 'favicon.ico', 'apple-touch-icon.png'])
   assert(files.includes(asset), 'Missing site icon ' + asset)
 assert.equal(files.includes('ads.txt') ? await readFile('dist/ads.txt', 'utf8') : '', adsTxt)
+if (!preview && process.env.COMMERCIAL_HOSTING_CONFIRMED === 'yes' && process.env.PLANNER_SITE === 'netlify') {
+  assert(client, 'Production publisher verification is missing. Check the HTTPS origin and publisher ID.')
+}
+if (client) {
+  const robots = await readFile('dist/robots.txt', 'utf8')
+  assert(robots.includes('Sitemap: ' + base + '/sitemap.xml'))
+  assert.deepEqual(robots.match(/^Disallow:.*$/gm), ['Disallow: /admin', 'Disallow: /api/'])
+  assert.equal(adsTxt, 'google.com, ' + client.slice(3) + ', DIRECT, f08c47fec0942fa0\n')
+}
 for (const id of ['hr', 'java', 'python', 'sql', 'analyst-resume', 'developer-resume']) {
   const pdf = await PDFDocument.load(await readFile('dist/resources/' + id + '.pdf'))
   const count = pdf.getPageCount()
@@ -64,7 +74,7 @@ for (const key of Object.keys(information)) assert(articles.includes(key))
 for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   const html = await readFile(join('dist', name), 'utf8')
   assert(
-    !/googlesyndication\.com|adsbygoogle|connect\.facebook\.net|googletagmanager\.com/i.test(html),
+    !/googlesyndication\.com|doubleclick\.net|googleadservices\.com|adsbygoogle|connect\.facebook\.net|googletagmanager\.com/i.test(html),
     'Unexpected advertising or tracking script in ' + name,
   )
   if (!name.endsWith('.html')) continue
@@ -101,7 +111,16 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
     ),
     'Review claim in ' + name,
   )
-  assert.equal(html.includes('name="google-adsense-account"'), route === '/' && !!client)
+  const publisherTags = html.match(/<meta\b[^>]*\bname=["']google-adsense-account["'][^>]*>/gi) || []
+  assert.equal(publisherTags.length, route === '/' && client ? 1 : 0, name)
+  if (publisherTags.length) {
+    assert(publisherTags[0].includes('content="' + client + '"') && html.split('</head>')[0].includes(publisherTags[0]), name)
+  }
+  if (route === '/privacy') {
+    for (const [, , links] of information.privacy[2])
+      for (const [, url] of links || []) assert(html.includes('href="' + url + '"'), url)
+    assert(html.includes('Ads are off.') && html.includes('personalised Google ads'))
+  }
   assert.equal(html.includes('name="google-site-verification"'), route === '/' && !!google)
   if (['/admin', '/offline'].includes(route)) {
     assert(html.includes('noindex'))
@@ -173,6 +192,11 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   }
   if (route.startsWith('/interview-questions/')) {
     const topic = route.split('/').pop()
+    for (const q of questions.filter(q => q.skill === topic)) {
+      assert(q.example && html.includes(q.example.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')), 'Missing answer ' + q.id)
+      const source = answerSources.get(q.id)
+      if (source) assert(html.includes('href="' + source[1] + '"'), 'Missing source ' + q.id)
+    }
     for (const [, id] of html.matchAll(/href="#(question-\d+)"/g))
       assert(html.includes('id="' + id + '"'), route + ' missing jump target ' + id)
     assert.equal(

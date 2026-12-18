@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { findQuestion, pages, practice, questions } from '../src/prep/catalog.js'
+import { check } from '../src/prep/logic.js'
+import { answerSources } from '../src/prep/answerSources.mjs'
 import { questionRanges } from '../src/prep/questionRanges.mjs'
 import { buildQuestions } from '../../server/questions.js'
 
@@ -19,12 +21,55 @@ test('published questions, practice descriptions and follow-ups use complete sen
   }
 })
 
+test('each public question has a distinct worked answer covering the feedback students see', () => {
+  const seen = new Set()
+  for (const q of questions) {
+    assert.ok(q.example?.trim(), q.id)
+    const normalized = q.example.toLowerCase().replace(/\s+/g, ' ').trim()
+    assert.ok(!seen.has(normalized), q.id)
+    seen.add(normalized)
+    assert.deepEqual(check(q, q.example).filter(c => !c.quote).map(c => c.label), [], q.id)
+  }
+  for (const [id, [label, href]] of answerSources) {
+    assert.ok(findQuestion(id) && label.trim())
+    assert.equal(new URL(href).protocol, 'https:')
+  }
+})
+
 test('the DSA exercise distinguishes a fixed inner loop from an n-step inner loop', () => {
   const q = findQuestion('dsa-complexity')
   const explanation = q.concepts.find((c) => c.label === 'Nested loops').fix
   assert.match(q.stretch, /inner loop/)
   assert.match(explanation, /O\(n\^2\)/)
   assert.match(explanation, /O\(n\)/)
+})
+
+test('technical feedback explains exceptions and the worked answers meet their own cues', () => {
+  const cases = [
+    ['js-async', [/try\/catch/, /caller/, /\.catch\(/]],
+    ['mongo-index', [/findOne/, /first match/, /entire collection/]],
+    ['cloud-cicd', [/continuous delivery/i, /manual approval/, /continuous deployment/i, /automatically/]],
+  ]
+  for (const [id, cues] of cases) {
+    const q = findQuestion(id)
+    const feedback = q.concepts.map(c => c.fix).join(' ')
+    for (const cue of cues) assert.match(feedback, cue, id)
+    assert.ok(q.example, id)
+    assert.deepEqual(check(q, q.example).filter(c => !c.quote), [], id)
+  }
+})
+
+test('related interview prompts distinguish conditional behavior from guarantees', () => {
+  for (const [id, cue] of [
+    ['node-errors', /caller/],
+    ['react-effect', /Strict Mode/],
+    ['ex-errors', /Express 4.*Express 5/],
+    ['sql-index', /table scan/],
+    ['dsa-binary', /monotonic/],
+    ['git-rebase', /fast-forward/],
+  ]) {
+    assert.match(findQuestion(id).concepts.map(c => c.fix).join(' '), cue, id)
+  }
 })
 
 test('mock prompts and follow-ups use the selected CV context independently of the public bank', () => {

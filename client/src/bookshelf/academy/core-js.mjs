@@ -6,7 +6,7 @@ export const javascript = [
  'let n = 4\nn ~+=~ 2\nconsole.log(n)','6',['*=','-='],
  'A quantity read from a text field is a string. Adding another string joins the digits.',
  'Why can a const array grow?',
- 'Const prevents replacing the binding. A push changes the same array in memory.','binding array',
+ 'The array can grow because const fixes the binding to that array. For example, after const seats = [4], calling seats.push(7) leaves seats pointing to [4, 7]. If I try to replace it with seats = [8], JavaScript throws a TypeError.','binding array',
  [
  '>console.log("12" + 1)~121~13~12~One string operand makes + concatenate.',
  'Which keyword allows reassignment in block scope?~let~const~static~A let name can be rebound inside its block.',
@@ -25,7 +25,7 @@ export const javascript = [
  'console.log(60 ~>=~ 60 ? "Pass" : "Retry")','Pass',['>','!=='],
  'Using || for a default can discard a valid zero.',
  'How do you default a missing count while keeping zero?',
- 'Use ?? since it only falls back for null or undefined. Zero is a valid count.','null zero',
+ 'I would use count ?? 5 because it supplies a default only for null or undefined. A remaining seat count of 0 stays 0. If I wrote count || 5, a sold-out session would incorrectly show five available seats.','null zero',
  [
  '>console.log(0 || 5)~5~0~false~Zero is falsy so || selects the right operand.',
  '>console.log(0 ?? 5)~0~5~undefined~Zero is present.',
@@ -44,7 +44,7 @@ export const javascript = [
  'console.log("TRAIN".slice(~1, 4~))','RAI',['0, 4','1, 3'],
  'Methods such as trim return a result. Calling them without using that result leaves the original string unchanged.',
  'Why trim before comparing two form values?',
- 'Trimming removes outer spaces but preserves internal spaces, which may be part of the name.','outer spaces',
+ 'I trim outer spaces on names because a pasted value like "  Neha Rao " should match "Neha Rao". If the form accepts a password, I leave the input alone. Spaces can be intentional, including at the ends.','outer spaces',
  [
  '>console.log(" Sky ".trim().length)~3~5~4~Both outer spaces disappear.',
  '>console.log("a-b-c".split("-")[1])~b~a~c~Indexes start at zero.',
@@ -63,7 +63,7 @@ export const javascript = [
  'console.log([5,8,9][~1~])','8',['0','2'],
  'Array sort compares values as strings by default, even for numbers.',
  'How do you sort numbers without changing the caller’s list?',
- 'Copy the array using slice, then sort the copy with a numeric comparator.','copy comparator',
+ 'I use scores.slice().sort((a, b) => a - b) because sort changes the array it receives. Starting with [10, 2], the copy becomes [2, 10] and the original stays [10, 2]. If I omit the comparator, JavaScript puts "10" before "2" in string order.','copy comparator',
  [
  '>let a = [1]\nconsole.log(a.push(9))~2~9~1~Push returns the new length.',
  '>console.log([2,10].sort()[0])~10~2~undefined~The character 1 sorts before 2.',
@@ -82,7 +82,7 @@ export const javascript = [
  'const cost = (n, fee = ~3~) => n + fee\nconsole.log(cost(4))','7',['4','0'],
  'A block-bodied arrow function requires an explicit return to produce a value.',
  'When would you use a default parameter instead of ||?',
- 'Default parameters handle an omitted argument or undefined and preserve explicit values such as zero.','undefined zero',
+ 'I use a default parameter when zero is a valid fee because fee = 5 in the parameter list applies only to a missing or undefined argument. Passing 0 still gives free delivery. If I calculated fee || 5 instead, I would charge 5 in that case.','undefined zero',
  [
  '>const f = x => { x + 1 }\nconsole.log(f(2))~undefined~3~2~Braces create a block without a return.',
  '>const f = (x=5) => x\nconsole.log(f(null))~null~5~undefined~Null is an explicit value.',
@@ -101,7 +101,7 @@ export const javascript = [
  'const k = "city", p = { city: "Goa" }\nconsole.log(p[~k~])','Goa',['"k"','0'],
  'Spreading an object does not clone nested objects.',
  'How would you update a nested address without mutating state?',
- 'Copy the outer object and the nested address. Replace the city on the new address.','copy nested',
+ 'I copy both levels because a shallow copy of the user still shares its nested address. For example, { ...user, address: { ...user.address, city: "Pune" } } keeps the old city intact on the original user. If I later edit a nested landmark object, I must copy that level too.','copy nested',
  [
  '>console.log(({x:2}).y)~undefined~2~null~The key y is absent.',
  '>console.log(Object.keys({x:0,y:0}).length)~2~0~1~Zero values still belong to own keys.',
@@ -120,7 +120,7 @@ export const javascript = [
  'console.log([2,3].~map~(n=>n*2).join(","))','4,6',['filter','slice'],
  'A reduction without an initial value throws on an empty list.',
  'Why might filter come before map?',
- 'When the condition uses original values, filter first so rejected items skip the work of the transform.','filter transform',
+ 'I filter before a costly transform if the original value tells me what to keep. For example, [0, 4, 2] becomes [4, 2] before I square the numbers to get [16, 4]. This saves one calculation because zero never reaches map. A rule based on the squared value may need a different order.','filter transform',
  [
  '>console.log([1,2,3].filter(x=>x%2).length)~2~3~1~Odd numbers give a truthy remainder.',
  '>console.log([2,3].reduce((a,n)=>a*n,2))~12~6~7~The product starts at 2.',
@@ -139,7 +139,7 @@ export const javascript = [
  'const add = n => x => x + n\nconsole.log(add(~5~)(2))','7',['1','2'],
  'Closures see the captured binding, so later reassignment may change their result.',
  'How can two counters keep their counts separate?',
- 'Call a factory twice. Each call creates its own local count and returns a closure over that count.','local closure',
+ 'I call the counter factory twice so that each closure has its own local count starting at 0. Calling counter A twice yields 1 and 2. The first call to B still yields 1. If both closures used one variable outside the factory, B would yield 3.','local closure',
  [
  '>let n=1; const read=()=>n\nn=4; console.log(read())~4~1~undefined~read uses the current binding.',
  '>const f=n=>()=>++n\nconst a=f(0); a(); console.log(a())~2~1~0~Both calls update the same captured n.',
@@ -153,18 +153,18 @@ export const javascript = [
 ],
 [
  'promises','Promise order',
- 'A promise represents an eventual result. A then callback runs as a microtask after the current synchronous code. Model the order using arrays in the coding tasks.',
- 'Promise ready ho tab bhi then ka callback current synchronous code ke baad chalega.',
+ 'A promise can fulfil with a value or reject with a reason. A handler registered with then runs as a microtask after the current synchronous code. Model the order using arrays in the coding tasks.',
+ 'Promise pehle hi fulfil ho chuka ho, tab bhi then ka callback current synchronous code ke baad chalega. Reject hone par error ko chain mein ya caller mein handle karo.',
  'Promise.resolve().then(()=>console.log("B"))\nconsole.log(~"A"~)','A then B',['"B"','"C"'],
- 'Omitting return inside then loses the result passed to the next handler.',
- 'Why does a resolved promise still log after a synchronous statement?',
- 'The handler enters the microtask queue. It waits for the current stack to finish before running.','microtask stack',
+ 'If a then handler finishes without returning a value, the next success handler receives undefined. For example, n => { n + 1 } drops the sum. Use n => n + 1 to pass it along.',
+ 'Why does the success handler of an already fulfilled promise log after the synchronous statement in this example?',
+ 'The log inside then waits because the handler runs as a microtask after the current stack finishes. In this example the script schedules B, prints A and then prints B. If the promise rejects instead, the success handler is skipped. I can use .catch() on the returned chain or handle the failure in a caller that awaits it.','microtask stack',
  [
  '>Promise.resolve(2).then(n=>n+3).then(console.log)~5~2~undefined~The first handler returns 5 to the next one.',
  'What does an async function always return?~A promise~A timer~A thread~Its result is wrapped in a promise.',
- '!Which method handles a rejection?~catch~push~resolveAll~Catch registers a rejection handler.',
+ '!Which method registers a rejection handler on a promise?~catch~push~resolveAll~Use request.catch(handleError) to handle failure on the chain. Awaiting the request also lets a surrounding try/catch handle a rejection. If it escapes the async function, its caller receives a rejected promise.',
  '>Promise.resolve(4).then(n=>{n+1}).then(console.log)~undefined~5~4~A block without a return produces undefined.',
- 'When does Promise.all fulfil for two promises?~After both fulfil~After the first fulfils~After either rejects~A rejection rejects the combined promise.',
+ 'When does Promise.all fulfil for two promises?~After both fulfil~After the first fulfils~After either rejects~The combined promise fulfils with both values in input order. If one rejects, the combined promise rejects and the other operation can keep running.',
  'When does a new Promise executor start?~During construction~After then~On the next timer~Construction invokes the executor immediately.',
  ],
  ['Model a script with two synchronous logs and a resolved promise callback. Given [first, callback, last], return the log order.','[input[0], input[2], input[1]]','Finish the synchronous pair first.',[[['A','B','C'],['A','C','B']],[[1,3,2],[1,2,3]],[[0,1,1],[0,1,1]]]],
@@ -177,7 +177,7 @@ export const javascript = [
  'console.log(new Set([2,2,1]).~size~)','2',['length','count'],
  'Two objects with equal fields can still be different Set entries.',
  'How can you keep the first occurrence of each email?',
- 'Insert each email into a Set in input order. Duplicate strings are ignored, so spreading the Set keeps first occurrences.','set order',
+ 'I spread new Set(emails) into an array because a Set iterates in insertion order and ignores repeated strings. For example, two identical entries for a@example.org followed by b@example.org give two addresses in that order. If the app considers spaces insignificant, I trim each entry before adding it.','set order',
  [
  '>console.log(new Set([1,"1"]).size)~2~1~0~A number and a string are distinct.',
  '>console.log(new Set([{},{}]).size)~2~1~0~Each literal creates a distinct object.',

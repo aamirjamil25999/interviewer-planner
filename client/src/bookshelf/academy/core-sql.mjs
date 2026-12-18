@@ -15,7 +15,7 @@ export const sql = [
  'SELECT ~name~ FROM students WHERE id = 2','Asha',['id','score'],
  'SELECT * can silently change a report when the table gains a new column.',
  'How would you keep a report stable when a table changes?',
- 'List each required column explicitly and use an alias for the display label. Specify row order separately.','column alias',
+ 'I name the output columns because SELECT * can change the shape of an export. For example, “SELECT id, name AS candidate FROM students ORDER BY id” gives Kabir in row 1 under the candidate alias. If the table gains a city column, the export still has exactly two columns.','column alias',
  [
  '>SELECT score FROM students WHERE name = \'Dev\'~80~85~78~Dev is the student with id 3.',
  'What does AS change in SELECT name AS candidate?~Output heading~Stored data~Row count~The alias labels the result.',
@@ -34,7 +34,7 @@ export const sql = [
  'SELECT name FROM students WHERE score ~BETWEEN~ 80 AND 85 ORDER BY id','Dev, Riya',['>','<'],
  'AND binds more tightly than OR. Add parentheses when you intend the OR to apply first.',
  'How do you select two topics but apply a time limit to both?',
- 'Use topic IN with the two choices, then AND the minutes condition. This applies the same limit to both.','in minutes',
+ 'I use “SELECT id FROM sessions WHERE topic IN (\'SQL\', \'React\') AND minutes >= 20 ORDER BY id” because the same time limit should cover both topics. Sessions 1 and 3 pass. If I used SQL OR React AND the limit without parentheses, the ten-minute SQL visit would also slip through.','in minutes',
  [
  '>SELECT COUNT(*) FROM students WHERE score > 80~2~3~4~Asha and Riya qualify. Dev equals the cutoff.',
  'Which excludes exactly score 80?~score <> 80~score >= 80~score <= 80~The not-equal operator excludes the exact value.',
@@ -53,7 +53,7 @@ export const sql = [
  'SELECT name FROM students ORDER BY score ~DESC~, id LIMIT 1','Asha',['ASC','COLLATE BINARY'],
  'LIMIT without an explicit order does not guarantee which rows come first.',
  'How would you make a top-three query repeatable for a fixed dataset?',
- 'Sort by score descending, break ties using a unique id and apply LIMIT 3 after ordering.','ties id',
+ 'I use “SELECT name FROM students ORDER BY score DESC, id ASC LIMIT 3” because the unique id breaks score ties. The result is Asha, Riya and Dev. If another student ties Dev at 80, the smaller id gets the remaining place. To include all ties I would need a different rule.','ties id',
  [
  '>SELECT name FROM students ORDER BY name LIMIT 1~Asha~Kabir~Riya~Ascending alphabetical order starts with Asha.',
  'Which clause skips the first two sorted rows in SQLite?~LIMIT 1 OFFSET 2~LIMIT 2 OFFSET 1~LIMIT 1~Offset counts skipped rows.',
@@ -72,7 +72,7 @@ export const sql = [
  'SELECT ~UPPER~(name) FROM students WHERE id=3','DEV',['LOWER','LENGTH'],
  'The plus sign requests numeric addition. It does not concatenate two text values in SQLite.',
  'How can a report show initials without changing stored names?',
- 'Use substr in the select list to take the first character, then upper for display. No update is needed.','substr upper',
+ 'For these single-word names, “SELECT upper(substr(trim(name), 1, 1)) FROM students ORDER BY id” gives K, A, D and R. I trim first because a leading space would hide the initial. If a name has two words, this expression still returns only one initial. The stored names stay unchanged.','substr upper',
  [
  '>SELECT LENGTH(\'SQL\')~3~2~4~The string contains three characters.',
  '>SELECT SUBSTR(\'REACT\', 2, 2)~EA~AC~RE~Position two is E and the length is two.',
@@ -91,7 +91,7 @@ export const sql = [
  'SELECT COUNT(~DISTINCT student_id~) FROM sessions','3',['*','DISTINCT topic'],
  'SUM over an empty result gives NULL. Use COALESCE when the report needs zero.',
  'Why can the number of sessions exceed the number of active students?',
- 'One student can have multiple sessions. Use distinct student ids for the active student count.','distinct sessions',
+ 'I compare the totals with “SELECT count(*), count(DISTINCT student_id) FROM sessions”. The result is 4 visits and 3 active students because Asha attended twice. If she visits again, only the visit count increases. Riya has no session, so she does not enter either count.','distinct sessions',
  [
  '>SELECT SUM(minutes) FROM sessions~70~65~75~Add 20, 15, 25 and 10.',
  '>SELECT COUNT(DISTINCT topic) FROM sessions~2~3~4~React and SQL each occur twice.',
@@ -110,7 +110,7 @@ export const sql = [
  'SELECT topic FROM sessions GROUP BY topic HAVING SUM(minutes) ~>~ 35','React',['<','='],
  'Grouping by a person’s name can merge distinct students who share that name.',
  'How would you find students who made two or more visits to SQL practice?',
- 'Filter to SQL before grouping by student id. Use HAVING count(*) >= 2 on the resulting groups.','having id',
+ 'I use “SELECT student_id FROM sessions WHERE topic = \'SQL\' GROUP BY student_id HAVING count(*) >= 2 ORDER BY student_id”. No one qualifies yet because Asha and Dev each have one SQL visit. If Asha adds a second SQL session, id 2 qualifies. Her React visit never contributes to this total.','having id',
  [
  '>SELECT COUNT(*) FROM sessions GROUP BY topic ORDER BY topic LIMIT 1~2~3~4~React comes first and has two sessions.',
  'Which key produces one group per active student?~student_id~id~topic~Several sessions can share the same student id.',
@@ -129,7 +129,7 @@ export const sql = [
  'SELECT s.name FROM students s JOIN sessions p ON s.id = ~p.student_id~ WHERE p.id = 1','Asha',['p.id','p.minutes'],
  'Two similarly named id columns can represent different things. A session id identifies a visit, not a person.',
  'Why does Asha appear twice after joining students to sessions?',
- 'Both sessions refer to her student id. The join returns one row per matching pair. Aggregate by student id for one row per person.','pair id',
+ 'I can trace the pairs with “SELECT s.name, p.id FROM students s JOIN sessions p ON s.id = p.student_id WHERE s.id = 2 ORDER BY p.id”. Asha appears twice because her student id matches sessions 1 and 3. If I want one row per student, I group by the student id and count visits.','pair id',
  [
  '>SELECT COUNT(*) FROM students s JOIN sessions p ON s.id=p.student_id~4~3~16~Each visit has one matching student.',
  'Which student has no match in the original sessions?~Riya~Dev~Kabir~Student id 4 never appears in student_id.',
@@ -148,7 +148,7 @@ export const sql = [
  'SELECT s.name FROM students s LEFT JOIN sessions p ON p.student_id=s.id WHERE p.id ~IS NULL~','Riya',['= NULL','< 0'],
  'A WHERE test on a right-side value can remove the unmatched rows. Put a match restriction in ON to retain them.',
  'How can you count SQL visits for every student including beginners?',
- 'Left join with the topic restriction in ON. Group by student id and count non-null session ids.','left count',
+ 'I use “SELECT s.id, count(p.id) FROM students s LEFT JOIN sessions p ON p.student_id = s.id AND p.topic = \'SQL\' GROUP BY s.id ORDER BY s.id”. The counts are 0, 1, 1 and 0 because count skips unmatched session ids. If I move the topic test to WHERE, Kabir and Riya disappear.','left count',
  [
  '>SELECT COUNT(*) FROM students s LEFT JOIN sessions p ON p.student_id=s.id~5~4~3~Four matching visits and one unmatched student produce five rows.',
  'Which side is preserved by a left join?~Left~Right~Neither~A left record survives even without a matching right record.',
@@ -167,7 +167,7 @@ export const sql = [
  'SELECT name FROM students WHERE score = (SELECT ~MAX~(score) FROM students)','Asha',['MIN','AVG'],
  'An uncorrelated EXISTS returns the same true or false for every outer row.',
  'How would you return every student tied for first place?',
- 'Compute the maximum once as a scalar subquery. Compare each score to that maximum so ties are kept.','maximum ties',
+ 'I use “SELECT name FROM students WHERE score = (SELECT max(score) FROM students) ORDER BY id” because the outer query keeps every row equal to the maximum. Asha qualifies at 92. If Nia also scores 92, both appear. LIMIT 1 would discard one of the ties.','maximum ties',
  [
  '>SELECT COUNT(*) FROM students WHERE score > (SELECT AVG(score) FROM students)~2~1~3~92 and 85 exceed 83.75.',
  'Which test checks whether an inner query finds at least one row?~EXISTS~SUM~LIMIT~Exists needs a match rather than a particular column.',
@@ -186,7 +186,7 @@ export const sql = [
  'SELECT ~ROW_NUMBER~() OVER (ORDER BY id) FROM students ORDER BY id DESC LIMIT 1','4',['PERCENT_RANK','NTILE'],
  'The order inside OVER controls calculation. Add an outer ORDER BY to specify final display order.',
  'How do you compute a running total that resets for each student?',
- 'Partition by student_id, order by session id and sum minutes from the first row through the current row.','partition sum',
+ 'I use “SELECT id, sum(minutes) OVER (PARTITION BY student_id ORDER BY id ROWS UNBOUNDED PRECEDING) FROM sessions ORDER BY id” because each student needs an independent total. Asha has 20 minutes after session 1 and 45 after session 3. If I drop the partition, Kabir’s 15 minutes would raise that second total to 60.','partition sum',
  [
  '>SELECT SUM(minutes) OVER () FROM sessions ORDER BY id LIMIT 1~70~20~1~An empty OVER clause covers all matching rows.',
  'Which function gives consecutive positions even for ties?~ROW_NUMBER~RANK~DENSE_RANK~Row number assigns a distinct position per row.',

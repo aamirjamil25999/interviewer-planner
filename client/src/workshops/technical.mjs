@@ -299,7 +299,7 @@ console.log('final', total)`,
   },
   '/javascript-event-loop': {
     title: 'Find the missing step in a preview log',
-    scenario: 'An editor logs when it accepts an edit, saves a draft, refreshes the preview and checks for inactivity. The preview is requested first, yet its message appears after the save. Recreate these four lines with the visualizer controls.',
+    scenario: 'An editor logs when it accepts an edit, saves a draft, refreshes the preview and checks for inactivity. The preview is requested first, yet its message appears after the save. Recreate the four actions in the visualizer. The first action includes both a promise and a microtask.',
     code: `Promise.resolve().then(() =>
   queueMicrotask(() => console.log('preview'))
 )
@@ -343,7 +343,7 @@ ORDER BY s.id;`,
   },
   '/git-simulator': {
     title: 'Merge two independent edits to a campus page',
-    scenario: 'A designer changes the page title while a coordinator updates the subtitle on main. Both start from the same saved page. Use the simulator to combine the edits and inspect which commits each branch remembers.',
+    scenario: 'A designer changes the page title while a coordinator updates the subtitle on main. Both start from the same saved page. The simulator treats title and subtitle as separate files. Use its controls to combine the edits and inspect which commits each branch remembers.',
     code: `git switch -c design
 # Edit the title to "Project fair"
 git add .
@@ -353,14 +353,14 @@ git switch main
 git add .
 git commit -m "Add opening time"
 git merge design`,
-    walkthrough: 'After a reset, both lines belong to C0. Creating design takes you onto that branch. Its first commit C1 changes the title. Switching back to main restores the original title. Commit C2 changes the subtitle there. Merging design while on main creates C3 with parents C2 and C1. The page now reads Project fair and Doors open at ten.',
-    pitfall: 'Switching to design and merging main would put the combined result on design. The branch you have checked out receives the merge. Check its name before pressing Merge.',
+    walkthrough: 'After a reset, both files belong to C0. Creating design takes you onto that branch. Its first commit C1 changes the title. Switching back to main restores the original title. Commit C2 changes the subtitle there. Merging design while on main creates C3 with parents C2 and C1. The page now reads Project fair and Doors open at ten.',
+    pitfall: 'Check the selected branch before pressing Merge. It receives the combined result. In a real project, edits to adjacent lines of one file can trigger a conflict even when one person edits only the title and the other edits only the subtitle.',
     task: 'Stay on main and merge design again. Then switch to design and merge main. Predict whether either action creates C4.',
     solution: 'The first merge finds C1 already in the history of C3. The second moves design forward from C1 to C3 because that commit already includes C1. Both branches finish at C3 without another commit.',
   },
   '/regex-playground': {
     title: 'Catch a repeated word in a caption',
-    scenario: 'An editor often duplicates a short word when joining two lines of a caption. Flag adjacent copies even when their capitalisation differs. Preserve the original spelling so a reviewer can decide how to fix each phrase.',
+    scenario: 'An editor often duplicates a short word when joining two lines of a caption. Look for adjacent words made of English letters A to Z, separated by spaces or tabs. Ignore differences in capitalisation and show the original spelling so a reviewer can decide how to fix each phrase.',
     code: String.raw`const text = 'Go go now and AND stop'
 const repeated = /\b([A-Za-z]+)[ \t]+\1\b/gi
 for (const match of text.matchAll(repeated)) {

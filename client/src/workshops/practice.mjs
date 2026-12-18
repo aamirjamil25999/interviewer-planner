@@ -132,7 +132,7 @@ print(peak([4, 2, 7, 1, 6], 3))`,
   },
   '/machine-coding': {
     title: 'Model a shared equipment locker',
-    scenario: 'Two students can ask for the same camera in a coding round. Start with a single in-memory locker. A checkout succeeds only for an available camera, and only the borrower can release it. The interviewer wants small operations that can be tested separately.',
+    scenario: 'Build the checkout logic for a shared camera dashboard. Two students can request the same camera. Start with one in-memory locker. The Take button succeeds only for an available camera, and only the borrower can release it. The interviewer wants small operations that can be tested separately.',
     code: `const loans = new Map()
 function take(camera, member) {
   if (loans.has(camera)) return false
@@ -146,10 +146,10 @@ function release(camera, member) {
 console.log([take('C1', 'A'), take('C1', 'B'),
   release('C1', 'B'), release('C1', 'A')].join(','))`,
     expected: 'true,false,false,true',
-    walkthrough: 'Assume valid camera and member IDs. The camera ID is the key because there may be only one current borrower per camera. A claims C1. B cannot claim or release it. The failed operations leave the first loan intact, so A can still release the camera.',
+    walkthrough: 'Assume valid camera and member IDs. The camera ID is the key because each camera has at most one borrower. After A takes C1, the dashboard should show “Borrowed by A”. Both attempts by B return false, so the label stays put. When A releases C1, the dashboard can show “Available” again.',
     pitfall: 'A list of occupied cameras loses the identity of the borrower. A separate check followed by an asynchronous write can also admit two borrowers if another request runs between the two operations.',
     task: 'Add a test for a repeated release and explain what must change if two server processes share the locker.',
-    solution: 'Release C1 as A a second time and expect false, then check that B can take it. For multiple processes, store active loans in a shared database with a unique camera ID. Attempt the insert directly and handle a conflict. Delete using both camera and borrower as conditions and check the affected row count.',
+    solution: 'Release C1 as A a second time and expect false, then check that B can take it. For multiple processes, store active loans in a shared database with a unique camera ID. Use the signed-in member’s identity on the server. Attempt the insert directly and handle a conflict. Delete using both camera and borrower as conditions and check the affected row count.',
   },
   '/dsa-patterns': {
     title: 'When should a queue become a heap?',

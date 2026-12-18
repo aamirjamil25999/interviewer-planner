@@ -6,7 +6,7 @@ export const python = [
  'a, b = 7, 9\na, b = ~b, a~\nprint(a, b)','9 7',['a, b','b, b'],
  'Assigning one list to another name does not create a second list.',
  'How can you exchange two values without losing either?',
- 'Use a, b = b, a. Python evaluates both right-side values before updating either name.','right before',
+ 'I use a, b = b, a because Python evaluates the right side before assigning either name. With a = 7 and b = 9, the right side captures 9 and 7, so the values swap. If I instead assign a = b first and then b = a, both end up as 9.','right before',
  [
  '>n = 5\nn += 2\nprint(n * 2)~14~12~10~The new value of n is 7.',
  'Which name is valid?~batch_2~2_batch~batch-id~Names can include digits after a letter.',
@@ -25,7 +25,7 @@ export const python = [
  'print(17 ~%~ 5)','2',['//','/'],
  'A group size of zero cannot be used as a divisor.',
  'What is the relationship between // and %?',
- 'For integers x and nonzero y, multiplying the quotient by y and adding the remainder recovers x.','quotient remainder',
+ 'For integers I can recover x from the quotient and remainder because x equals (x // y) * y + (x % y). With -7 and 2, floor division gives -4 and the remainder is 1, so -8 + 1 recovers -7. If y is zero, both operations raise ZeroDivisionError.','quotient remainder',
  [
  '>print(17 // 5)~3~3.4~4~Three complete groups fit.',
  '>print(-7 // 2)~-4~-3~-3.5~The floor of negative 3.5 is negative 4.',
@@ -44,7 +44,7 @@ export const python = [
  'n = 5\nprint(1 <= n ~<~ 5)','False',['<=','=='],
  'The text "False" is a nonempty string and counts as true in a condition.',
  'Why can changing the order of grade checks change a result?',
- 'Python takes the first matching branch. Test the highest grade first so a lower threshold does not catch it.','first threshold',
+ 'For a grade ladder I check the highest threshold first because Python takes only the first matching branch in an if/elif chain. A score of 92 meets both the 75 and 90 cutoffs. Checking 75 first would give it the lower grade. I also test 90 exactly to confirm it qualifies.','first threshold',
  [
  '>print(bool([]))~False~True~None~An empty list is falsy.',
  '>print(3 < 5 < 4)~False~True~4~The second comparison fails.',
@@ -63,7 +63,7 @@ export const python = [
  'print(~"-"~.join(["Dev", "Ops"]))','Dev-Ops',['" "','""'],
  'Using split(" ") creates empty entries when spaces repeat.',
  'How do you normalise whitespace while keeping word order?',
- 'Split without a separator to collapse whitespace. Then join the words with one space.','split join',
+ 'I use " ".join(text.split()) because split without a separator skips repeated whitespace and keeps word order. For example, "Dev   Ops" becomes "Dev Ops". If the input is all whitespace, there are no words and the result is the empty string.','split join',
  [
  '>print(len("a  b".split()))~2~3~4~A run of spaces forms one boundary.',
  '>print(" Go ".strip().lower())~go~Go~GO~Strip removes outer spaces and lower changes case.',
@@ -82,7 +82,7 @@ export const python = [
  'print("ABCDEF"[::~2~])','ACE',['3','-1'],
  'A step of zero is invalid. For reverse order omit both bounds and set the step to -1.',
  'Why use a slice instead of indexing the last three elements one by one?',
- 'A slice clamps its bounds on short sequences and returns the available items without an index error.','bounds short',
+ 'I use items[-3:] because a slice adjusts its bounds for a short list. For example, [2, 5] returns both available values. If I try items[-3] on that list, Python raises IndexError. The slice also gives an empty list for empty input.','bounds short',
  [
  '>print("python"[-2:])~on~ho~pyt~Start two places before the end.',
  '>print("abcd"[1:3])~bc~bcd~ab~Positions 1 and 2 are selected.',
@@ -101,7 +101,7 @@ export const python = [
  'print(list(range(2, 7, ~2~)))','[2, 4, 6]',['1','3'],
  'Range excludes the stop, so range(n) never produces n.',
  'How would you find the first failing score in a long list?',
- 'Scan scores in order. Return at the first failure to stop early. If none fail, return a distinct sentinel.','first return',
+ 'I scan from the start and return the first score below the pass mark because no later score can be the first failure. At a cutoff of 40, [40, 32, 18] returns 32. If everyone passes, I return None so a real score of 0 is still distinguishable.','first return',
  [
  '>print(sum(range(4)))~6~10~4~Add 0 through 3.',
  '>print(list(range(3,0,-1)))~[3, 2, 1]~[3, 2, 1, 0]~[]~The step decreases toward the exclusive stop.',
@@ -120,7 +120,7 @@ export const python = [
  'a = [1]\na.~extend~([2, 3])\nprint(a)','[1, 2, 3]',['append','count'],
  'Assigning the result of sort back to the list loses your reference to the sorted list.',
  'What happens when a list is passed into a function and modified?',
- 'Both sides can reference the same list. Mutation is visible to the caller. Copy the list before editing to avoid that.','same copy',
+ 'Appending inside a function changes the caller’s list because both names refer to the same object. For example, appending 9 to [2] leaves the caller with [2, 9]. If I want a separate result I start with a copy. A shallow copy still shares any nested lists.','same copy',
  [
  '>a = [5,7]\nprint(a.pop())~7~5~[5]~Pop returns the removed last item.',
  '>print([1,2] * 2)~[1, 2, 1, 2]~[2, 4]~[1, 1, 2, 2]~Multiplication repeats the whole sequence.',
@@ -139,7 +139,7 @@ export const python = [
  'd = {"tea": 3}\nprint(d.get("milk", ~0~))','0',['3','1'],
  'Updating an existing key replaces its value. It does not automatically add to the old value.',
  'Why use get instead of indexing a missing item directly?',
- 'Direct indexing raises KeyError on a missing key. Get lets the caller supply a fallback.','keyerror fallback',
+ 'For an optional count I use counts.get("tea", 0) because a missing key should give the fallback 0. Directly reading counts["tea"] would raise KeyError. If the key exists with the value None, get returns None, so I handle that case separately.','keyerror fallback',
  [
  '>d = {"A": 0}\nprint(d.get("A", 8))~0~8~None~The key exists and has a value of zero.',
  '>print("A" in {"A": "B"})~True~False~None~Membership checks keys.',
@@ -158,7 +158,7 @@ export const python = [
  'print([n*2 for n in [1,2,3] if n ~>~ 1])','[4, 6]',['<','=='],
  'A trailing if removes entries. A conditional expression before for keeps an output for every input.',
  'When would you keep an ordinary loop instead?',
- 'Use a loop if there are multiple updates or an early exit. Keep a comprehension for a short expression with a clear filter.','loop filter',
+ 'I use a loop for an early exit because I can break on the first match. For example, to flag the first negative in [3, -2, -1], I stop at -2. If I want every negative instead, a comprehension with a filter produces [-2, -1] in one expression.','loop filter',
  [
  '>print([n+1 for n in range(3)])~[1, 2, 3]~[2, 3, 4]~[0, 1, 2]~Range starts at zero.',
  '>print([x for x in [0,2,0] if x])~[2]~[0, 0]~[0, 2, 0]~Only two is truthy.',
@@ -177,7 +177,7 @@ export const python = [
  'def fee(n, extra=2):\n    return n + extra\nprint(fee(~6~))','8',['2','8'],
  'Mutable default lists are shared by calls that omit the argument. Build a fresh list inside the function.',
  'How would you avoid sharing a default list across calls?',
- 'Use None as the default and create a fresh list in the function when the argument is None.','none fresh',
+ 'I set the default to None and create a fresh list inside the function if the argument is None. This matters because a default list is created when the function is defined. For example, adding "A" in one call and "B" in the next should produce separate lists. I preserve an empty list supplied by the caller.','none fresh',
  [
  '>def f():\n    pass\nprint(f())~None~0~False~Without an explicit return, Python returns None.',
  '>def f(x=3):\n    return x*2\nprint(f(0))~0~6~3~Supplying zero overrides the default.',

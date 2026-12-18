@@ -122,7 +122,7 @@ export const debugging = {
         'const accepts = kg => kg <= 5\nfor (const kg of [4, 5, 6]) {\n  console.log(kg, accepts(kg))\n}',
         '4 and 5 pass, while 6 fails',
         'The equal case exercises the inclusive limit. Four confirms ordinary lighter parcels still pass, and six detects a change that accepts everything.',
-        'Try ₹199, ₹200 and ₹201. Expect no discount, then two discounts. The middle check catches an accidental strict comparison and the neighbours check the direction.',
+        'Test three separate purchases. ₹199 gets no discount. ₹200 and ₹201 each get one discount. The middle check catches an accidental strict comparison and the neighbours check the direction.',
       ),
       pair(
         'Check a quantity that must stay constant',

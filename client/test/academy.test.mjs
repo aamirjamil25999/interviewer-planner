@@ -51,6 +51,40 @@ test('each chapter has ten checkable exercises, an example, interview and unique
   assert.equal(count, courseTotal)
   assert.equal(count, 1030)
 })
+test('all sample interviews demonstrate the same four cues students are asked to cover', () => {
+  for (const chapter of chapters) {
+    for (const [ok, cue] of feedback(chapter.model, chapter.keywords)) {
+      assert(ok, keyOf(chapter) + ' · ' + cue)
+    }
+  }
+})
+test('SQL mini-interview queries reproduce their examples in the student worksheet', async () => {
+  const SQL = await init()
+  const queries = new Map()
+  for (const chapter of chapters.filter((c) => c.track === 'sql')) {
+    const match = chapter.model.match(/“(SELECT [^”]+)”/)
+    assert(match, chapter.slug)
+    queries.set(chapter.slug, match[1])
+  }
+  const run = (slug, extra = '') => runSheet(SQL, seed + extra, queries.get(slug))
+  assert.deepEqual(run('select').columns, ['id', 'candidate'])
+  assert.deepEqual(run('where').rows, [[1], [3]])
+  assert.deepEqual(run('sorting').rows, [['Asha'], ['Riya'], ['Dev']])
+  assert.deepEqual(run('text').rows, [['K'], ['A'], ['D'], ['R']])
+  assert.deepEqual(run('aggregates').rows, [[4, 3]])
+  assert.deepEqual(run('group-by').rows, [])
+  assert.deepEqual(run('joins').rows, [['Asha', 1], ['Asha', 3]])
+  assert.deepEqual(run('left-joins').rows, [[1, 0], [2, 1], [3, 1], [4, 0]])
+  assert.deepEqual(run('subqueries').rows, [['Asha']])
+  assert.deepEqual(run('windows').rows, [[1, 20], [2, 15], [3, 45], [4, 10]])
+  const visit = "INSERT INTO sessions VALUES (5, 2, 'SQL', 20)"
+  assert.deepEqual(run('aggregates', visit).rows, [[5, 3]])
+  assert.deepEqual(run('group-by', visit).rows, [[2]])
+  assert.deepEqual(run('subqueries', "INSERT INTO students VALUES (5, 'Nia', 92)").rows, [
+    ['Asha'],
+    ['Nia'],
+  ])
+})
 test('all new reference programs pass isolated runner tests', async () => {
   const sql = await init()
   const runtime = ['skulpt.min.js', 'skulpt-stdlib.js']

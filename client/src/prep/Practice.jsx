@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useEffect, useState } from 'react'
 import { batchSize, questionRanges } from './questionRanges.mjs'
+import { answerSources } from './answerSources.mjs'
 import { topicMeta } from '../roadmaps/meta.mjs'
 import { Mic, Video, Share2, Clock, Volume2, ChevronRight, Bookmark } from 'lucide-react'
 import { topicGuides, readingLabels } from '../learn/paths'
@@ -60,6 +61,11 @@ export function BookmarkButton({ id, initialSaved }) {
     </button>
   )
 }
+function AnswerSource({ id }) {
+  const source = answerSources.get(id)
+  if (!source) return null
+  return <p><a href={source[1]} target="_blank" rel="noreferrer">{source[0]} ↗</a></p>
+}
 export function QuestionList({ items, notes = false, numbered = false, bookmarks }) {
   return (
     <div className="sheet lines">
@@ -91,6 +97,7 @@ export function QuestionList({ items, notes = false, numbered = false, bookmarks
                 ))}
               </ul>
               {q.stretch && <p>{q.stretch}</p>}
+              <AnswerSource id={q.id} />
             </details>
           )}
         </div>
@@ -745,6 +752,7 @@ function Attempt({ q, language, next, lang, setLang, position }) {
             ))}
           </ul>
           {q.stretch && <p>{q.stretch}</p>}
+          <AnswerSource id={q.id} />
         </details>
         <p>Use a real example. Explain what changed and how you checked it.</p>
         <Share path={practice(q.id)} />

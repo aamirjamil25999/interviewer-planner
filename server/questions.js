@@ -144,7 +144,7 @@ export const BANK = [
       'A junior dev used == to compare a user id. Explain JavaScript types, truthy and falsy values, and when === is the right choice.',
     ],
     concepts: [
-      c('Strict vs loose equality', ['strict', '===', '== '], '=== checks type and value. == converts the type first, then compares.', 2),
+      c('Strict vs loose equality', ['strict', '===', '== '], '=== compares without type conversion. With ==, JavaScript may convert operands of different types before comparing.', 2),
       c('Type coercion', ['coerc', 'convert', 'string', 'number'], '"0" and 0 can be equal with == because the string is converted to a number.', 2),
       c('Falsy values', ['falsy', 'false', 'null', 'undefined', 'empty'], 'Name at least two falsy values: 0, empty string, null, undefined, or NaN.', 1),
     ],
@@ -186,15 +186,15 @@ export const BANK = [
     skill: 'javascript',
     topic: 'Event loop',
     levels: ['intermediate', 'advanced'],
-    stretch: 'Say the order: synchronous log, promise then, setTimeout.',
+    stretch: 'What changes if the promise is still pending when the timer runs?',
     prompts: [
-      'In {domain} a click handler does a heavy loop, a Promise, and a setTimeout of 0. Explain the call stack, task queue, and microtask queue. In which order do they run?',
-      'Users say the {domain} page freezes while data loads. Explain how the Node and browser event loop works, and why blocking the main thread is a problem.',
+      'A click handler in {domain} schedules a zero-delay timer, calls Promise.resolve().then(logResult) and runs a long loop. When do the loop, logResult and timer callback run?',
+      'Users say the {domain} page freezes while data loads. Explain what happens when a browser or Node.js runs a long task on its main thread.',
     ],
     concepts: [
       c('Call stack', ['call stack', 'stack'], 'Synchronous code runs first, on the call stack.', 2),
-      c('Microtasks before macrotasks', ['microtask', 'promise', 'then', 'queue'], 'A promise then is a microtask and setTimeout is a macrotask. Microtasks run first.', 2),
-      c('Non-blocking', ['block', 'freeze', 'main thread', 'non-blocking'], 'A long synchronous loop freezes the UI or the server, so split the work into async steps.', 1),
+      c('Microtasks before macrotasks', ['microtask', 'promise', 'then', 'queue'], 'For an already fulfilled promise, .then() queues a microtask. After the current task finishes, the browser drains microtasks before the next timer callback. A pending promise may settle later.', 2),
+      c('Non-blocking', ['block', 'freeze', 'main thread', 'non-blocking'], 'A long loop delays clicks or other requests. Use a worker for heavy computation or split the loop into smaller tasks that let other work run.', 1),
     ],
   },
   {
@@ -202,16 +202,17 @@ export const BANK = [
     skill: 'javascript',
     topic: 'Promises and async/await',
     levels: ['intermediate'],
-    stretch: 'Also say what happens to a rejected promise without try/catch.',
+    stretch: 'If the function has no local catch, how could its caller handle a rejection?',
+    example: 'In my async function loadCheckout, I use await Promise.all([loadCart(), loadPrices()]). Both requests can be pending together. Once both promises are fulfilled, I show the total. The caller uses loadCheckout().catch(showRetry) to offer a retry if either promise is rejected. The other request may still finish.',
     prompts: [
       '{domain} calls two APIs. Explain promises, async/await, and how you would run both calls together instead of one after another. Where do you catch errors?',
-      'A fetch in {domain} fails sometimes. Explain pending, fulfilled, and rejected. Show how async/await plus try/catch should look in words.',
+      'Two independent fetch calls in {domain} sometimes fail. Explain the three promise states, how to start both requests together and how to handle a rejected request.',
     ],
     concepts: [
-      c('Promise states', ['pending', 'fulfilled', 'rejected', 'resolve', 'reject'], 'Name the three states: pending, fulfilled, and rejected.', 2),
-      c('async/await', ['async', 'await'], 'An async function returns a promise. await waits for that result.', 2),
-      c('Parallel vs sequence', ['promise.all', 'parallel', 'together', 'same time'], 'If the calls do not depend on each other, run them together with Promise.all.', 1),
-      c('Error handling', ['try', 'catch', 'error'], 'Put await in try/catch, or the rejection is not handled.', 1),
+      c('Promise states', ['pending', 'fulfilled', 'rejected', 'resolve', 'reject'], 'A pending promise can settle as fulfilled with a value or rejected with a reason.', 2),
+      c('async/await', ['async', 'await'], 'An async function returns a promise. At await, the function pauses until the result is ready. A rejection throws at that point.', 2),
+      c('Concurrent requests', ['promise.all', 'concurrent', 'parallel', 'together', 'same time'], 'Start both independent calls before waiting. Promise.all collects their results in input order and rejects on the first rejection.', 1),
+      c('Error handling', ['try', 'catch', 'error', 'caller', 'propagate'], 'Use try/catch around await to recover locally. Otherwise the async function returns a rejected promise that its caller can handle with .catch() or another try/catch around await.', 1),
     ],
   },
   {
@@ -241,9 +242,9 @@ export const BANK = [
       'A window resize handler in {domain} runs too often. Explain how a timer and clearTimeout implement debounce.',
     ],
     concepts: [
-      c('Wait until typing pauses', ['wait', 'pause', 'delay', 'stop typing'], 'Debounce waits until the user pauses before it calls the function.', 2),
+      c('Wait until typing pauses', ['wait', 'pause', 'delay', 'stop typing'], 'For search, use a trailing debounce to wait for a pause in typing before sending the query.', 2),
       c('Reset the timer', ['cleartimeout', 'clear timeout', 'reset', 'timer'], 'Each new key clears the old timer and starts a new one.', 2),
-      c('Throttle difference', ['throttle', 'regular interval', 'at most'], 'Throttle runs on a fixed gap. Debounce waits for the last action.', 1),
+      c('Throttle difference', ['throttle', 'regular interval', 'at most'], 'Throttle limits how often a function can run during continuous activity. A trailing debounce waits for a quiet period.', 1),
     ],
   },
   {
@@ -258,7 +259,7 @@ export const BANK = [
     ],
     concepts: [
       c('useState hook', ['usestate', 'use state', 'state'], 'useState gives you a value and a setter, such as count and setCount.', 2),
-      c('Setter triggers render', ['rerender', 're-render', 'render', 'setter', 'setcount'], 'Calling the setter makes React render the component again.', 2),
+      c('State updates', ['rerender', 're-render', 'render', 'setter', 'setcount'], 'The setter requests a state update for the next render. React can skip rendering when the new value is identical under Object.is.', 2),
       c('Do not mutate', ['mutate', 'direct', 'normal variable', 'will not update'], 'Changing a normal variable does not tell React, so the screen does not update.', 1),
     ],
   },
@@ -273,10 +274,10 @@ export const BANK = [
       'A search effect in {domain} sets state on every render. Walk through why, and what a cleanup function should do if a request is still in flight.',
     ],
     concepts: [
-      c('Effect runs after paint', ['after render', 'side effect', 'useeffect', 'use effect'], 'useEffect runs after render for a side effect, such as an API call.', 2),
-      c('Dependency array', ['dependency', 'dependencies', 'empty array', 'array'], 'An empty array means once. If the filter id is in the array, the effect runs again when that id changes.', 2),
+      c('Effect runs after commit', ['after render', 'side effect', 'useeffect', 'use effect', 'after commit'], 'After React commits the component, useEffect can synchronize it with an external service, such as a search API.', 2),
+      c('Dependency array', ['dependency', 'dependencies', 'empty array', 'array'], 'With [], setup runs on mount. Development Strict Mode can add an extra setup and cleanup cycle. With [filterId], a changed filter also triggers the effect.', 2),
       c('Infinite loop', ['infinite', 'loop', 'every render'], 'If the effect sets state that is also a dependency, with no condition, it can loop forever.', 1),
-      c('Cleanup', ['cleanup', 'return', 'unsubscribe', 'abort', 'cancel'], 'Return a function from the effect that cancels the old request or removes the listener.', 1),
+      c('Cleanup', ['cleanup', 'return', 'unsubscribe', 'abort', 'cancel'], 'Return a cleanup function to cancel an old request or remove its listener. It runs before setup repeats with changed dependencies and when the component unmounts.', 1),
     ],
   },
   {
@@ -322,9 +323,9 @@ export const BANK = [
       'Someone wrapped every component of {domain} in memo and the app is still slow. Explain referential equality and the mistake of creating new objects each render.',
     ],
     concepts: [
-      c('Parent render rerenders children', ['child', 're-render', 'rerender', 'parent'], 'When the parent renders, children render too, unless you stop them.', 2),
-      c('memo skips same props', ['memo', 'react.memo', 'same props'], 'memo skips the render when the props are the same.', 2),
-      c('New function or object each time', ['usecallback', 'usememo', 'new object', 'new function', 'reference'], 'A new object or function on every render defeats memo, because the reference changed.', 2),
+      c('Parent and child renders', ['child', 're-render', 'rerender', 'parent'], 'A parent render normally renders its children again. Use the Profiler to see whether that work is expensive.', 2),
+      c('Memoization and props', ['memo', 'react.memo', 'same props'], 'React.memo can skip a parent-driven render when props stay the same. Changes to local state or a context the child reads can still trigger a render.', 2),
+      c('New function or object each time', ['usecallback', 'usememo', 'new object', 'new function', 'reference'], 'Passing a new object or function each time changes the reference. When that matters, useMemo can reuse a calculated value and useCallback can reuse a function while dependencies stay unchanged.', 2),
     ],
   },
   {
@@ -396,15 +397,15 @@ export const BANK = [
     skill: 'node',
     topic: 'Async errors',
     levels: ['intermediate'],
-    stretch: 'Say why you should not leave unhandledRejection on the process.',
+    stretch: 'Which part of the application should decide what the user sees after a failed database call?',
     prompts: [
       'A database call in {domain} rejects and the Node process crashes later. Explain async errors, try/catch with await, and what an unhandled rejection is.',
       'How should {domain} handle errors thrown inside a promise chain versus inside async/await?',
     ],
     concepts: [
-      c('await needs try/catch', ['try', 'catch', 'await'], 'Catch an awaited rejection with try/catch.', 2),
-      c('Unhandled rejection', ['unhandled', 'rejection', 'crash'], 'A promise nobody catches can become an unhandled rejection.', 2),
-      c('Pass errors to the server layer', ['next', 'middleware', 'status', 'log'], 'Pass the error to next(err) so one place builds the response.', 1),
+      c('Handle or propagate', ['try', 'catch', 'await', 'caller', 'propagate'], 'Catch a rejection with .catch() or try/catch around await. If only the caller can recover, return the promise so it can handle the failure.', 2),
+      c('Unhandled rejection', ['unhandled', 'rejection', 'crash'], 'Node reports an unhandled rejection if a rejected promise has no rejection handler within a turn of the event loop.', 2),
+      c('Pass errors to the server layer', ['next', 'middleware', 'status', 'log', 'handler'], 'In an Express 4 route, for example, pass a caught database error to next(err) so one error handler builds the response.', 1),
     ],
   },
   {
@@ -462,13 +463,13 @@ export const BANK = [
     levels: ['beginner', 'intermediate'],
     stretch: 'What is the risk if you send a response and also call next?',
     prompts: [
-      'Explain Express middleware order for {domain}. A logger, an auth check, and the route all use next. What happens if auth does not return after sending 401?',
-      'What is req, res, and next in {domain}? Why does middleware order matter?',
+      'Explain Express middleware order for {domain}. A logger runs before an auth check and a protected route. What happens if the auth check sends a 401 and then calls next()?',
+      'What are req, res and next in {domain}? Why does middleware order matter?',
     ],
     concepts: [
       c('req res next', ['req', 'res', 'next'], 'Middleware receives the request, the response, and next.', 2),
       c('Order matters', ['order', 'before', 'first'], 'The middleware registered first with app.use runs first.', 2),
-      c('Stop the chain', ['return', '401', 'stop'], 'Return after you send 401, or the next route can still run.', 1),
+      c('Stop the chain', ['return', '401', 'stop'], 'Sending a 401 does not stop the JavaScript function. Return immediately so it cannot call next() and run the protected route or send a second response.', 1),
     ],
   },
   {
@@ -514,8 +515,8 @@ export const BANK = [
       'How does Express tell a normal middleware apart from an error middleware? Design one error response format for {domain}.',
     ],
     concepts: [
-      c('Four arguments', ['four', '4', 'err', 'error middleware'], 'Error middleware takes err first, so it has four parameters.', 2),
-      c('next(err)', ['next(err)', 'next err', 'pass the error'], 'Calling next(err) in a route sends Express to the error middleware.', 2),
+      c('Four arguments', ['four', '4', 'err', 'error middleware'], 'Declare the four parameters (err, req, res, next) and register the error handler after the routes.', 2),
+      c('next(err)', ['next(err)', 'next err', 'pass the error'], 'In Express 4, forward a rejected route promise with .catch(next) or catch the error and call next(err). Express 5 automatically forwards a rejection from a returned promise.', 2),
       c('One response shape', ['json', 'message', 'consistent', 'format'], 'Give the client one error JSON shape, such as a message and a code.', 1),
     ],
   },
@@ -578,8 +579,8 @@ export const BANK = [
       'Explain the cascade and specificity with two rules that both style a {domain} card. Which one wins and why?',
     ],
     concepts: [
-      c('Specificity ranking', ['specificity', 'id', 'class', 'element'], 'An id beats a class, and a class beats an element.', 2),
-      c('Cascade and order', ['cascade', 'later', 'order', 'override'], 'When specificity is equal, the rule that comes later wins.', 1),
+      c('Specificity ranking', ['specificity', 'id', 'class', 'element'], 'For normal rules in the same author layer, #buy outranks .button, which outranks the button element selector.', 2),
+      c('Cascade and order', ['cascade', 'later', 'order', 'override'], 'When origin, importance, layer, specificity and scope proximity all tie, the later declaration wins.', 1),
       c('Avoid important', ['important', '!important'], '!important makes a later override harder.', 1),
     ],
   },
@@ -611,8 +612,8 @@ export const BANK = [
     ],
     concepts: [
       c('Primary key', ['primary'], 'A primary key identifies each row and is not null.', 2),
-      c('Foreign key', ['foreign'], 'A foreign key points at another table primary key, such as a user id on an order.', 2),
-      c('Unique', ['unique'], 'A unique column cannot repeat a value, such as an email.', 1),
+      c('Foreign key', ['foreign'], 'A foreign key can reference a primary key or a suitable unique key. For example, orders.user_id can reference users.id.', 2),
+      c('Unique', ['unique'], 'UNIQUE blocks duplicate email addresses. Add NOT NULL if every user must supply one. Handling of NULLs in unique columns varies by database.', 1),
     ],
   },
   {
@@ -642,9 +643,9 @@ export const BANK = [
       'A report query in {domain} filters by status and created date. How would you think about a compound index?',
     ],
     concepts: [
-      c('Index speeds lookup', ['index', 'faster', 'lookup', 'where'], 'An index makes the lookup fast so the database does not read the whole table.', 2),
-      c('Write cost', ['insert', 'update', 'write', 'slower'], 'Every insert also updates the index, so writes can get more expensive.', 2),
-      c('Choose selective columns', ['selective', 'often', 'filter', 'compound', 'composite'], 'Index the columns you filter on often.', 1),
+      c('Index speeds lookup', ['index', 'faster', 'lookup', 'where'], 'An index can speed up a selective lookup. For a tiny table or a filter matching most rows, the database may choose a table scan. Compare the plans with EXPLAIN.', 2),
+      c('Write cost', ['insert', 'update', 'write', 'slower'], 'Maintaining index entries adds work to inserts and updates to indexed columns.', 2),
+      c('Choose selective columns', ['selective', 'often', 'filter', 'compound', 'composite'], 'For a common equality filter on status and a date range on created_at, test a composite index on (status, created_at) using realistic data.', 1),
     ],
   },
   {
@@ -659,7 +660,7 @@ export const BANK = [
     ],
     concepts: [
       c('Avoid repeated facts', ['repeat', 'duplicate', 'redundan'], 'Copying the same fact over and over lets the copies drift apart.', 2),
-      c('Split tables', ['separate', 'another table', 'split', 'customer'], 'Keep the customer in one table. The order stores only the customer id.', 2),
+      c('Split tables', ['separate', 'another table', 'split', 'customer'], 'Keep current product details in a separate table. Each order line can reference a product ID and store the actual price paid at checkout.', 2),
       c('Update anomaly', ['update', 'anomaly', 'inconsistent', 'out of date'], 'You change the name in one place and another copy stays old. That is an update anomaly.', 1),
     ],
   },
@@ -676,7 +677,7 @@ export const BANK = [
     concepts: [
       c('All or nothing', ['transaction', 'atomic', 'commit', 'rollback', 'all or nothing'], 'In a transaction, every step commits, or the whole thing rolls back.', 2),
       c('Crash safety', ['crash', 'middle', 'partial'], 'A crash in the middle should not leave half of a transfer saved.', 2),
-      c('Isolation', ['isolation', 'lock', 'concurrent', 'same time'], 'If two people update the same row at once, the balance should not come out wrong.', 1),
+      c('Isolation', ['isolation', 'lock', 'concurrent', 'same time'], 'Isolation controls how concurrent transactions interact. A conditional debit can check the available balance and subtract the amount in one update. Verify that one row changed before crediting the recipient.', 1),
     ],
   },
   {
@@ -716,15 +717,16 @@ export const BANK = [
     skill: 'mongodb',
     topic: 'Mongo indexes',
     levels: ['intermediate'],
-    stretch: 'Use words like explain plan or COLLSCAN if you know them.',
+    stretch: 'If a query returns one user, how would you check how many documents MongoDB examined?',
+    example: 'Suppose a collection scan starts in a collection of 1,000 users. If the third user matches the email, an unsorted findOne can stop after three documents. A missing address may require all 1,000 checks. I would compare totalDocsExamined before and after indexing email and measure the extra cost per insert.',
     prompts: [
       'Finding a user by email in {domain} gets slower as the collection grows. How could an index help? What does a collection scan mean?',
       'How would you index a {domain} orders collection that is usually filtered by status?',
     ],
     concepts: [
-      c('Index on queried field', ['index', 'email', 'field'], 'Index the field you search, such as email.', 2),
-      c('Collection scan is slow', ['scan', 'collscan', 'every document', 'full'], 'Without an index, MongoDB reads every document.', 2),
-      c('Write overhead', ['write', 'insert', 'cost'], 'An index makes reads faster and writes a bit more expensive.', 1),
+      c('Index on queried field', ['index', 'email', 'field', 'selective'], 'An index on email can narrow the search to a few records. An index on status may help less if most orders share that status.', 2),
+      c('Collection scan', ['scan', 'collscan', 'every document', 'full', 'totaldocsexamined'], 'A collection scan checks documents directly. An unsorted findOne can stop at the first match. A scan for all matches may examine the entire collection.', 2),
+      c('Write overhead', ['write', 'insert', 'cost', 'storage'], 'Indexes need storage. An insert or an update to an indexed field also has to maintain index entries.', 1),
     ],
   },
   {
@@ -770,7 +772,7 @@ export const BANK = [
       'Explain a Python decorator that checks permission before a {domain} action runs.',
     ],
     concepts: [
-      c('Function that wraps a function', ['decorator', 'wrap', 'function'], 'A decorator takes a function and returns a new function.', 2),
+      c('Function that wraps a function', ['decorator', 'wrap', 'function'], 'A logging decorator can accept a function and return a wrapper that calls it. A decorator may also return the original function.', 2),
       c('Runs extra behavior', ['before', 'after', 'log', 'permission'], 'Extra work runs before or after the real function, such as a log or a permission check.', 2),
       c('Syntax sugar', ['@', 'at sign', 'syntax'], 'The @decorator line sits above the function.', 1),
     ],
@@ -786,9 +788,9 @@ export const BANK = [
       'Why should {domain} not install packages into the global Python? How do you remember the dependency list?',
     ],
     concepts: [
-      c('Isolated environment', ['virtualenv', 'venv', 'virtual environment', 'isolate'], 'A venv keeps that project packages separate.', 2),
+      c('Isolated environment', ['virtualenv', 'venv', 'virtual environment', 'isolate'], 'A virtual environment gives a project its own installed packages.', 2),
       c('Avoid global conflicts', ['global', 'version', 'conflict'], 'A global install can clash when two projects need different versions.', 1),
-      c('Pin dependencies', ['requirements', 'pip freeze', 'dependencies'], 'List the packages in a requirements file so another machine installs the same set.', 1),
+      c('Pin dependencies', ['requirements', 'pip freeze', 'dependencies'], 'Record the required packages and pin their versions in requirements.txt when you need a repeatable install.', 1),
     ],
   },
   {
@@ -867,7 +869,7 @@ export const BANK = [
     ],
     concepts: [
       c('Array index is fast', ['array', 'index', 'random access'], 'An array returns the item at an index directly.', 2),
-      c('Linked list insert', ['linked', 'pointer', 'insert', 'middle'], 'A linked list insert in the middle is cheap when you already hold that node.', 2),
+      c('Linked list insert', ['linked', 'pointer', 'insert', 'middle'], 'Inserting after a known linked list node takes constant time. Finding that node by position can still take linear time.', 2),
       c('Access cost', ['slow', 'walk', 'traverse', 'position'], 'In a linked list you walk to position 500.', 1),
     ],
   },
@@ -909,7 +911,7 @@ export const BANK = [
     skill: 'dsa',
     topic: 'Stack',
     levels: ['beginner', 'intermediate'],
-    stretch: 'The difference from a queue is that a queue uses both ends.',
+    stretch: 'If you add A and then B, which one comes out first in a stack and which in a FIFO queue?',
     prompts: [
       'The undo button in {domain} should reverse the latest action first. Explain a stack. Where else have you seen last-in first-out?',
       'Explain how a stack can check balanced brackets in a {domain} formula field. Talk through push and pop.',
@@ -925,13 +927,13 @@ export const BANK = [
     skill: 'dsa',
     topic: 'Binary search',
     levels: ['intermediate', 'advanced'],
-    stretch: 'Why is binary search wrong when the list is not sorted?',
+    stretch: 'Why can searching prices fail when items are sorted by name instead of by price?',
     prompts: [
       'Prices in {domain} are sorted. Explain binary search in words, including how the window shrinks. What bug appears with a bad middle index?',
-      'This {domain} feature finds the first time a metric crosses a limit in a sorted timeline. Explain the binary search idea.',
+      'In {domain}, a daily total can only increase or stay the same. Find the first day it reaches a target. How would refunds that reduce the total affect this search?',
     ],
     concepts: [
-      c('Needs sorted data', ['sorted', 'ordered'], 'Binary search is correct only when the data is sorted.', 2),
+      c('Ordered search condition', ['sorted', 'ordered', 'monotonic', 'nondecreasing', 'non-decreasing'], 'Use sorted prices for lookup. For a threshold search the condition must be monotonic, so once the target is reached it stays reached.', 2),
       c('Cut the range in half', ['half', 'middle', 'mid', 'window'], 'Each step cuts the range in half.', 2),
       c('Loop end condition', ['left', 'right', 'infinite', 'off by one'], 'Update left and right correctly, or the loop sticks or misses the element.', 1),
     ],
@@ -963,7 +965,7 @@ export const BANK = [
       'Explain checkout or switch, and what a merge does when your {domain} branch is finished.',
     ],
     concepts: [
-      c('Branch isolates work', ['branch', 'isolate', 'separate'], 'A branch is a separate line of work. It does not collide until you merge.', 2),
+      c('Branch isolates work', ['branch', 'isolate', 'separate'], 'A branch lets you commit separately from main. Later, merging or rebasing may reveal conflicting edits.', 2),
       c('Pull request for review', ['pull request', 'pr', 'review'], 'On a pull request the team reviews the changes before the merge.', 1),
       c('Merge brings it back', ['merge', 'main', 'master'], 'When the work is done, merge the branch into main.', 1),
     ],
@@ -979,9 +981,9 @@ export const BANK = [
       'Explain why git cannot always auto-merge. Walk through resolving a conflict in {domain} without losing either change by accident.',
     ],
     concepts: [
-      c('Same lines changed', ['same line', 'both', 'conflict'], 'When both people changed the same lines, git does not decide for you.', 2),
-      c('Markers', ['marker', '<<<<<<', 'head', 'incoming'], 'The file gets markers, with both versions between them.', 1),
-      c('Choose and commit', ['resolve', 'remove the markers', 'commit'], 'Keep the right code, remove the markers, then commit.', 2),
+      c('Same lines changed', ['same line', 'both', 'conflict'], 'Conflicting edits to the same lines can require a decision. Git can often combine edits to different lines automatically.', 2),
+      c('Markers', ['marker', '<<<<<<', 'head', 'incoming'], 'For a text conflict, Git usually marks the two versions in the affected file. Check git status for all unresolved paths.', 1),
+      c('Choose and commit', ['resolve', 'remove the markers', 'commit'], 'Combine the intended changes, remove the markers, test the result and stage the resolved file with git add. Finish the merge with git commit.', 2),
     ],
   },
   {
@@ -995,8 +997,8 @@ export const BANK = [
       'Explain a linear history. Why might a team ask you to rebase {domain} work before merging, and what is force push risk?',
     ],
     concepts: [
-      c('Merge keeps a join', ['merge', 'merge commit', 'join'], 'A merge joins two histories with a merge commit.', 1),
-      c('Rebase replays commits', ['rebase', 'replay', 'linear'], 'Rebase replays your commits on top of main.', 2),
+      c('Merge and fast-forward', ['merge', 'merge commit', 'join', 'fast-forward'], 'A merge can join diverged histories with a merge commit. If the current branch is simply behind, a fast-forward can move its pointer without creating a new commit.', 1),
+      c('Rebase replays commits', ['rebase', 'replay', 'linear'], 'Rebasing your branch onto main replays your changes on that base. Replayed commits get new IDs.', 2),
       c('Do not rewrite shared history', ['force', 'shared', 'already pushed', 'team'], 'Do not rewrite history on a branch other people are using.', 2),
     ],
   },
@@ -1093,7 +1095,7 @@ export const BANK = [
     concepts: [
       c('Vertical vs horizontal', ['vertical', 'horizontal', 'bigger machine', 'more servers'], 'Vertical means a bigger machine. Horizontal means more machines.', 2),
       c('Load balancer', ['load balancer', 'distribute', 'traffic'], 'A load balancer spreads requests across many servers.', 2),
-      c('Stateless app', ['stateless', 'session', 'memory', 'sticky'], 'If the session lives only in one server memory, the next server will not recognize the user.', 2),
+      c('Stateless app', ['stateless', 'session', 'memory', 'sticky'], 'A session kept in memory on a single server is unavailable on other servers. A shared session store lets later requests reach any instance.', 2),
     ],
   },
   {
@@ -1188,8 +1190,8 @@ export const BANK = [
     ],
     concepts: [
       c('Scheduler places pods', ['schedule', 'pod', 'kubernetes', 'cluster'], 'The orchestrator places pods on machines that have capacity.', 2),
-      c('Restart on failure', ['restart', 'crash', 'self heal', 'self-heal'], 'If a container dies, the orchestrator starts a new one.', 2),
-      c('Readiness before traffic', ['readiness', 'ready', 'health'], 'Readiness tells the load balancer to wait until the app can serve traffic.', 1),
+      c('Restart on failure', ['restart', 'crash', 'self heal', 'self-heal'], 'The kubelet follows the restart policy. A Deployment uses Always, so a crashed app container is restarted. Repeated failures can delay retries.', 2),
+      c('Readiness before traffic', ['readiness', 'ready', 'health'], 'A readiness probe checks when a Pod can serve traffic. A Service normally sends requests only to ready endpoints.', 1),
     ],
   },
   {
@@ -1197,15 +1199,16 @@ export const BANK = [
     skill: 'cloud',
     topic: 'CI/CD',
     levels: ['intermediate', 'advanced'],
-    stretch: 'Say what you would block a deploy on.',
+    stretch: 'If a person approves production releases, is that continuous delivery or continuous deployment?',
+    example: 'Build 42 doubles the delivery fee in a checkout test. I stop the release and keep build 41 running. Once the fix passes, the team can approve the release or let the pipeline deploy automatically. If a live check fails, I restore the last working build.',
     prompts: [
       'Explain a CI/CD pipeline for {domain}: build, test, and deploy. Where should a failed test stop the release?',
       'How would you deploy {domain} to production without a person copying files by hand? Mention a pipeline and a rollback.',
     ],
     concepts: [
-      c('CI builds and tests', ['ci', 'pipeline', 'build', 'test'], 'Continuous integration builds the app and runs tests on every change.', 2),
-      c('CD deploys the artifact', ['deploy', 'cd', 'release'], 'Continuous delivery takes that artifact and deploys it.', 2),
-      c('Stop and roll back', ['fail', 'rollback', 'block'], 'A failed test blocks the deploy. If production breaks, roll back to the previous artifact.', 1),
+      c('CI builds and tests', ['ci', 'pipeline', 'build', 'test'], 'Continuous integration automatically builds and tests changes as the team integrates them.', 2),
+      c('Delivery and deployment', ['deploy', 'cd', 'release', 'delivery', 'approval'], 'Continuous delivery keeps a tested build ready to release. Production may require manual approval. Continuous deployment automatically releases changes that pass all required checks.', 2),
+      c('Stop and roll back', ['fail', 'rollback', 'roll back', 'block', 'restore'], 'Stop before production when a required test fails. For a faulty live release, restore the last known good version if compatible, then verify the affected flow.', 1),
     ],
   },
   {
@@ -1253,7 +1256,7 @@ export const BANK = [
     concepts: [
       c('Severity is impact', ['severity', 'impact', 'how bad', 'crash'], 'Severity is how much the bug hurts the product, such as data loss or a crash.', 2),
       c('Priority is schedule', ['priority', 'first', 'soon', 'when'], 'Priority is when the team should fix it.', 2),
-      c('They are not the same', ['not the same', 'different', 'high severity'], 'A severe bug on a rare screen can wait, while a small bug on the home page can be urgent.', 1),
+      c('They are not the same', ['not the same', 'different', 'high severity'], 'A typo on a sale banner may need an immediate fix before launch. A rare data loss bug is still severe. Check exposure, workarounds and harm before assigning its priority.', 1),
     ],
   },
   {

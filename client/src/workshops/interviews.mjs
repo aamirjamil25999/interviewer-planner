@@ -1,7 +1,7 @@
 export const workshops = {
   '/speaking': {
     title: 'Give a handover someone can act on',
-    scenario: 'In a spoken interview exercise, you are leaving the registration desk at a college festival. A volunteer is taking over. Of the 60 badges ordered, 52 have arrived. The printer will call at noon.',
+    scenario: 'In a spoken interview exercise, you are leaving the registration desk at a college festival. A volunteer is taking over. Of the 60 badges ordered, 52 have arrived and are in a blue box. The printer will call at noon. Record the delivery time in the desk diary.',
     walkthrough: 'Give the listener a picture of the desk before asking them to do anything. Try saying, “There are 52 badges in the blue box. We’re waiting for eight more. When the printer calls at noon, please ask when those eight will arrive and write the time in the desk diary.” Pause after “eight more” so the listener can catch the count.',
     pitfall: '“Please follow up on that” leaves the volunteer guessing who to call and which detail to record.',
     task: 'The printer calls early. Five badges are ready for collection at Gate 2. The remaining three need corrected spellings. Give an updated handover in about twenty seconds.',
@@ -65,7 +65,7 @@ export const workshops = {
   },
   '/virtual-interview': {
     title: 'Recover when the interviewer misses a number',
-    scenario: 'During a video mock, your audio cuts out halfway through a project answer. The interviewer heard “fifteen” as “fifty”. You tested a search page with 15 classmates. Twelve found the exam circular on their first attempt.',
+    scenario: 'During a video mock, your audio cuts out halfway through a project answer. The interviewer heard “fifteen” as “fifty”. You tested a search page with 15 classmates. Twelve found the exam circular on their first attempt. The other three opened an older archive.',
     walkthrough: 'Record one complete take, then practise restarting from the missed detail. “We had fifteen participants, one five. Twelve found the circular on the first try. The other three opened the older archive.” Listen back without looking at the transcript. Can you hear the group size, the task and what went wrong? Leave a short pause between the count and the result.',
     pitfall: 'Restarting the entire project introduction uses time while the interviewer is still waiting for a single correction.',
     task: 'The panel asks for the success rate and whether the new menu helped. Only the three people who struggled tried the revised menu. All three succeeded. Answer in two or three sentences.',
@@ -129,7 +129,7 @@ export const workshops = {
   },
   '/daily-interview': {
     title: 'Tell the same story in half the time',
-    scenario: 'Today’s mock prompt is “When did feedback change your work?” Use this fictional example. A campus map lists 12 buildings by official name. Four of six first-time visitors cannot find the auditorium because their invitations call it the Main Hall.',
+    scenario: 'Today’s mock prompt is “When did feedback change your work?” Use this fictional example. A campus map lists 12 buildings by official name. Four of six first-time visitors cannot find the auditorium because their invitations call it the Main Hall. You add that search term. All five new testers find the auditorium using the invitation wording.',
     walkthrough: 'Give yourself 40 seconds. “I watched six visitors try our map. Four searched for Main Hall, which was the name on their invitations. Our map only listed Auditorium. I added Main Hall as a second search term and kept the official building name in the result. Then I asked five new visitors to try the invitation wording. All five found the venue.” Listen for where the feedback changed a specific choice.',
     pitfall: 'Saying “everyone loved the redesign” turns a small search test into a claim about people’s opinions.',
     task: 'Now give a 20-second version. Preserve the original problem, your intervention and the fresh test. Then answer “Why keep both names?” in one sentence.',
@@ -145,7 +145,7 @@ export const workshops = {
   },
   '/star-answer-builder': {
     title: 'Describe a team disagreement you helped resolve',
-    scenario: 'In a practice STAR story, a college magazine has eight pages left and two editors each want six. You coordinate the print layout. One editor has a photo essay and the other has a guide to student services.',
+    scenario: 'In a practice STAR story, a college magazine has eight pages left and two editors each want six. You coordinate the print layout. One editor has a photo essay and the other has a guide to student services. Both approve your final proof before the print deadline. Explain how you got there.',
     walkthrough: 'Use the page shortage for the situation and your layout deadline for the task. Put most of the story into the action. “I asked both editors which items readers needed in print. I mocked up a three-page photo selection and a five-page guide. We reviewed a paper copy together.” For the result, state what happened. Both editors approved the layout before the printer’s deadline.',
     pitfall: '“I convinced everyone” hides how the editors contributed and offers no reason for the uneven split.',
     task: 'The interviewer asks why each editor got a different number of pages. The guide needed five pages to keep phone numbers legible. The photographer selected six images that fit two per page. Rework the action and result.',
@@ -161,8 +161,8 @@ export const workshops = {
   },
   '/cover-letter-generator': {
     title: 'Choose the right evidence for a short letter',
-    scenario: 'A fictional student publisher needs an editorial intern to check article links and maintain a corrections log. Your sample application mentions organising a debate, editing a newsletter and earning a spreadsheet certificate. Which detail deserves the most space?',
-    walkthrough: 'Start with the newsletter and identify a task the reader can picture. “For our college newsletter, I checked 36 links and logged five broken ones in a shared sheet.” Add the outcome. “The editor replaced four before publication. I marked the fifth as unavailable and removed it with approval.” The two sentences show attention to detail and give the editor credit.',
+    scenario: 'A fictional student publisher needs an editorial intern to check article links and maintain a corrections log. Your sample application mentions organising a debate, editing a newsletter and earning a spreadsheet certificate. Your newsletter log records 36 links checked, five broken, four replaced by the editor and one removed by you with approval. Which detail deserves the most space?',
+    walkthrough: 'Start with the newsletter and identify a task the reader can picture. “For our college newsletter, I checked 36 links and logged five broken ones in a shared sheet.” Add the outcome. “The editor replaced four before publication. I marked the fifth as unavailable and removed it with approval.” These details show attention to accuracy and give the editor credit.',
     pitfall: '“I fixed every broken link” claims the editor’s work and hides how the unavailable source was handled.',
     task: 'Write a short application to the fictional Paper Kite editorial team. Use the example above, explain why a corrections log interests you and offer a relevant sample for discussion.',
     solution: '“Dear Paper Kite editorial team, I’m applying for the editorial internship. I enjoy keeping a record that helps the next editor see what still needs attention. For our college newsletter I checked 36 links and logged five broken ones. Our editor replaced four, and I removed the unavailable fifth link with approval. I’d be glad to walk you through a sample corrections sheet. Thank you for considering my application.”',

@@ -440,8 +440,16 @@ export const information = {
         'If you enable saving, daily challenge scores, missed categories, dates and readiness checklist choices stay in this browser. Clear progress in the relevant tool. Sharing a result may send a score, date and public question link to the destination you choose. Treat shared links and downloaded cards as public. Placement dates are stored on this device. Exporting a calendar file includes role titles and dates.',
       ],
       [
+        'Optional activity counts',
+        'We count actions such as checking an answer and downloading a workbook. We also count active browsers once per UTC day and returns seven days after the first completed study session. The dates used for these counts stay in this browser. Clearing site storage can reset them. We may count a recognised arrival channel such as search or LinkedIn. The counter sends an event name without your answers, account ID, referring URL or campaign details.',
+      ],
+      [
+        'How to turn off counts',
+        'Use Privacy choices on this page to stop future activity counts in this browser. This also clears the dates used for counting and leaves your study progress alone. We respect Do Not Track and Global Privacy Control. These choices do not change the hosting provider’s server logs or erase earlier totals.',
+      ],
+      [
         'Other services',
-        'Hosting and database providers process requests and records. The activity counter stores daily totals by action, such as checking answers, downloading a workbook or completing a course week. It does not store your answers or an account ID with these counts. We count an active browser once per UTC day and a return seven days after its first completed plan session. Dates used to count these events stay on this device. Clearing storage can reset counts. On interactive pages and worked cases we may count a recognised arrival channel such as search or LinkedIn. This counter never sends the referring URL or an arbitrary campaign value. Turn off counts using Privacy choices on this page. Do Not Track and Global Privacy Control also opt out of these event counts. This choice does not affect the hosting provider’s server logs. Speech recognition may send audio to your browser provider. Camera recordings stay in the tab. GitHub review sends the supplied public username to GitHub. Email delivery, if enabled, shares your address with the mail provider. Optional external AI is disabled by default.',
+        'Our hosting and database providers process site requests and records. Speech recognition may send audio to your browser provider. Camera recordings stay in the tab. GitHub review sends the supplied public username to GitHub. Email delivery, if enabled, shares your address with the mail provider. External AI is disabled by default.',
       ],
       [
         'Placement studio and recordings',
@@ -472,12 +480,19 @@ export const information = {
         'Registering interest saves the selected plan and request date with your account. Administrators can see your email to follow up on that request. Withdraw from the plans page to remove the request. No payment is collected.',
       ],
       [
-        'Advertising',
-        'This version does not load advertising scripts or set advertising cookies. If advertising is introduced, disclosures and consent controls will be updated before launch.',
+        'Advertising and Google AdSense',
+        'Ads are off. We publish a Google AdSense site verification tag and an ads.txt file on our main domain. These identify the publisher. This version does not load advertising scripts or set advertising cookies. Allowing activity counts does not give permission for advertising.',
+        [['How Google uses information on partner sites', 'https://policies.google.com/technologies/partner-sites?hl=en']],
+      ],
+      [
+        'Personalised ad settings',
+        'If we introduce advertising, Google and other vendors may use cookies to select ads based on visits to this and other websites. We will identify the providers and give you the applicable consent choices before enabling ads. You can manage personalised Google ads in My Ad Center. The settings link opens Google only when you follow it.',
+        [['Manage personalised Google ads', 'https://myadcenter.google.com/']],
       ],
       [
         'Data requests',
-        'Check the contact page for a support address or request a private contact method there. Do not post private details publicly.',
+        'To ask about your data or request deletion, choose the account and privacy topic in our private contact form. Tell us which feature you used and what you want us to check. Leave out passwords, one-time codes and private attachments.',
+        [['Send a privacy request', '/contact?topic=account']],
       ],
     ],
   ],

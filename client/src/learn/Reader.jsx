@@ -165,7 +165,7 @@ export default function Reader({ slug }) {
         </Suspense>
       )}
       <article>
-        {sections.map(([h, p], i) => (
+        {sections.map(([h, p, links], i) => (
           <section key={h} lang={/^[\u0900-\u097f]/.test(h) ? 'hi' : undefined}>
             <h2>{h}</h2>
             {p.startsWith('SELECT ') ? (
@@ -175,6 +175,9 @@ export default function Reader({ slug }) {
             ) : (
               <p>{p}</p>
             )}
+            {links?.map(([label, href]) => (
+              <p key={href}><a href={href} rel="noreferrer">{label}</a></p>
+            ))}
             {guide && i === 1 && <AdSlot slug={slug} />}
           </section>
         ))}
