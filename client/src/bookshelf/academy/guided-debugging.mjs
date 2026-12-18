@@ -1,0 +1,161 @@
+// A pair supplies a diagnostic choice, a code trace and feedback for each.
+const pair = (choice, prompt, snippet, result, traceReason, quizReason) =>
+  [choice, prompt, snippet, result, traceReason, quizReason].join('~')
+
+export const debuggingPitfalls = {
+  'debugging/minimal-reproduction':
+    'Shortening “tea,milk,” to “tea” removes both a product and the final comma. If the count looks right again, you still have two possible explanations. Try “tea,” first. It contains one product but splits into two pieces. Now remove just the comma and check that the count drops to one.',
+  'debugging/tracing-errors':
+    'Returning a price of zero whenever a lookup fails can make a missing product look free. Check the lookup before reading the cost. In a catalogue containing only product 2 at ₹40, a request for product 9 should show “Product unavailable”. A real product priced at ₹0 should still display its price.',
+  'debugging/regression-tests':
+    'Printing parcel weights and decisions leaves the next person to spot a wrong result. Turn the 5 kg limit into a check that fails automatically. Expect true for 4 kg and 5 kg, and false for 6 kg. Temporarily change the rule to accept only weights below 5 kg. The 5 kg check should fail on its own. Restore the inclusive rule and rerun all three.',
+}
+
+export const debugging = {
+  debugging: [
+    [
+      'minimal-reproduction',
+      'Build a minimal reproduction',
+      'A useful bug report lets another person see the same failure. Record the input, the exact steps, the expected result and the actual result. Then remove one detail at a time, repeating the check after every change. Suppose a JavaScript importer counts only nonempty product names. A long list ending in a comma reports one extra product. Try one product with the comma, then remove just that comma. Inspect the pieces created by split to explain the difference.',
+      'Pehle likho ki kitne naam aane chahiye the aur kitne aaye. Ab list chhoti karo. Har baar sirf ek cheez badlo. Agar “tea,” par bhi do naam gin raha hai, toh poori file ke bina bhi bug dikha sakte ho.',
+      'A file with 500 product names on separate lines sometimes reports 501. How would you test whether the final newline is responsible? What other input would you check before fixing it?',
+      'input,newline,empty',
+      pair(
+        'Reduce the failing input',
+        'A parser fails on a 300-row export. How can you find the shortest example that still shows the same extra row?',
+        'const count = text => text.split(",").length\nconsole.log(count("tea"))\nconsole.log(count("tea,"))',
+        'The counts are 1 and 2',
+        'The second split produces ["tea", ""]. The empty string occupies a position in the array. If only nonempty names count, check each piece after trimming it.',
+        'Remove a block of rows and repeat the same check. Keep the smaller file whenever it still fails in the same way. If the failure disappears, restore the block and try removing less.',
+      ),
+      pair(
+        'Inspect the input type',
+        'A quantity looks like 4 in the form, yet adding one produces 41. Which check separates a text value from a number?',
+        'const ids = [7, "7"]\nfor (const id of ids) {\n  console.log(typeof id, id === 7)\n}',
+        'It prints number true, then string false',
+        'The two IDs have different types. Strict equality compares each ID with the numeric value 7, so only the first comparison succeeds.',
+        'Check typeof at the point where the form value enters the calculation. If it is a string, adding 1 can append the character 1. Validate and convert a numeric quantity before arithmetic.',
+      ),
+      pair(
+        'Supply a fixed time',
+        'A test passes in the morning and fails after lunch. How can you replay the exact instant a noon deadline is reached?',
+        'const expired = (now, end) => now >= end\nconsole.log(expired(59, 60))\nconsole.log(expired(60, 60))',
+        'The flags are false and true',
+        'Both arguments use the same time unit. The first check falls one unit short. At exactly 60, the equality part of the condition marks the item expired.',
+        'Pass noon into the check as a time value, then rerun it one second earlier. You can repeat both cases at any hour without waiting for the real clock.',
+      ),
+      pair(
+        'Reset shared state',
+        'A summary passes on its own and fails only after another test fills a shared list. What should each independent test do before it starts?',
+        '// Each call should count only this batch\nlet total = 0\nfunction count(batch) {\n  total += batch.length\n  return total\n}\nconsole.log(count([8, 9]), count([4]))',
+        'The second count includes the first batch',
+        'The calls return 2 and 3 because total survives between calls. Returning batch.length directly would give the independent results 2 and 1.',
+        'Give each test a fresh list. Run the pair in both orders to confirm that the previous test can no longer change the starting data.',
+      ),
+      pair(
+        'Preserve the raw sample',
+        'A label fails to match when pasted from a spreadsheet. How can you avoid losing invisible characters before inspecting them?',
+        '// Recreate a pasted label that failed to match\nconst input = "B12 ".trim()\nconsole.log(input === "B12")',
+        'Trimming hides the original mismatch',
+        'Cleaning the sample before replay can erase the very detail that caused the failure. The comparison prints true after trim. Keep the original value and inspect it with JSON.stringify or compare its length with the cleaned copy.',
+        'Save the pasted text unchanged, including spaces and line breaks. Inspect a separate copy so you can replay the exact failing value after a fix.',
+      ),
+    ],
+    [
+      'tracing-errors',
+      'Trace an error back to its source',
+      'When a JavaScript program stops, read the error message and locate the expression that failed. The stack lists active function calls. Start with the failing function, then follow its callers to see where the value came from. A price formatter can crash on an absent product even if the lookup happened several lines earlier. Check the search key, available records and return value before deciding which function needs to change. A short trace with one missing record can reveal more than logging an entire catalogue.',
+      'Error jis line par dikha, wahin se shuru karo. Phir dekho ki us function ko value kisne di. Agar product hi nahi mila, toh price dikhane se pehle lookup ka result check karo. Ek milne wali ID bhi chala kar dekho.',
+      'A stack trace shows a TypeError in format above a call from render. The formatter reads item.name and render looks up the item by ID. What would you inspect, and how would you handle a genuinely missing item?',
+      'lookup,caller,undefined',
+      pair(
+        'Follow the caller',
+        'A formatter receives undefined. Which step shows you the line that passed this argument into the formatter?',
+        'function price(item) {\n  return item.cost\n}\nfunction show(id) {\n  const item = [{ id: 2, cost: 40 }].find(x => x.id === id)\n  return price(item)\n}\nshow(9)',
+        'A TypeError occurs in price, called by show',
+        'The only item has ID 2. Looking up 9 returns undefined. The first invalid operation is reading cost in price. The call from show explains where the argument came from.',
+        'Move from the failing function to the next caller in the stack. Inspect the argument expression at that call site and trace it back to its assignment.',
+      ),
+      pair(
+        'Pause on a matching condition',
+        'A loop reads 800 rows. You want to stop just before it processes the first negative quantity. What avoids stepping through every valid row?',
+        'const qty = [6, 0, -2, -5]\nfor (let i = 0; i < qty.length; i++) {\n  if (qty[i] < 0) {\n    console.log(i, qty[i])\n    break\n  }\n}',
+        'The first match prints 2 and -2',
+        'Index 1 holds zero, which is allowed. The next value is negative and the break ends the loop before the second negative value can print.',
+        'Set a conditional breakpoint on the processing line with quantity < 0. The debugger pauses when the condition is true, leaving the row and local variables available for inspection.',
+      ),
+      pair(
+        'Trace entry and exit',
+        'A calculation calls another function. How can you check whether the inner call finishes before the outer function resumes?',
+        'function inner() {\n  console.log("inside")\n  return 3\n}\nfunction outer() {\n  console.log("start")\n  const n = inner()\n  console.log("end", n)\n}\nouter()',
+        'The order is start, inside, end 3',
+        'The outer function pauses at the synchronous call. Once inner returns 3, outer stores that value in n and reaches the final log.',
+        'Mark the line before the call, the return path inside the helper and the next line in the caller. Comparing the markers shows how far execution gets.',
+      ),
+      pair(
+        'Keep the original error',
+        'A dashboard shows the same empty list for a successful empty report and a broken import. Which change helps distinguish those outcomes?',
+        'function read(text) {\n  try {\n    return JSON.parse(text)\n  } catch {\n    return []\n  }\n}\nconsole.log(read("[").length)',
+        'A parse failure appears as zero records',
+        'The opening bracket alone is invalid JSON. The catch block replaces the parsing error with an empty array. The printed zero now looks like a successful empty result.',
+        'Return an explicit failure with the original cause or let the caller handle the error. A real empty report can then keep its ordinary empty state.',
+      ),
+      pair(
+        'Separate cleanup from the return value',
+        'A file helper returns a result inside try and releases resources in finally. How can the helper preserve the result even when cleanup runs?',
+        'function readCount() {\n  try {\n    return 8\n  } finally {\n    return 0\n  }\n}\nconsole.log(readCount())',
+        'The return in finally replaces 8 with 0',
+        'A return inside finally can override a pending result or even hide a thrown error. Keep cleanup in finally and let it finish without an explicit return. In this example the caller would then receive 8.',
+        'Use finally for cleanup and let the earlier return complete. Check both a successful read and a failed one so the cleanup path preserves the original outcome in each case.',
+      ),
+    ],
+    [
+      'regression-tests',
+      'Prove a fix with regression tests',
+      'A regression test captures a bug in a repeatable check so that a later change cannot quietly bring it back. Write down the expected behaviour first. Run the check against the broken version and confirm that it fails for the reason you predicted. Make the smallest repair and rerun it. Add a nearby case that already worked. For a parcel weighing exactly 5 kg, a rule that accepts up to 5 kg must include the limit. A heavier parcel should still fail.',
+      'Pehle purane code par test chalao. Dekho ki wahi galti pakdi gayi jo tum theek kar rahe ho. Fix ke baad limit se thoda kam, bilkul barabar aur thoda zyada weight check karo. Har parcel ko accept karne wala fix bhi pakda jaana chahiye.',
+      'A booking form allowed a thirteenth seat in a room with capacity 12. Which checks would convince you the fix works without blocking the last valid booking? What changes for group requests?',
+      'request,booking,count',
+      pair(
+        'Test both sides of a boundary',
+        'A discount applies from ₹200 onwards and prices use whole rupees. Which approach checks that the offer starts at exactly the intended amount?',
+        'const accepts = kg => kg <= 5\nfor (const kg of [4, 5, 6]) {\n  console.log(kg, accepts(kg))\n}',
+        '4 and 5 pass, while 6 fails',
+        'The equal case exercises the inclusive limit. Four confirms ordinary lighter parcels still pass, and six detects a change that accepts everything.',
+        'Try ₹199, ₹200 and ₹201. Expect no discount, then two discounts. The middle check catches an accidental strict comparison and the neighbours check the direction.',
+      ),
+      pair(
+        'Check a quantity that must stay constant',
+        'A transfer moves points between two wallets with no fees. Which check catches points being created or lost regardless of the transfer size?',
+        'let a = 12, b = 3\nconst before = a + b\na -= 4\nb += 4\nconsole.log(a, b, a + b === before)',
+        'The wallets hold 8 and 7 and the total check is true',
+        'Subtracting four from 12 and adding four to 3 preserves the original total of 15. Also check each balance because doing nothing would preserve the total too.',
+        'Compare the sum of both balances before and after every successful transfer. The total must be unchanged even when the starting balances vary.',
+      ),
+      pair(
+        'Replay the same event',
+        'A scanner can send the same ticket ID twice after a retry. How do you demonstrate that a second delivery leaves the attendance count unchanged?',
+        'const scanned = new Set()\nfor (const id of ["A", "A", "B"]) {\n  scanned.add(id)\n  console.log(scanned.size)\n}',
+        'The successive counts are 1, 1 and 2',
+        'A Set keeps one entry per distinct ID. The second A leaves the size unchanged, while B confirms a different ticket can still increase the count.',
+        'Submit the exact same event twice and check the count after each attempt. Follow it with a different valid ticket to catch a fix that ignores every later scan.',
+      ),
+      pair(
+        'Compare the actual contents',
+        'A sort test passes even when the items are reversed because it checks only the list length. What should the test verify to catch this?',
+        '// Expected ascending order: 2, 5, 9\nconst result = [9, 5, 2]\nconsole.log(result.length === 3)',
+        'The test prints true for the wrong order',
+        'Length only counts positions. Comparing each value with the expected sequence would catch the mismatch at index zero, where the result contains 9 instead of 2.',
+        'Compare the ordered result with a known expected list. Include an input with repeated values so a fix that drops duplicates also fails.',
+      ),
+      pair(
+        'Save an independent snapshot',
+        'An edit should leave the original settings intact. How can you retain reliable evidence of the starting values when the code might mutate the object?',
+        'const settings = { size: 12 }\nconst before = settings\nsettings.size = 18\nconsole.log(settings.size === before.size)',
+        'Both names see 18, hiding the change',
+        'Assigning a second name to an object keeps a reference to the same data. The comparison prints true even after the edit. Save the original size as a number before the call. For a nested setting, capture the specific value you need to check.',
+        'Take a separate copy of the relevant values before calling the function. After the call, compare the original object against that independent record to detect unintended changes.',
+      ),
+    ],
+  ],
+}

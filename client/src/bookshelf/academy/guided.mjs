@@ -2,12 +2,13 @@ import { responses } from './guided-interviews.mjs'
 import { web } from './guided-web.mjs'
 import { compiled } from './guided-compiled.mjs'
 import { tooling } from './guided-tooling.mjs'
+import { debugging, debuggingPitfalls } from './guided-debugging.mjs'
 
 // Each case has a design decision and a separate little program to reason about.
 // The final two examples deliberately contain mistakes. Never execute snippets.
 const readCase = (text) => {
-  const [tool, need, snippet, result, reason] = text.split('~')
-  return { tool, need, snippet, result, reason }
+  const [tool, need, snippet, result, reason, quizReason = reason] = text.split('~')
+  return { tool, need, snippet, result, reason, quizReason }
 }
 
 function choices(options, seed) {
@@ -25,7 +26,7 @@ function choices(options, seed) {
 function chapter(track, [slug, title, concept, hi, interview, anchors, ...cases], index) {
   const rows = cases.map(readCase)
   const seed = Array.from(track + slug).reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, index)
-  const pick = rows.map(({ tool, need, reason }, i) => ({
+  const pick = rows.map(({ tool, need, quizReason }, i) => ({
     kind: 'quiz',
     prompt: need,
     options: choices(
@@ -33,7 +34,7 @@ function chapter(track, [slug, title, concept, hi, interview, anchors, ...cases]
       seed + i,
     ),
     answer: tool,
-    explain: reason,
+    explain: quizReason,
   }))
   const prompts = [
     'What is the observable effect?',
@@ -61,7 +62,7 @@ function chapter(track, [slug, title, concept, hi, interview, anchors, ...cases]
     hi,
     example: rows[0].snippet,
     output: rows[0].result,
-    pitfall: rows[4].reason,
+    pitfall: debuggingPitfalls[track + '/' + slug] ?? rows[4].reason,
     interview,
     model: responses[track + '/' + slug],
     keywords: anchors.split(','),
@@ -80,6 +81,6 @@ function chapter(track, [slug, title, concept, hi, interview, anchors, ...cases]
   }
 }
 
-export const guided = Object.entries({ ...web, ...compiled, ...tooling }).flatMap(([track, chapters]) =>
+export const guided = Object.entries({ ...web, ...compiled, ...tooling, ...debugging }).flatMap(([track, chapters]) =>
   chapters.map((lesson, index) => chapter(track, lesson, index)),
 )

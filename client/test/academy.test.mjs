@@ -22,8 +22,8 @@ import { seed } from '../src/bookshelf/sql.mjs'
 import { books } from '../src/bookshelf/books.mjs'
 import { matchesLesson, relatedLessons, paths, keyOf, courseTotal } from '../src/bookshelf/academy/tracks.mjs'
 test('each chapter has ten checkable exercises, an example, interview and unique route', () => {
-  assert.equal(chapters.length, 100)
-  assert.equal(allKeys.size, 100)
+  assert.equal(chapters.length, 103)
+  assert.equal(allKeys.size, 103)
   for (const [id, path] of Object.entries(paths))
     assert.equal(chapters.filter((c) => c.track === id).length, path[3])
   let count = 0
@@ -49,7 +49,7 @@ test('each chapter has ten checkable exercises, an example, interview and unique
     }
   }
   assert.equal(count, courseTotal)
-  assert.equal(count, 1000)
+  assert.equal(count, 1030)
 })
 test('all new reference programs pass isolated runner tests', async () => {
   const sql = await init()

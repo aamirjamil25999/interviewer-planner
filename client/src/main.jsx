@@ -1,4 +1,5 @@
 import './appearance/fonts.css'
+import './workshops/workshop.css'
 import './appearance/navigation.css'
 
 import { observeDay } from './prep/tracking'

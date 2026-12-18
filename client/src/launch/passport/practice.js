@@ -1,6 +1,6 @@
 import { read, streak, complete } from '../../bookshelf/academy/progress.mjs'
-import { paths, keyOf } from '../../bookshelf/academy/tracks.mjs'
-import lessons from '../../../node_modules/.practice/index.json'
+import { courseTotal, paths, keyOf } from '../../bookshelf/academy/tracks.mjs'
+import lessons from '../../../node_modules/.practice/index.json' with { type: 'json' }
 
 export const skills = {
   javascript: ['JavaScript', '/learn#/courses/javascript', 'Trace a value through an expression.'],
@@ -35,12 +35,13 @@ export function local(key) {
 
 export function browserStats() {
   const p = read()
-  const credits = Object.keys(paths).filter((track) =>
-    lessons.filter((c) => c.track === track).every((c) => complete(p, keyOf(c))),
-  )
+  const credits = Object.keys(paths).filter((track) => {
+    const chapters = lessons.filter((c) => c.track === track)
+    return chapters.length === paths[track][3] && chapters.every((c) => complete(p, keyOf(c)))
+  })
   return {
-    solved: Math.min(1000, Object.keys(p.solved).length),
-    interviews: Math.min(100, Object.keys(p.interviews).length),
+    solved: Math.min(courseTotal, Object.keys(p.solved).length),
+    interviews: Math.min(lessons.length, Object.keys(p.interviews).length),
     streak: streak(p.activity),
     certificates: credits.length,
   }

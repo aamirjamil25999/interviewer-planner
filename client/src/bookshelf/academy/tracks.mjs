@@ -10,6 +10,7 @@ export const paths = {
   typescript: ['TypeScript', 'TS', '#90b5ff', 6],
   nodejs: ['Node.js', 'N', '#7ed4a5', 6],
   git: ['Git & GitHub', 'Git', '#ffb788', 4],
+  debugging: ['Debugging', 'Dbg', '#f6a9cd', 3],
 }
 export const titleOf = (key) => paths[key]?.[0]
 export const keyOf = (c) => c.track + '/' + c.slug

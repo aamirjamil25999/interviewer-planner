@@ -1,4 +1,5 @@
 import { randomBytes, randomInt } from 'node:crypto'
+import { exerciseCount, lessonCount, trackCount } from './academy-limits.js'
 import { one, temporary, withTx } from './db.js'
 import { hashToken } from './passwords.js'
 
@@ -261,7 +262,7 @@ function canShare(b) {
   )
     return false
   if (b.practice === null) return true
-  const limits = { solved: 1000, interviews: 100, streak: 10000, certificates: 11 }
+  const limits = { solved: exerciseCount, interviews: lessonCount, streak: 10000, certificates: trackCount }
   return (
     fields(b.practice, Object.keys(limits)) &&
     Object.entries(limits).every(

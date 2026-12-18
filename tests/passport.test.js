@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { courseTotal, paths } from '../client/src/bookshelf/academy/tracks.mjs'
 import { createHandler } from '../netlify/adapter.mjs'
 
 test('placement passports are private, scoped, opt-in snapshots of a timed result', async (t) => {
@@ -101,7 +102,12 @@ test('placement passports are private, scoped, opt-in snapshots of a timed resul
   const publish = {
     consent: true,
     result: result.id,
-    practice: { solved: 24, interviews: 3, certificates: 0, streak: 3 },
+    practice: {
+      solved: courseTotal,
+      interviews: Object.values(paths).reduce((sum, track) => sum + track[3], 0),
+      certificates: Object.keys(paths).length,
+      streak: 3,
+    },
     previous: null,
     projects: ['votes'],
   }
@@ -115,7 +121,11 @@ test('placement passports are private, scoped, opt-in snapshots of a timed resul
         { projects: ['private'] },
         { projects: ['votes', 'votes'] },
         { practice: { ...publish.practice, drafts: 'text' } },
-        { practice: { ...publish.practice, solved: 1001 } },
+        { practice: { ...publish.practice, solved: publish.practice.solved + 1 } },
+        { practice: { ...publish.practice, interviews: publish.practice.interviews + 1 } },
+        { practice: { ...publish.practice, certificates: publish.practice.certificates + 1 } },
+        { practice: { ...publish.practice, interviews: 3.5 } },
+        { practice: { ...publish.practice, solved: '24' } },
         { practice: { ...publish.practice, certificates: -1 } },
       ]) {
         await mutate('publish', { ...publish, ...data }, 400)
@@ -143,6 +153,7 @@ test('placement passports are private, scoped, opt-in snapshots of a timed resul
   await t.test('old links only show calendar dates and the approved snapshot fields', async () => {
     const legacy = {
       ...publicData,
+      practice: { solved: 1000, interviews: 100, certificates: 11, streak: 3 },
       at: Date.parse('2026-12-13T18:29:59.999Z'),
       published: Date.parse('2026-12-13T18:30:00.000Z'),
       extra: 'not a public field',
@@ -155,6 +166,7 @@ test('placement passports are private, scoped, opt-in snapshots of a timed resul
     await replace(legacy)
     assert.deepEqual(await getPublic(alias), {
       ...publicData,
+      practice: legacy.practice,
       at: '2026-12-13',
       published: '2026-12-14',
     })

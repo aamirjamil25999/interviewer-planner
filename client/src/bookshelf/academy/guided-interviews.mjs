@@ -100,4 +100,10 @@ export const responses = {
     'I fetch first because it refreshes the remote-tracking branch independently of my working branch. For example, git log HEAD..origin/main lists incoming commits. If I only need to inspect the changes, I avoid pulling them into my work.',
   'git/pull-requests':
     'I recheck the head commit and base branch because the diff may have changed. For example, a passing run for commit A does not verify commit B. If the head changed, I reread the new edits and verify that the latest checks pass before approval.',
+  'debugging/minimal-reproduction':
+    'I would keep a copy of the original input and reduce it to two lines, tea and milk. I would add a final newline to one copy only. If the counts are two and three, I would shrink both copies again to a single item with and without that newline. I would inspect the pieces after splitting because the final separator can leave an empty string. Before ignoring it, I would check the rule for blank lines in the middle of a file.',
+  'debugging/tracing-errors':
+    'I would start at the failing line in format and check which value is undefined. Then I would move to the caller, render, and inspect the ID and the result of the lookup. For example, a numeric 7 and the string “7” can look identical on screen but fail a strict comparison because their types differ. If the ID really is absent, I would show an unavailable item and test that path separately from a successful match.',
+  'debugging/regression-tests':
+    'I would first make the old code fail with exactly 12 seats booked and a request for one more. It should reject the request and leave the count at 12. I would also start from 11 and request one because a fix that rejects every booking would pass the first test. If group bookings are allowed, I would request two from 11 and check that the whole request fails without reserving a partial group.',
 }

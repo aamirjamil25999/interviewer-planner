@@ -84,7 +84,7 @@ test('Bookshelf sync is private, explicit, cumulative and scoped to a signed-in 
     await call('groups', a, { leave: true })
     assert.equal((await me(a)).score, 4)
   })
-  await t.test('the complete course catalogue fits one sync request', async () => {
+  await t.test('the complete catalogue syncs and shares 1085 points, but rejects 1086', async () => {
     const { chapters } = await import('../client/src/bookshelf/academy/catalog.mjs')
     const { books, lessonId } = await import('../client/src/bookshelf/books.mjs')
     const history = { solved: {}, interviews: {}, activity: {}, won: {} }
@@ -95,8 +95,21 @@ test('Bookshelf sync is private, explicit, cumulative and scoped to a signed-in 
       questions.forEach((_, i) => { history.solved[key + '/' + (i + 1)] = now })
     }
     for (const book of books) book.lessons.forEach((_, i) => { history.won[lessonId(book, i)] = true })
-    const reply = await call('academy/sync', c, { guard: (await me(c)).guard, history })
-    assert.equal(reply.overview.score, Object.keys(history.solved).length + Object.keys(history.won).length)
+    const { guard, alias } = await me(c)
+    const reply = await call('academy/sync', c, { guard, history })
+    assert.equal(Object.keys(history.solved).length, 1030)
+    assert.equal(Object.keys(history.won).length, 55)
+    assert.equal(reply.overview.score, 1085)
+    assert.equal(reply.overview.shared, null)
     assert.deepEqual(reply.history, history)
+    const share = (score, status) => call('academy/board', c, { action: 'share', guard, alias, score }, status)
+    assert.equal((await share(1085)).shared, 1085)
+    await share(1086, 400)
+    // A new device cannot add a fourth debugging chapter to a full history.
+    const extra = { solved: { 'debugging/extra/1': now }, interviews: {}, activity: {}, won: {} }
+    await call('academy/sync', c, { guard, history: extra }, 400)
+    const unchanged = await me(c)
+    assert.equal(unchanged.score, 1085)
+    assert.deepEqual(unchanged.rows, [{ alias, score: 1085, position: 1 }])
   })
 })

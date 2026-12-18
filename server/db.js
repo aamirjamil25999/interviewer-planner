@@ -1,3 +1,4 @@
+import { maxAcademyScore } from './academy-limits.js'
 import { isPreview } from './runtime.js'
 import pg from 'pg'
 import { loadEnv } from './env.js'
@@ -85,7 +86,10 @@ async function initialize() {
   }
   const schema = await one(`SELECT to_regclass('account_links') AS installed,
     to_regclass('prep_contest') AS contest, to_regclass('academy_progress') AS academy,
-    to_regclass('academy_scores') AS academy_scores`)
+    to_regclass('academy_scores') AS academy_scores,
+    (SELECT count(*) FROM pg_constraint
+     WHERE (conrelid=to_regclass('academy_progress') AND conname='academy_progress_score_v2')
+        OR (conrelid=to_regclass('academy_scores') AND conname='academy_scores_score_v2'))::int AS updated_bounds`)
   if (!schema.installed) await q(`
   CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
@@ -223,19 +227,31 @@ async function initialize() {
     )`)
   // A private sync never publishes a score. Sharing creates an independent
   // snapshot scoped to the current membership, cleared on leaving the group.
-  if (!schema.academy || !schema.academy_scores) await withTx(async query => {
+  if (!schema.academy || !schema.academy_scores || schema.updated_bounds !== 2) await withTx(async query => {
     await query('SELECT pg_advisory_xact_lock(7572463)')
     await query(`
     CREATE TABLE IF NOT EXISTS academy_progress (
       member TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       history JSONB NOT NULL DEFAULT '{}',
-      score SMALLINT NOT NULL DEFAULT 0 CHECK(score BETWEEN 0 AND 1055)
+      score SMALLINT NOT NULL DEFAULT 0
     )`)
     await query(`CREATE TABLE IF NOT EXISTS academy_scores (
       member TEXT PRIMARY KEY REFERENCES prep_members(member) ON DELETE CASCADE,
       alias TEXT NOT NULL,
-      score SMALLINT NOT NULL CHECK(score BETWEEN 1 AND 1055)
+      score SMALLINT NOT NULL
     )`)
+    // Widen the original 1055 bounds once, under the same transaction as
+    // table creation. Preserve every learner's saved history and shared score.
+    for (const [table, minimum] of [['academy_progress', 0], ['academy_scores', 1]]) {
+      const updated = await query(
+        "SELECT 1 FROM pg_constraint WHERE conrelid=to_regclass(?) AND conname=?",
+        [table, table + '_score_v2'],
+      )
+      if (!updated.rows.length)
+        await query(`ALTER TABLE ${table}
+          DROP CONSTRAINT IF EXISTS ${table}_score_check,
+          ADD CONSTRAINT ${table}_score_v2 CHECK(score BETWEEN ${minimum} AND ${maxAcademyScore})`)
+    }
   })
 }
 

@@ -1,4 +1,4 @@
-import { resumes } from './downloads'
+import { resumes } from './downloads.js'
 import { useState } from 'react'
 import { read, save, resumeReview } from '../prep/logic'
 import { portfolio } from '../learn/metrics'

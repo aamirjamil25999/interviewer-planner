@@ -1,10 +1,7 @@
 import { many, one, q, temporary, withTx } from './db.js'
 import { hashToken } from './passwords.js'
 
-const capacities = new Map(Object.entries({
-  javascript: 10, python: 10, sql: 10, dsa: 20, 'html-css': 6, react: 8,
-  java: 10, cpp: 10, typescript: 6, nodejs: 6, git: 4,
-}))
+import { capacityByTrack as capacities, legacyLabs, maxAcademyScore } from './academy-limits.js'
 
 const record = (value) => value && typeof value === 'object' && !Array.isArray(value)
 const only = (obj, keys) => record(obj) && Object.keys(obj).every((k) => keys.includes(k))
@@ -27,7 +24,7 @@ function validHistory(data) {
       if (topics.get(track).add(slug).size > capacities.get(track)) return false
     }
   }
-  if (Object.keys(data.activity).length > 1826 || Object.keys(data.won).length > 55) return false
+  if (Object.keys(data.activity).length > 1826 || Object.keys(data.won).length > legacyLabs) return false
   for (const [day, count] of Object.entries(data.activity)) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isInteger(count) || count < 0 || count > 10000)
       return false
@@ -121,7 +118,7 @@ export function academyRoutes(api, { currentUser, requireUser }) {
     if (!only(body, ['guard', 'action', 'alias', 'score']) || typeof body.alias !== 'string')
       return invalid(res)
     const member = session.row.id
-    if (body.action === 'share' && Number.isInteger(body.score) && body.score > 0 && body.score <= 1055) {
+    if (body.action === 'share' && Number.isInteger(body.score) && body.score > 0 && body.score <= maxAcademyScore) {
       // Publish exactly the count shown when the learner pressed Share.
       const row = await one(
         `INSERT INTO academy_scores(member,alias,score)

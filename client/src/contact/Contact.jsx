@@ -13,9 +13,11 @@ import {
 } from 'lucide-react'
 import { request } from '../api'
 import { topics, supportContext, readablePhone, emailLink } from './topics.mjs'
+import { reporting } from './reporting.mjs'
 import './contact.css'
 
 const help = [
+  ...reporting,
   [
     'Where should I start my interview preparation?',
     'Choose your role and how much time you can practise each day. Save a seven-day plan and return to your next task from the homepage.',
@@ -121,7 +123,7 @@ function Channels() {
   )
 }
 
-function Message() {
+function Message({ topicSelect }) {
   const [{ topic, reference }] = useState(() => supportContext(location.search))
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
@@ -217,7 +219,7 @@ function Message() {
         </div>
         <label>
           What do you need help with?
-          <select name="topic" defaultValue={topic} required>
+          <select ref={topicSelect} name="topic" defaultValue={topic} required>
             <option value="" disabled>
               Select a topic
             </option>
@@ -274,6 +276,16 @@ function Message() {
 }
 
 export default function Contact() {
+  const topicSelect = useRef(null)
+  function chooseTopic(event) {
+    const link = event.currentTarget
+    const select = topicSelect.current
+    if (link.pathname !== '/contact' || !select || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    // Keep any draft in the form, including the context of a reported post.
+    select.value = supportContext(location.search).reference ? 'bug' : supportContext(link.search).topic
+    select.focus()
+  }
   return (
     <main className="wrap support-page">
       <div className="support-top">
@@ -286,7 +298,7 @@ export default function Contact() {
           </p>
           <Channels />
         </div>
-        <Message />
+        <Message topicSelect={topicSelect} />
       </div>
       <section className="support-faq">
         <h2>Common questions</h2>
@@ -298,7 +310,7 @@ export default function Contact() {
                 <ChevronDown size={19} aria-hidden />
               </summary>
               <p>{text}</p>
-              <a href={href}>
+              <a href={href} onClick={chooseTopic}>
                 {label}
                 <ArrowUpRight size={16} aria-hidden />
               </a>

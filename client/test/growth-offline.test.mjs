@@ -17,9 +17,9 @@ test('revision pack covers every lesson with escaped questions and no script or 
   assert.equal(manifest.id, '/student-hub')
   assert.match(pack, /data-offline-pack/)
   assert.match(pack, /noindex/)
-  assert.equal(pack.match(/<article>/g).length, 100)
-  assert.equal(pack.match(/Hinglish hint/g).length, 100)
-  assert.equal(pack.match(/Reveal answer/g).length, 100)
+  assert.equal(pack.match(/<article>/g).length, chapters.length)
+  assert.equal(pack.match(/Hinglish hint/g).length, chapters.length)
+  assert.equal(pack.match(/Reveal answer/g).length, chapters.length)
   assert.doesNotMatch(pack, /<(?:script|img|iframe|link|form)\b/i)
   for (const c of chapters) {
     for (const text of [c.interview, c.model, c.hi, c.pitfall]) assert.ok(text && pack.includes(esc(text)))

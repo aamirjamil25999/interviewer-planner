@@ -18,6 +18,8 @@ import {
   Mic,
   Play,
 } from 'lucide-react'
+import Workshop from '../../workshops/Workshop.mjs'
+import loaders from '../../../node_modules/.practice/track-loaders.mjs'
 import chapters from '../../../node_modules/.practice/chapters.json'
 import {
   matchesLesson,
@@ -48,6 +50,20 @@ import Sync from './Sync'
 import { seed } from '../sql.mjs'
 import './academy.css'
 const Visualizer = lazy(() => import('./Visualizer'))
+// Keep the overview, daily queue and certificates independent of the full questions.
+const lessonsByTrack = Object.fromEntries(Object.entries(loaders).map(([track, load]) => [
+  track,
+  lazy(async () => {
+    const { default: lessons } = await load()
+    return { default: function Chapter({ slug, page, ...props }) {
+      const c = lessons[slug]
+      if (page === 'challenge') return <Challenge c={c} target={props.target} />
+      if (props.num === 'talk') return <Interview {...props} c={c} />
+      if (c.questions[props.num - 1]) return <Exercise {...props} c={c} />
+      return <Lesson {...props} c={c} />
+    } }
+  }),
+]))
 const byKey = Object.fromEntries(chapters.map((c) => [keyOf(c), c]))
 const inTrack = (t) => chapters.filter((c) => c.track === t)
 const hasTrace = ['linear-search', 'binary-search', 'running-sum', 'bubble-sort', 'linked-list']
@@ -83,7 +99,7 @@ function Courses({ p }) {
   const last = topic(p.last)
   const matches = chapters.filter((c) => matchesLesson(c, filter))
   const count = (kind) =>
-    chapters.reduce((sum, c) => sum + c.questions.filter((q) => q.kind === kind).length, 0)
+    chapters.reduce((sum, c) => sum + c.kinds.filter((k) => k === kind).length, 0)
   return (
     <>
       <div className="ac-heading">
@@ -116,7 +132,7 @@ function Courses({ p }) {
         </a>
       </div>
       <div className="ac-row">
-        <h2>11 tracks · {chapters.length} lessons</h2>
+        <h2>{Object.keys(paths).length} tracks · {chapters.length} lessons</h2>
         <input
           type="search"
           aria-label="Search lessons"
@@ -215,7 +231,7 @@ function Roadmap({ p, track }) {
                 <h3>{c.title}</h3>
                 <p>{c.concept}</p>
                 <small>
-                  {track === 'dsa' && c.questions[9].cppSolution ? 'C/C++ · ' : ''}
+                  {track === 'dsa' && c.cpp ? 'C/C++ · ' : ''}
                   {passed(p, id)} / 10 solved · {p.interviews[id] ? 'Interview done' : 'Mini interview'}
                 </small>
               </div>
@@ -269,6 +285,13 @@ function Lesson({ p, c, legacy, mergeLegacy, change }) {
         <div className="ac-reading">
           <p>{c.concept}</p>
           {mode && <p className="ac-hi">{c.hi}</p>}
+          {c.workshop && (
+            <button type="button" className="ac-link" onClick={() => {
+              const exercise = document.getElementById('worked-case')
+              exercise?.focus({ preventScroll: true })
+              exercise?.scrollIntoView({ block: 'start' })
+            }}>Jump to the interview case ↓</button>
+          )}
           <h3>Worked example</h3>
           <pre>{c.example}</pre>
           <div className="ac-output">
@@ -323,6 +346,7 @@ function Lesson({ p, c, legacy, mergeLegacy, change }) {
           </div>
         </div>
       </div>
+      <Workshop key={key} example={c.workshop} route={chapterUrl(c)} />
     </>
   )
 }
@@ -508,7 +532,7 @@ function Interview({ c, p, change }) {
     return () => clearTimeout(id)
   }, [seconds, review])
   const group = inTrack(c.track)
-  const next = group[group.indexOf(c) + 1]
+  const next = group[group.findIndex(item => keyOf(item) === key) + 1]
   return (
     <>
       <Title tag={titleOf(c.track) + ' · Mini interview'} info={c.interview}>
@@ -720,7 +744,7 @@ function ProgressPanel({ p, merge, legacy, mergeLegacy }) {
     [
       'Bug hunter',
       chapters.some((c) =>
-        c.questions.some((q, i) => q.kind === 'bug' && p.solved[keyOf(c) + '/' + (i + 1)]),
+        c.kinds.some((kind, i) => kind === 'bug' && p.solved[keyOf(c) + '/' + (i + 1)]),
       ),
       'Solve a debugging question',
     ],
@@ -944,8 +968,7 @@ export default function Academy({ path, legacy, mergeLegacy }) {
     legacy,
     mergeLegacy,
     change: update,
-    c,
-    num: Number(n),
+    num: n === 'talk' ? n : Number(n),
     track,
   }
   useEffect(() => {
@@ -998,17 +1021,14 @@ export default function Academy({ path, legacy, mergeLegacy }) {
   else if (page === 'mission' || page === 'review') body = <Mission {...props} review={page === 'review'} />
   else if (page === 'certificate' && valid) body = <Certificate {...props} />
   else if (page === 'courses' && valid) body = <Roadmap {...props} />
-  else if (page === 'challenge' && c) body = <Challenge c={c} target={n} />
-  else if (page === 'study' && c)
-    body =
-      n === 'talk' ? (
-        <Interview {...props} />
-      ) : c.questions[Number(n) - 1] ? (
-        <Exercise {...props} />
-      ) : (
-        <Lesson {...props} />
-      )
-  else body = <Courses {...props} />
+  else if ((page === 'challenge' || page === 'study') && c) {
+    const Chapter = lessonsByTrack[track]
+    body = (
+      <Suspense fallback={<p role="status">Opening {c.title}…</p>}>
+        <Chapter {...props} page={page} slug={slug} target={page === 'challenge' ? n : props.target} />
+      </Suspense>
+    )
+  } else body = <Courses {...props} />
   return (
     <div className="wrap academy">
       <nav className="ac-crumbs" aria-label="Course navigation">

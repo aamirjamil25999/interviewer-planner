@@ -1,4 +1,5 @@
 // Independent practice scenarios, not employer interview transcripts.
+import { reporting } from '../contact/reporting.mjs'
 import { introMeta } from '../roadmaps/meta.mjs'
 import { fieldGuides } from './fieldGuides.js'
 import { practiceGuides } from './interviewPaths.mjs'
@@ -493,6 +494,14 @@ export const information = {
         'Share only work you may publish. Keep private information, copyrighted tests, discriminatory content, spam and confidential hiring material out of posts. Moderators may reject or remove submissions.',
       ],
       [
+        'Using sample answers in an interview',
+        'Treat the examples as practice situations. When you discuss a real project, describe the work you actually did, who else contributed and what you can demonstrate. Replace sample figures with measurements you can explain. If you have only tested a prototype, describe that test and its limits.',
+      ],
+      [
+        'Sharing a question safely',
+        'If you want help with a hiring exercise, write a fresh example using fictional inputs. For example, explain a scheduling problem using an imaginary classroom timetable. Remove employer names, private links, candidate details and any code you do not have permission to publish. Report a concern through Contact us without reposting the material.',
+      ],
+      [
         'Availability',
         'Save copies of important work. Browser data may be lost, temporary accounts may reset, and features may change. Do not automate abusive traffic or impersonate others.',
       ],
@@ -510,6 +519,7 @@ export const information = {
         'Privacy',
         'Messages go to the private admin inbox and expire after 90 days. Only include what is needed to help you. Leave out your password, verification codes, CV and private interview answers.',
       ],
+      ...reporting.map(([heading, text]) => [heading, text]),
     ],
   ],
 }

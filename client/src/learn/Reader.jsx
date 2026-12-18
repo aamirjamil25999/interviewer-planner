@@ -179,6 +179,9 @@ export default function Reader({ slug }) {
           </section>
         ))}
       </article>
+      {slug === 'terms' && (
+        <p><a href="/contact?topic=feedback">Report a concern</a> · <a href="/privacy">Privacy and cookies</a></p>
+      )}
       {guide && info.links.length > 0 && (
         <aside className="sheet">
           <h2>Check the sources</h2>

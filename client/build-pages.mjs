@@ -1,3 +1,7 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import Workshop from './src/workshops/Workshop.mjs'
+import { examples as workedCases, toolExamples } from './src/workshops/catalog.mjs'
 import { prompts } from './src/learn/prompts.mjs'
 import { cases } from './src/learn/cases.mjs'
 import { casePage } from './build-cases.mjs'
@@ -427,6 +431,7 @@ function content(path) {
         const lang = /^[\u0900-\u097f]/.test(h) ? ' lang="hi"' : ''
         return '<h2' + lang + '>' + esc(h) + '</h2><p' + lang + '>' + esc(p) + '</p>'
       }).join('') +
+      (type === 'terms' ? '<p><a href="/contact?topic=feedback">Report a concern</a> · <a href="/privacy">Privacy and cookies</a></p>' : '') +
       (info.links.length
         ? '<section><h2>Check the sources</h2><p>' +
           esc(info.date) +
@@ -492,6 +497,8 @@ function content(path) {
         '/study-guides',
         '/interview-questions',
         '/resume-builder',
+        '/cgpa-calculator',
+        '/salary-calculator',
         '/about',
         '/privacy',
         '/terms',
@@ -611,10 +618,18 @@ for (const [path, [title, description]] of Object.entries(pages)) {
         path +
         '">'
       : '')
+  const workshop = workedCases[path]
+    ? renderToStaticMarkup(createElement(Workshop, { example: workedCases[path], route: path }))
+    : ''
   const extra = Object.hasOwn(prompts, path.slice(1)) && prompts[path.slice(1)]
   const readingChunks = path === '/study-guides' ? ['Learn','Reader'] : extra ? ['MorePractice'] : []
-  const earlyLinks = readingChunks.map(name =>
-    '<link rel="modulepreload" crossorigin href="/'+manifest['src/learn/'+name+'.jsx'].file+'">'
+  const preload = readingChunks.map(name => 'src/learn/' + name + '.jsx')
+  const lesson = lessons.get(path)
+  if (lesson) {
+    preload.push('src/bookshelf/academy/Academy.jsx', 'node_modules/.practice/track-' + lesson.track + '.json')
+  }
+  const earlyLinks = preload.map(key =>
+    '<link rel="modulepreload" href="/' + manifest[key].file + '" crossorigin>'
   ).join('')
   const practiceNote = extra
     ? '<aside><h2>Try this example</h2><p>'+esc(extra[1])+'</p><a href="'+extra[0]+'">'+esc(pages[extra[0]][0])+'</a></aside>'
@@ -626,14 +641,14 @@ for (const [path, [title, description]] of Object.entries(pages)) {
     .replace(
       '<div id="root"></div>',
       () =>
-        (extra ? '<div id="root" data-practice-note>' : '<div id="root">') + opening + '<main class="wrap">' +
+        `<div id="root"${extra ? ' data-practice-note' : ''}${toolExamples[path] ? ' data-workshop' : ''}>` + opening + '<main class="wrap">' +
         nav +
         '<h1>' +
         esc(title) +
         '</h1><p>' +
         esc(description) +
         '</p>' +
-        (searchEnhancements[path]?.staticHtml || '') + content(path) + practiceNote +
+        (searchEnhancements[path]?.staticHtml || '') + content(path) + workshop + practiceNote +
         (path === '/opportunities' ? '<h2>Explore employer programmes</h2><p>' + esc(placementIntro) +
           '</p>' + sourceLinks(verifiedSources.map(([company, title, url]) => [company + ' ' + title, url])) : '') +
         '</main></div>',

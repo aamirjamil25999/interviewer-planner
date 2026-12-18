@@ -1,5 +1,5 @@
 import { track as countPractice } from '../prep/tracking'
-import { workbooks, resumes } from './downloads'
+import { workbooks, resumes } from './downloads.js'
 import { FileDown } from 'lucide-react'
 export default function Downloads() {
   return (

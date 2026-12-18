@@ -1,3 +1,4 @@
+import { paths, courseTotal } from '../bookshelf/academy/tracks.mjs'
 import { currentDay } from '../growth/shortcut.mjs'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -350,8 +351,8 @@ export function HarbourIntro() {
       </nav>
       <div className="hp-metrics">
         {[
-          [11, 'Learning tracks', '/learn#/courses'],
-          ['1,000', 'Practice questions', '/learn#/courses'],
+          [Object.keys(paths).length, 'Learning tracks', '/learn#/courses'],
+          [courseTotal.toLocaleString('en'), 'Practice questions', '/learn#/courses'],
           [55, 'Coding labs', '/learn#/paths'],
           [23, 'Interview drills', '/learn#/drills'],
         ].map(([count, label, url]) => (

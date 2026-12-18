@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { BookOpen, Download, WifiOff } from 'lucide-react'
+import lessons from '../../node_modules/.practice/index.json' with { type: 'json' }
 import { installState, promptInstall, savedPack } from './installState.js'
 
 export default function Install() {
@@ -42,8 +43,8 @@ export default function Install() {
         <h2 style={{ margin: 0 }}>Offline revision</h2>
       </div>
       <p>
-        Practise 100 interview questions with Hinglish hints and worked answers. Your dashboard, account and
-        live tools need a connection.
+        Practise {lessons.length} interview questions with Hinglish hints and worked answers. Your dashboard,
+        account and live tools need a connection.
       </p>
       <div className="la-row">
         <a className="la-btn" href="/offline">

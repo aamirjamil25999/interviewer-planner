@@ -1,0 +1,99 @@
+/* Also applied to the static, script-free version of each exercise. */
+.ip-case {
+  --case-paper: #fffefa;
+  --case-ink: #242124;
+  --case-dim: #57535c;
+  --case-accent: #874307;
+  --case-warm: #fff2de;
+  --case-edge: #e4ded2;
+  box-sizing: border-box;
+  width: min(92%, 800px);
+  margin: 32px auto;
+  padding: clamp(20px, 4vw, 44px);
+  background: var(--case-paper);
+  color: var(--case-ink);
+  border: 1px solid var(--case-edge);
+  border-radius: 22px;
+  font: 520 16px/1.72 var(--hp-font, system-ui);
+  overflow-wrap: anywhere;
+  scroll-margin-top: 90px;
+}
+:root[data-theme='dark'] .ip-case {
+  --case-paper: #16171c;
+  --case-ink: #faf8f4;
+  --case-dim: #c4c3ce;
+  --case-accent: #ffd397;
+  --case-warm: #2a231e;
+  --case-edge: #36363e;
+}
+.academy .ip-case, #root > main.wrap > .ip-case { width: 100%; }
+.ip-case .ip-case-tag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  color: var(--case-accent);
+  font-size: 12px;
+  font-weight: 800;
+}
+.ip-case-tag::before {
+  content: '';
+  width: 25px;
+  border-top: 3px solid currentColor;
+}
+.ip-case h2, .ip-case h3 {
+  color: inherit;
+  font-family: inherit;
+  font-weight: 770;
+  line-height: 1.25;
+  letter-spacing: -.034em;
+  text-wrap: balance;
+}
+.ip-case h2 { margin: 10px 0 16px; font-size: clamp(23px, 3vw, 32px); }
+.ip-case h3 { margin: 24px 0 8px; font-size: 20px; }
+.ip-case p { margin: 0 0 16px; max-width: 74ch; color: var(--case-dim); }
+.ip-case pre {
+  font: 500 14px/1.65 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #f5f7ff;
+  background: #10121c;
+  margin: 20px 0 10px;
+  padding: 18px;
+  border-radius: 12px;
+  tab-size: 2;
+}
+.ip-case pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: inherit; }
+.ip-result { font-size: 14px; color: var(--case-dim); }
+.ip-case .ip-result code { color: var(--case-ink); font-weight: 700; padding-left: 6px; }
+.ip-case p.ip-caution { border-left: 3px solid var(--case-accent); padding-left: 14px; margin-block: 24px; }
+.ip-case strong, .ip-case .ip-question h3 { color: var(--case-accent); }
+.ip-case .ip-question { padding: 20px 22px 8px; border-radius: 14px; background: var(--case-warm); }
+.ip-case .ip-question h3 { margin: 0 0 8px; }
+.ip-case .ip-question p { color: var(--case-ink); margin: 0 0 12px; }
+.ip-case details { border-top: 1px solid var(--case-edge); margin: 0; }
+.ip-case summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 760;
+  padding: 10px 0;
+  list-style: none;
+  min-height: 44px;
+  color: var(--case-accent);
+}
+.ip-case summary::-webkit-details-marker { display: none; }
+.ip-case summary::after { content: '+'; color: inherit; font-size: 22px; }
+.ip-case details[open] summary::after { content: '−'; }
+.ip-case a { color: var(--case-accent); font-weight: 700; text-underline-offset: 4px; }
+.ip-case :focus-visible { outline: 2px solid var(--case-accent); outline-offset: 3px; }
+.ip-case small, .ip-case .ip-next { display: block; margin-top: 18px; }
+.ip-case small { color: var(--case-dim); font-size: 13px; }
+@media (max-width: 520px) {
+  .ip-case { margin-block: 20px; border-radius: 16px; padding: 18px; }
+  .ip-case .ip-question { padding: 16px 14px 6px; }
+  .ip-case pre { font-size: 13px; padding: 13px; }
+}
