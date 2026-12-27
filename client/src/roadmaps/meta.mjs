@@ -1,21 +1,25 @@
 export const topicMeta = {
   git: [
-    'Git interview questions and answers with practice scenarios',
-    'Predict what Git commits, trace a branch and resolve a merge conflict. Try three short scenarios with explanations in English and Hinglish.',
+    'Git Interview Questions & Answers (2026) — Commands & Merge Scenarios',
+    'Prepare for Git interviews with real rebase, branch, reset and merge conflict scenarios. Practice step-by-step answers in English and Hinglish.',
   ],
   react: [
-    'React interview questions and answers with code examples',
-    'Predict React interview code output with an interactive state queue. Practise list keys and controlled inputs with answers in English and Hinglish.',
+    'React Interview Questions & Answers (2026) — Code Output & Hooks',
+    'Master React interview code output questions on state batching, hooks, keys and controlled inputs. Practise with interactive examples in English & Hinglish.',
   ],
   javascript: [
-    'JavaScript interview questions with output and answers',
-    'Predict output for promises, closures and array methods. Compare your reasoning with English and Hinglish explanations and try the event loop visualizer.',
+    'JavaScript Interview Questions & Output (2026) — Closures & Promises',
+    'Solve real JavaScript output questions on promises, closures, hoisting and event loop. Compare your answers with English and Hinglish explanations.',
+  ],
+  express: [
+    'Express.js Interview Questions & Answers (2026) — Middleware & Routing',
+    'Practise Express.js interview questions on middleware order, error handling, async routes and REST API design with clear checklists and follow-ups.',
   ],
 }
 
 export const introMeta = [
-  'Self-introduction for a job interview with sample answers',
-  'Build a 30-second self-introduction from your own project or college experience. Try English and Hinglish examples, then rehearse a longer answer.',
+  'How to Introduce Yourself in an Interview (2026) — Sample Answers',
+  'Build a confident 30–60 second self-introduction for freshers and developers. Compare real English and Hinglish sample answers and rehearse live.',
 ]
 
 export const employers = { tcs: 'TCS', infosys: 'Infosys', amazon: 'Amazon', accenture: 'Accenture' }
