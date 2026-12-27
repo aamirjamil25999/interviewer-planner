@@ -611,8 +611,8 @@ for (const [path, [title, description]] of Object.entries(pages)) {
     (path === '/' && google
       ? '<meta name="google-site-verification" content="' + google + '">'
       : '') +
-    (path === '/' && client
-      ? '<meta name="google-adsense-account" content="' + client + '">'
+    (!preview && indexable(path) && client
+      ? '<meta name="google-adsense-account" content="' + client + '"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + client + '" crossorigin="anonymous"></script>'
       : '') +
     structuredData(path, title) +
     '<meta property="og:site_name" content="' +
