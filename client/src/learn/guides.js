@@ -481,12 +481,12 @@ export const information = {
       ],
       [
         'Advertising and Google AdSense',
-        'Ads are off. We publish a Google AdSense site verification tag and an ads.txt file on our main domain. These identify the publisher. This version does not load advertising scripts or set advertising cookies. Allowing activity counts does not give permission for advertising.',
+        'We use Google AdSense on public study and guide pages to support free interview practice, and we publish an ads.txt file on our main domain to identify authorised sellers. Third-party vendors, including Google, use cookies to serve ads based on a visitor\'s prior visits to this website or other websites.',
         [['How Google uses information on partner sites', 'https://policies.google.com/technologies/partner-sites?hl=en']],
       ],
       [
         'Personalised ad settings',
-        'If we introduce advertising, Google and other vendors may use cookies to select ads based on visits to this and other websites. We will identify the providers and give you the applicable consent choices before enabling ads. You can manage personalised Google ads in My Ad Center. The settings link opens Google only when you follow it.',
+        'Google and other third-party vendors may use cookies to serve ads based on visits to this and other websites. Where required by law, we present consent choices for personalised advertising. You can manage personalised Google ads in My Ad Center. The settings link opens Google only when you follow it.',
         [['Manage personalised Google ads', 'https://myadcenter.google.com/']],
       ],
       [
