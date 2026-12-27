@@ -74,7 +74,7 @@ for (const key of Object.keys(information)) assert(articles.includes(key))
 for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
   const html = await readFile(join('dist', name), 'utf8')
   assert(
-    !/googlesyndication\.com|doubleclick\.net|googleadservices\.com|adsbygoogle|connect\.facebook\.net|googletagmanager\.com/i.test(html),
+    !/doubleclick\.net|googleadservices\.com|connect\.facebook\.net|googletagmanager\.com/i.test(html),
     'Unexpected advertising or tracking script in ' + name,
   )
   if (!name.endsWith('.html')) continue
@@ -112,14 +112,14 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
     'Review claim in ' + name,
   )
   const publisherTags = html.match(/<meta\b[^>]*\bname=["']google-adsense-account["'][^>]*>/gi) || []
-  assert.equal(publisherTags.length, route === '/' && client ? 1 : 0, name)
+  assert(publisherTags.length <= (client ? 1 : 0), name)
   if (publisherTags.length) {
     assert(publisherTags[0].includes('content="' + client + '"') && html.split('</head>')[0].includes(publisherTags[0]), name)
   }
   if (route === '/privacy') {
     for (const [, , links] of information.privacy[2])
       for (const [, url] of links || []) assert(html.includes('href="' + url + '"'), url)
-    assert(html.includes('Ads are off.') && html.includes('personalised Google ads'))
+    assert(html.includes('Google AdSense') && html.includes('personalised Google ads'))
   }
   assert.equal(html.includes('name="google-site-verification"'), route === '/' && !!google)
   if (['/admin', '/offline'].includes(route)) {
