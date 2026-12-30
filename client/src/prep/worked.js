@@ -4,7 +4,7 @@ export const worked = {
   'js-closure':
     'My makeCounter function creates a private count and returns a function that increments it. The returned function keeps access to that outer variable after makeCounter finishes. Two calls on the cart counter give 1 and 2. A new counter for the wishlist still starts at 1.',
   'js-hoisting':
-    'I queue three callbacks in a for loop. With var i, all three read the same function-scoped binding after the loop and print 3. With let i, each iteration gets its own binding and prints 0, 1 or 2. Both let and const have block scope and a temporal dead zone before initialization.',
+    'Inside a function, reading i just before var i = 0 gives undefined. Hoisting creates the function-scoped binding before the assignment runs. With let or const, the same early read throws a ReferenceError because the block-scoped binding is in its temporal dead zone. Now imagine a loop from 0 through 2 queuing one timer per step. With var i all three callbacks see 3 after the loop. With let i each iteration captures its own value, so the callbacks see 0, 1 and 2.',
   'js-event-loop':
     'I log A, schedule a zero-delay timer for B, queue a resolved promise callback for C and end the handler with D. The order is A, D, C, B. The call stack clears before the promise microtask runs. A long loop before D blocks the main thread and delays both callbacks.',
   'js-this':
@@ -14,11 +14,11 @@ export const worked = {
   'react-state':
     'I start liked with useState(false). Each tap calls setLiked(previous => !previous), so React queues a render with the new state and the heart changes. Assigning a normal variable cannot schedule that render. If likes live in an object, I copy it and replace the changed field.',
   'react-effect':
-    'I put the product request in useEffect with [filterId] as the dependency list. The effect runs after the initial commit and when the ID changes. Including the newly fetched list can cause a loop. My cleanup aborts the previous request so a late result cannot replace a newer list.',
+    'My product request reads filterId, so I use [filterId] as the dependency array for useEffect. It runs after the first commit and again when the filter changes. Depending on the list that I replace with each response would start another fetch after every update and create a loop. If I switch from shoes to bags, cleanup cancels the shoes request and marks its result stale. I check that flag before updating state so a late response cannot replace the bags.',
   'react-keys':
     'I type a note into the second product card, then sort by price. If the key is the array index, React can keep the note in position two when another product moves there. A stable product ID gives each card its own identity among siblings, so its state follows the product.',
   'react-context':
-    'For a cart badge and a nearby item list I lift the count to their common parent. When checkout and the header are several levels apart, passing props through unrelated layouts becomes prop drilling. I use a cart context provider there and keep a search box’s draft local.',
+    'For a cart badge and a nearby list I lift the cart items to their common parent and derive the count from those items. Passing props through unrelated layouts just to reach checkout is prop drilling. A cart context provider lets the header and checkout share one small state without adding a store. When that value changes, its consumers render again. I keep a search draft local so typing does not also update the cart context.',
   'react-memo':
     'Typing in the parent can render its table child again. I measure the cost first. React.memo can skip work when props stay equal. I use useMemo for an expensive sorted list and useCallback for a handler passed to the memoized child. If the filter really changes the rows, the table still needs to update.',
   'react-fetch':
@@ -74,9 +74,9 @@ export const worked = {
   'git-branch':
     'I create a search branch from main while my teammate works on payments. A pull request shows reviewers the search changes and test results separately. If search needs another day, the payment fix can still merge. I update my branch and rerun integration tests before merging it.',
   'git-conflict':
-    'Both branches changed the same line of the total calculation. In a normal merge the conflict markers show my current version and the incoming one. I confirm the expected discount and tax order, combine the rules, remove the markers, test a receipt, stage the file and finish the merge commit.',
+    'Both branches changed the same line in pricing.js. In a normal two-way conflict display, the block labelled HEAD contains my current version. The separator divides it from the incoming change. I check whether tax applies before or after the discount, combine the rules, remove the markers and test a receipt. I run git add pricing.js, check git status for unresolved files and finish the merge with git commit.',
   'git-rebase':
-    'A merge can join my search work with a teammate’s payment fix while keeping both histories. A rebase replays my commits on the updated main branch, giving the replayed commits new IDs. I use that on a private branch and avoid rewriting shared work that others already depend on.',
+    'If my branch is simply behind main, a fast-forward moves it ahead without a new commit. If I have added search and my teammate has added payments on main, merging main into my branch can join both histories with a merge commit. A rebase instead replays my search commits on the updated main, giving those commits new IDs. I avoid rebasing shared work because teammates may have based new changes on the original IDs.',
   'oop-encap':
     'The wallet keeps its balance private. A debit method rejects nonpositive amounts and any amount above the available balance. With 50 available, a debit of 60 fails and leaves 50. I can change the internal representation to integer paise without making callers enforce the rule.',
   'oop-poly':

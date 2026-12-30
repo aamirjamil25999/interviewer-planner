@@ -14,6 +14,10 @@
 .launch *::after {
   box-sizing: border-box;
 }
+/* Keep related links below the fold during the initial session or board request. */
+.launch .la-wait {
+  min-height: max(14rem, 62svh);
+}
 .launch :where(section, div, article, form, label) {
   min-width: 0;
 }

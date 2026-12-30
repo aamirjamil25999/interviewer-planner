@@ -60,7 +60,7 @@ export const additionalProblems = [
   [
     'Hashing',
     'First repeated number',
-    'Return the zero-based index where a number is encountered for the second time first, or -1.',
+    'Scan left to right and return the first zero-based index whose value has already appeared. Return -1 if all values are distinct.',
     [
       [[4, 7, 7, 4], 2],
       [[1, 2, 3], -1],
@@ -132,7 +132,7 @@ export const additionalProblems = [
   [
     'Dynamic programming',
     'No adjacent rewards',
-    'Choose non-adjacent rewards with the greatest sum. You may skip all rewards.',
+    'Return the largest total you can earn without taking rewards at adjacent positions. You may skip all rewards for a total of 0.',
     [
       [[2, 7, 9, 3, 1], 12],
       [[5, 1, 1, 5], 10],
@@ -179,8 +179,8 @@ export const additionalProblems = [
       [[2], 0],
       [[0, 3, 4, 8], 3],
     ],
-    'Compare the middle element with its right neighbour.',
-    'let l=0,r=input.length-1\nwhile(l<r){let m=(l+r)>>1;if(input[m]<input[m+1])l=m+1;else r=m}\nreturn r',
+    'Compare the middle value with its right neighbour. On a rising slope the peak is farther right. On a falling slope the middle index could itself be the peak.',
+    'let left = 0, right = input.length - 1\nwhile (left < right) {\n  const mid = Math.floor((left + right) / 2)\n  if (input[mid] < input[mid + 1]) left = mid + 1\n  else right = mid\n}\nreturn right',
     'O(log n) time and O(1) space',
   ],
   [

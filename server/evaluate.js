@@ -47,10 +47,10 @@ function cueScore(text) {
 export function starCheck(answer) {
   const text = ` ${fold(answer)} `
   return {
-    situation: /(when|while|during|project|team|release|bug)/.test(text),
-    task: /(had to|needed|goal|responsible|asked|my job)/.test(text),
+    situation: /\b(when|while|during|project|team|release|bug)\b/.test(text),
+    task: /\b(had to|needed|goal|responsible|asked|my job)\b/.test(text),
     action: /\bi\b/.test(text),
-    result: /(result|reduced|increased|saved|shipped|fixed|so that|percent|%)/.test(text) || /\d/.test(answer),
+    result: /\b(result|reduced|increased|saved|shipped|fixed|resolved|improved|dropped|fell|grew|cut|delivered|outcome|so that)\b/.test(text),
     hasNumber: /\d/.test(String(answer || '')),
   }
 }
@@ -94,16 +94,19 @@ export function evaluateAnswer(question, answer, level, context = {}) {
       score: words.length === 0 ? 0 : 1,
       band: 'Weak',
       strengths: [],
-      gaps: question.concepts.slice(0, 3).map(toGap),
+      gaps: context.round === 'behavioral' ? [] : question.concepts.slice(0, 3).map(toGap),
       note: coding
         ? 'The code is too short. Write the function, including what it returns.'
-        : 'The answer is too short. Give a definition, then an example, then one real use.',
+        : context.round === 'behavioral'
+          ? 'Tell a longer story about the task, your action and the outcome.'
+          : 'The answer is too short. Give a definition, then an example, then one real use.',
       nextStep: question.stretch,
       star: context.round === 'behavioral' ? starCheck(raw) : null,
       modelAnswer: buildModelAnswer(question, context.cvText),
     }
   }
 
+  const star = context.round === 'behavioral' ? starCheck(raw) : null
   const strengths = []
   const gaps = []
   let earned = 0
@@ -112,7 +115,11 @@ export function evaluateAnswer(question, answer, level, context = {}) {
   for (const concept of question.concepts) {
     const weight = concept.weight || 1
     total += weight
-    const matched = concept.aliases.some((alias) => hasAlias(text, alias))
+    const part = concept.label.toLowerCase()
+    // The built-in STAR concepts and the STAR checklist must agree on what was covered.
+    const matched = star && ['situation', 'task', 'action', 'result'].includes(part)
+      ? star[part]
+      : concept.aliases.some((alias) => hasAlias(text, alias))
     if (matched) {
       earned += weight
       strengths.push(concept.label)
@@ -137,35 +144,29 @@ export function evaluateAnswer(question, answer, level, context = {}) {
   }
 
   let score = Math.max(0, Math.min(10, Math.round(score10)))
-  const star = context.round === 'behavioral' ? starCheck(raw) : null
   if (star && !star.result) {
     score = Math.min(score, 6)
-    gaps.push({
-      topic: 'Result',
-      fix: 'End with what changed, and add a number if you have one.',
-    })
-  } else if (star && !star.hasNumber) {
-    gaps.push({
-      topic: 'A number',
-      fix: 'Add one measurable outcome, such as time saved, fewer bugs, or a percent.',
-    })
   }
 
   let note
   const matched = strengths.length
   const expected = question.concepts.length
-  if (coverage === 0) {
+  if (expected === 0) {
+    note = 'No expected points were supplied for this question.'
+  } else if (matched === expected) {
+    note = fullMatchNote(matched, score, coding, Boolean(star))
+  } else if (coverage === 0) {
     note = `Matched 0 of ${expected} expected points. Say the missing points below in your own words.`
   } else if (score >= 8) {
     note = `Matched ${matched} of ${expected} expected points. Next time, add one edge case or tradeoff.`
   } else if (score >= 6) {
-    note = `Matched ${matched} of ${expected} expected points. Add an example for each gap and this answer is interview-ready.`
+    note = `Matched ${matched} of ${expected} expected points. Use a brief example to explain each remaining point.`
   } else {
     note = `Matched ${matched} of ${expected} expected points. The idea is thin. Give one sentence for each missing point.`
   }
   if (star) {
     const missing = ['situation', 'task', 'action', 'result'].filter((part) => !star[part])
-    if (missing.length) note = `${note} STAR is missing ${missing.join(', ')}.`
+    if (missing.length) note = `${note} For a clearer STAR story, describe your ${missing.join(', ')}.`
   }
 
   return {
@@ -174,9 +175,32 @@ export function evaluateAnswer(question, answer, level, context = {}) {
     strengths,
     gaps,
     note,
-    nextStep: question.stretch,
+    nextStep: star?.result ? 'Explain how you knew your action helped.' : question.stretch,
     star,
     modelAnswer: buildModelAnswer(question, context.cvText),
+  }
+}
+
+function fullMatchNote(count, score, coding, behavioral) {
+  const intro = `Matched ${count} of ${count} expected ${count === 1 ? 'point' : 'points'}.`
+  if (coding) return `${intro} Check your code on an edge case to verify what it returns.`
+  if (behavioral) return `${intro} Practise telling the story in the order it happened.`
+  return score >= 8
+    ? `${intro} Try explaining one tradeoff or edge case.`
+    : `${intro} The score also reflects how fully you explain the answer. Expand on one point with a concrete example and explain why it matters.`
+}
+
+// Keep stored reports intact. Replace only the two contradictory notes generated by older versions.
+export function displayFeedback(question, round) {
+  const feedback = question.feedback
+  const old = feedback?.note?.match(
+    /^Matched ([1-9]\d*) of \1 expected points\. (?:The idea is thin\. Give one sentence for each missing point\.|Add an example for each gap and this answer is interview-ready\.)(.*)$/,
+  )
+  if (!old) return feedback
+  const coding = round === 'coding' && !question.isFollowUp
+  return {
+    ...feedback,
+    note: fullMatchNote(Number(old[1]), question.score, coding, round === 'behavioral') + old[2],
   }
 }
 
@@ -196,10 +220,10 @@ export function bandFor(score) {
 
 export function summarize(overall) {
   if (overall >= 80) {
-    return 'Strong round. Your answers already include examples. Add one tradeoff or production bug to each answer.'
+    return 'Strong round. Practise explaining one tradeoff or edge case.'
   }
   if (overall >= 60) {
-    return 'Solid round. The foundation is there. Cover the gaps below with one example each and the score moves past 75.'
+    return 'Solid round. Revisit your lowest-scoring answer and explain one example in more detail.'
   }
   if (overall >= 40) {
     return 'Some ideas are right, but the answers are incomplete. For every question, say what it means, give an example, and say when you would use it.'

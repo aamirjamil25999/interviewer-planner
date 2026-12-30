@@ -1011,7 +1011,7 @@ export default function Academy({ path, legacy, mergeLegacy }) {
   let body
   if (page === 'studio')
     body = (
-      <Suspense fallback={<p role="status">Opening visualizer…</p>}>
+      <Suspense fallback={<p className="ip-route-loading" role="status">Opening visualizer…</p>}>
         <Visualizer mode={track} />
       </Suspense>
     )
@@ -1024,7 +1024,7 @@ export default function Academy({ path, legacy, mergeLegacy }) {
   else if ((page === 'challenge' || page === 'study') && c) {
     const Chapter = lessonsByTrack[track]
     body = (
-      <Suspense fallback={<p role="status">Opening {c.title}…</p>}>
+      <Suspense fallback={<p className="ip-route-loading" role="status">Opening {c.title}…</p>}>
         <Chapter {...props} page={page} slug={slug} target={page === 'challenge' ? n : props.target} />
       </Suspense>
     )

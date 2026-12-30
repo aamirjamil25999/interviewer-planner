@@ -38,7 +38,7 @@ export const tasks = [
   ],
   [
     'Best running total',
-    'Return the largest sum of a contiguous subarray. Return zero for an empty array only.',
+    'For a non-empty array, find the largest sum of any non-empty contiguous subarray. For an empty array, return 0.',
     [
       [[1, -5, 3, 2], 5],
       [[3, 4], 7],
@@ -46,7 +46,7 @@ export const tasks = [
       [[-7, -1], -1],
       [[0, -3, 5], 5],
     ],
-    'Track the best total ending at each position and the largest so far.',
+    'At each position, choose between starting a new range and extending the previous one. In [-3, 0, -2], the single 0 wins. In [-3, -2], the best sum is -2.',
     'if (!input.length) return 0\nlet sum = 0, best = -Infinity\nfor (const x of input) { sum = Math.max(x, sum + x); best = Math.max(best, sum) }\nreturn best',
     'O(n) time and O(1) extra space',
   ],

@@ -112,7 +112,14 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
     'Review claim in ' + name,
   )
   const publisherTags = html.match(/<meta\b[^>]*\bname=["']google-adsense-account["'][^>]*>/gi) || []
-  assert(publisherTags.length <= (client ? 1 : 0), name)
+  const verify = !!client && !preview && indexable(route) && route !== '/offline'
+  assert.equal(publisherTags.length, Number(verify), 'AdSense publisher tag on ' + name)
+  const loaders = html.match(/<script\b[^>]*googlesyndication\.com[^>]*>/gi) || []
+  assert.equal(loaders.length, Number(verify), 'AdSense loader count on ' + name)
+  if (verify) {
+    const src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + client
+    assert(loaders[0].includes('src="' + src + '"') && html.split('</head>')[0].includes(loaders[0]), name)
+  }
   if (publisherTags.length) {
     assert(publisherTags[0].includes('content="' + client + '"') && html.split('</head>')[0].includes(publisherTags[0]), name)
   }
@@ -221,5 +228,5 @@ for (const name of files.filter((f) => /\.(html|js)$/.test(f))) {
 }
 assert.equal(routes.size, 0)
 console.log(
-  'Checked static pages, sitemap, unique guide sections and ad-free build. This does not represent approval by an ad network.',
+  'Checked static pages, sitemap, unique guide sections and AdSense tag placement. This does not represent approval by an ad network.',
 )

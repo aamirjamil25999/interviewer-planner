@@ -87,7 +87,7 @@ export default function Campus({ slug }) {
         </button>
       </div>
       {message && <p role="alert">{message} Use Refresh to check the latest status.</p>}
-      {!data && !message && <p role="status">Checking your session…</p>}
+      {!data && !message && <p className="la-wait" role="status">Checking your session…</p>}
       {data?.temporary && (
         <small>Preview session. Shared activity resets when the test server restarts.</small>
       )}

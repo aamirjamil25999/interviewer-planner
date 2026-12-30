@@ -28,6 +28,10 @@ export const prompts = {
     '/support-handoff-interview',
     'A caller says their receipt is missing. Begin with a short acknowledgement, then ask whether the payment shows as completed or pending. These answers lead to different next steps. Record your reply and listen for any promise you could not personally keep.',
   ],
+  'cover-letter-generator': [
+    '/why-this-role-answer',
+    'A job advert asks you to test mobile forms. Replace “I am a detail-oriented fresher” with a check someone could repeat. For example, “I entered 4 May on three phones. One confirmation screen showed 5 April, so I attached both dates to the bug report.” Before sending your letter, replace the sample with a test you actually ran. If someone else fixed the issue, explain how you checked their fix.',
+  ],
   'dsa-sheet': [
     '/sliding-window-interview',
     'Pick a solved array problem. Hide your code and write down what remains true after every iteration. For a running maximum, it should be the largest value seen so far. Try an all-negative array to see why an initial maximum of zero can break the method.',

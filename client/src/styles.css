@@ -335,6 +335,13 @@ textarea.code { min-height: 220px; tab-size: 2; }
 .context { margin-top: 0; }
 .prompt { padding: 28px 26px; }
 .prompt-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.live .prompt-head > h1 { min-width: 0; }
+.live .prompt-head > .btn { flex: none; white-space: nowrap; min-width: 7.5em; }
+.live :is(.context, .live-meta, .review) { overflow-wrap: anywhere; }
+.live .live-meta { flex-wrap: wrap; }
+.live .review-score { font-size: 1rem; font-weight: 400; }
+.live :is(.prompt-head h1, .review-score) { scroll-margin-top: 1rem; }
+.live :is(.prompt-head h1, .review-score):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .prompt h1 { font-size: clamp(26px, 3vw, 36px); margin: 0; }
 .hint { margin: 14px 0 0; color: var(--muted); }
 .continue-card {
@@ -495,4 +502,4 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .prepnav details div{max-height:70vh;overflow:auto}
 
 /* Reserve space while lazy routes load so the footer stays below the fold. */
-.app > main[role="status"], .app > main.prep {min-height:85svh}
+.app > main.prep {min-height:85svh}

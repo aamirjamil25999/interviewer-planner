@@ -2,14 +2,15 @@
 // page and its static dependencies, never the other UI or the code runners.
 export function entryView(manifest, path) {
   const library = path === '/learn' || path.startsWith('/learn/')
-  if (path !== '/' && !library) return { links: '', opening: '' }
   const entry = manifest['index.html'].dynamicImports
     .map((key) => manifest[key])
     .find((chunk) => chunk.name === (library ? 'app' : 'portal'))
   const font = manifest['src/appearance/manrope-latin-wght-normal.woff2'].file
   // The map is a CSS background. Start just the viewport-appropriate image
   // with the homepage HTML instead of waiting for React to insert the scene.
-  const images = library ? [] : [
+  // Load the route's styles before painting the static text. Other routes
+  // keep that readable text on screen until React takes over.
+  const images = path !== '/' ? [] : [
     ['harbour-small', '(max-width: 760px)'],
     ['harbour', '(width > 760px)'],
   ]
@@ -25,6 +26,7 @@ export function entryView(manifest, path) {
     }),
   ].join('')
   const header = library ? 'topbar wrap' : 'topbar planner-header'
+  if (path !== '/' && !library) return { links, opening: '' }
   const opening = `<div id="route-opening" hidden>
     <div class="${library ? 'siteHeader' : ''}"><div class="${header}">
       <a href="/" class="brand" aria-label="InterviewPlanner home">

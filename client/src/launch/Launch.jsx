@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, useState } from 'react'
 import {
   ArrowUpRight,
   ArrowRight,
@@ -147,9 +147,7 @@ export default function Launch(props) {
             <h1>{page.title}</h1>
             <p>{page.intro}</p>
           </header>
-          <Suspense fallback={<p role="status">Loading practice…</p>}>
-            <Tool {...props} slug={slug} />
-          </Suspense>
+          <Tool {...props} slug={slug} />
           {section && (
             <aside className="la-related">
               <h2>Keep practising</h2>

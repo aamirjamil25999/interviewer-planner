@@ -427,7 +427,7 @@ function Saturday({ login }) {
           </button>
         </p>
       )}
-      {!state && !error && <p role="status">Loading the weekly board…</p>}
+      {!state && !error && <p className="la-wait" role="status">Loading the weekly board…</p>}
       {data && (
         <>
           {data.temporary && <p>Preview scores may reset.</p>}

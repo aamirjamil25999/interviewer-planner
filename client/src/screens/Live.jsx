@@ -22,6 +22,9 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
   const answerRef = useRef('')
   const committedRef = useRef('')
   const draftRef = useRef('')
+  const promptRef = useRef(null)
+  const reviewRef = useRef(null)
+  const releaseTab = useRef(false)
 
   const question = interview?.questions.find((item) => !item.answer)
   const answered = interview?.questions.filter((item) => item.answer).length || 0
@@ -43,9 +46,15 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
   }, [interviewId])
 
   useEffect(() => {
-    if (review) return
+    if (review) {
+      reviewRef.current?.focus()
+      return
+    }
+    promptRef.current?.focus()
+    releaseTab.current = false
     setAnswer('')
     setInterim('')
+    setError('')
     setSeconds(0)
     committedRef.current = ''
     draftRef.current = ''
@@ -65,7 +74,7 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
 
   function hearQuestion(prompt) {
     const synth = window.speechSynthesis
-    if (!synth || !prompt) {
+    if (!synth || !window.SpeechSynthesisUtterance || !prompt) {
       setError('This browser cannot read the question aloud. Read it on the page.')
       return
     }
@@ -89,6 +98,9 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
     setListening(false)
     const rec = recRef.current
     if (rec) {
+      recRef.current = null
+      rec.onresult = null
+      rec.onerror = null
       rec.onend = null
       try {
         rec.stop()
@@ -105,6 +117,8 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
       return
     }
     setError('')
+    window.speechSynthesis?.cancel()
+    setSpeaking(false)
     const rec = new Ctor()
     rec.lang = 'en-IN'
     rec.continuous = true
@@ -117,7 +131,7 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
         if (event.results[i].isFinal) finalText += `${piece} `
         else live += piece
       }
-      const combined = `${committedRef.current} ${finalText}`.replace(/\s+/g, ' ').trim()
+      const combined = `${committedRef.current} ${finalText}`.trim()
       draftRef.current = combined
       setAnswer(combined)
       setInterim(live)
@@ -137,17 +151,26 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
       }
     }
     recRef.current = rec
-    committedRef.current = answerRef.current
-    draftRef.current = answerRef.current
+    const draft = interim ? `${answerRef.current} ${interim}`.trim() : answerRef.current
+    committedRef.current = draft
+    draftRef.current = draft
+    setAnswer(draft)
+    setInterim('')
     listenRef.current = true
     setListening(true)
-    rec.start()
+    try {
+      rec.start()
+    } catch {
+      stopMic()
+      setError('Could not start the microphone. You can type your answer instead.')
+    }
   }
 
   async function submit(event) {
     event?.preventDefault()
-    if (!question) return
-    const spoken = `${answer} ${interim}`.replace(/\s+/g, ' ').trim()
+    if (!question || busy) return
+    // Keep code indentation, quoted spaces and line breaks (especially after // comments).
+    const spoken = interim ? `${answer} ${interim}`.trim() : answer.trim()
     if (spoken.length < 2) {
       setError('Say or type an answer before you submit.')
       return
@@ -193,7 +216,8 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
   if (!interview) {
     return (
       <main className="wrap">
-        <p>{error || 'Opening the interview…'}</p>
+        <p role={error ? 'alert' : 'status'}>{error || 'Opening the interview…'}</p>
+        {error && <button type="button" className="btn" onClick={onQuit}>Exit interview</button>}
       </main>
     )
   }
@@ -248,10 +272,10 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
       </p>
       <article className="prompt">
         <div className="prompt-head">
-          <h1>{shown.prompt}</h1>
+          <h1 ref={promptRef} tabIndex={-1}>{shown.prompt}</h1>
           {!review && (
-            <button className="btn" type="button" onClick={() => hearQuestion(shown.prompt)}>
-              {speaking ? 'Stop' : 'Hear this'}
+            <button className="btn" type="button" disabled={busy} onClick={() => hearQuestion(shown.prompt)}>
+              {speaking ? 'Stop audio' : 'Hear this'}
             </button>
           )}
         </div>
@@ -259,14 +283,14 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
       </article>
       {review?.feedback ? (
         <section className="review">
-          <p className="review-score">
+          <h2 className="review-score" ref={reviewRef} tabIndex={-1} aria-describedby="mock-feedback">
             <strong>{review.score}/10</strong>
             <span>{review.feedback.band || 'Score'}</span>
-          </p>
-          <p>{review.feedback.note}</p>
+          </h2>
+          <p id="mock-feedback">{review.feedback.note}</p>
           {!!review.feedback.gaps?.length && (
             <div>
-              <p className="answer-label">Missed</p>
+              <p className="answer-label">Points to review</p>
               <ul>
                 {review.feedback.gaps.map((gap) => (
                   <li key={gap.topic}>
@@ -289,15 +313,13 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
               {['situation', 'task', 'action', 'result']
                 .filter((part) => review.feedback.star[part])
                 .join(', ') || 'none yet'}
-              {review.feedback.star.hasNumber ? '' : '. Add a number to the result.'}
+              {review.feedback.star.hasNumber ? '' : '. Include a real measurement if you have one.'}
             </p>
           )}
           {review.feedback.modelAnswer && (
             <div>
               <p className="answer-label">
-                {interview.round === 'coding' && !review.isFollowUp
-                  ? 'A version that covers the points'
-                  : 'Next time, say it like this'}
+                {coding ? 'Approach to review' : 'How to structure your answer'}
               </p>
               <p className={interview.round === 'coding' && !review.isFollowUp ? 'answer code' : 'answer'}>
                 {review.feedback.modelAnswer}
@@ -333,26 +355,33 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
           <button
             className={listening ? 'mic live-mic' : 'mic'}
             type="button"
+            disabled={busy}
             onClick={() => (listening ? stopMic() : startMic())}
           >
             {listening ? 'Stop' : 'Speak'}
           </button>
-          <p>
+          <p id="mock-input-help" role="status">
             {listening
               ? 'Listening. Speak in English, then edit the text and submit.'
               : coding
-                ? 'Type your function. Selected JavaScript questions include local tests. Tab inserts two spaces.'
+                ? 'Selected JavaScript questions include local tests. Tab indents. Press Escape then Tab to leave the editor.'
                 : 'Chrome will ask for microphone permission. You can also type the answer.'}
           </p>
         </div>
         {coding && <a href="/coding-practice" target="_blank" rel="noreferrer">Open multi-language coding lab ↗</a>}
         <textarea
+          aria-label={coding ? 'Your code' : 'Your answer'}
+          aria-describedby="mock-input-help"
+          readOnly={busy}
           className={coding ? 'code' : undefined}
           rows={coding ? 12 : 8}
           spellCheck={coding ? false : undefined}
           value={interim ? `${answer} ${interim}`.trim() : answer}
           onKeyDown={(event) => {
-            if (!coding || event.key !== 'Tab') return
+            if (!coding || busy) return
+            const released = releaseTab.current
+            releaseTab.current = event.key === 'Escape'
+            if (event.key !== 'Tab' || released || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return
             event.preventDefault()
             const el = event.target
             const start = el.selectionStart
@@ -372,7 +401,7 @@ export default function Live({ initial, interviewId, onDone, onQuit }) {
           placeholder={coding ? 'Write the function here.' : 'The transcript appears here. You can also type.'}
         />
         {coding && <MockTests key={shown.id} prompt={shown.prompt} code={answer}/>}
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
         <div className="actions">
           <button className="btn primary" type="submit" disabled={busy}>
             {busy ? 'Scoring…' : 'Submit answer'}

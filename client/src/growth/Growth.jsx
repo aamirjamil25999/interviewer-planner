@@ -1,4 +1,4 @@
-import { useEffect, useState, lazy, Suspense } from 'react'
+import { useEffect, useState, lazy } from 'react'
 import {
   ArrowRight,
   Check,
@@ -190,9 +190,5 @@ export default function Growth(props) {
     if (props.slug === 'practice-plus') track('plus_view')
     if (props.slug === 'mock-comparison') track('comparison_view')
   }, [props.slug])
-  return (
-    <Suspense fallback={<p role="status">Opening practice…</p>}>
-      <Component {...props} />
-    </Suspense>
-  )
+  return <Component {...props} />
 }

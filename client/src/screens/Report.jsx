@@ -4,7 +4,7 @@ import { SKILL_LABELS } from '../meta'
 import Scorecard from '../prep/Scorecard'
 import {record} from '../prep/logic'
 import {findQuestion} from '../prep/catalog'
-import { rememberOpenInterview, rememberProgress } from '../setupStore'
+import { loadOpenInterview, rememberOpenInterview, rememberProgress } from '../setupStore'
 
 export default function Report({ interviewId, onHome, onRepeat }) {
   const [interview, setInterview] = useState(null)
@@ -18,7 +18,7 @@ export default function Report({ interviewId, onHome, onRepeat }) {
         setInterview(data)
         rememberProgress(data)
         if (data.status === 'completed') {
-          if (localStorage.getItem('interviewer-planner-open')===data.id) {
+          if (loadOpenInterview() === data.id) {
             const weakest=[...data.questions].sort((a,b)=>a.score-b.score)[0]
             for (const q of data.questions) {
               if(!q.isFollowUp && findQuestion(q.templateId))record(q.templateId,Math.round(q.score*10),q.skill)
@@ -143,15 +143,15 @@ export default function Report({ interviewId, onHome, onRepeat }) {
                       <p>
                         <strong>STAR: </strong>
                         {['situation', 'task', 'action', 'result'].filter((part) => question.feedback.star[part]).join(', ') || 'none yet'}
-                        {question.feedback.star.hasNumber ? '' : '. Add a number to the result.'}
+                        {question.feedback.star.hasNumber ? '' : '. Include a real measurement if you have one.'}
                       </p>
                     )}
                     {question.feedback.modelAnswer && (
                       <>
                         <p className="answer-label">
                           {interview.round === 'coding' && !question.isFollowUp
-                            ? 'A version that covers the points'
-                            : 'Next time, say it like this'}
+                            ? 'Approach to review'
+                            : 'How to structure your answer'}
                         </p>
                         <p className={interview.round === 'coding' && !question.isFollowUp ? 'answer code' : 'answer'}>
                           {question.feedback.modelAnswer}
