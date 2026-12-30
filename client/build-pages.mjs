@@ -19,7 +19,7 @@ import { planOptions, mockLabel, deadlineHint } from './src/prep/planOptions.js'
 import { createHash } from 'node:crypto'
 import { entryView } from './entry-view.mjs'
 import { brand, startingPoints } from './src/search.js'
-import { companyGuides, topicGuides } from './src/learn/paths.js'
+import { companyGuides, topicGuides, topicResources } from './src/learn/paths.js'
 import { drills } from './src/learn/drills.js'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -567,7 +567,9 @@ function content(path) {
   }
   if (type === 'interview-questions') {
     const related = id ? '<a href="/interview-questions">All topics</a>' : ''
-    const reading = (topicGuides[id] || []).map((key) => link('/' + key)).join('')
+    const reading = topicResources(id)
+      .map(([href, label]) => '<li><a href="' + esc(href) + '">' + esc(label) + '</a></li>')
+      .join('')
     const nav = topics.map((t) => link('/interview-questions/' + t.id)).join('')
     const items = id ? questions.filter((q) => q.skill === id) : questions.slice(0, batchSize)
     const ranges = questionRanges(items.length)
@@ -586,8 +588,9 @@ function content(path) {
           : '') +
       '<ul>' +
       nav +
-      reading +
-      '</ul>' + jump + '<ol>' +
+      '</ul>' +
+      (reading ? '<nav aria-label="Related guides and lessons"><ul>' + reading + '</ul></nav>' : '') +
+      jump + '<ol>' +
       items.map(answerNotes).join('') +
       '</ol>'
     )

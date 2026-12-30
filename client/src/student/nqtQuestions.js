@@ -85,7 +85,7 @@ export const sets = [
   ],
   [
     [
-      'Two independent jobs take 4 and 6 minutes on separate machines. Starting together, how often do both finish at the same time?',
+      'Two machines finish a job every 4 and 6 minutes respectively. They start together and immediately repeat each job. After how many minutes do they first finish together?',
       ['10 min', '12 min', '24 min'],
       1,
       'The first shared positive multiple of 4 and 6 is 12.',

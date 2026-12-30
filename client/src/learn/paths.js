@@ -108,3 +108,52 @@ export const readingLabels = {
   'react-interview-questions': 'React practice',
   'infosys-interview-questions': 'Infosys practice',
 }
+
+// Keep the question library independent of the full lesson and exercise bundles.
+const topicLessons = {
+  javascript: [
+    ['javascript/closures', 'Closures and state'],
+    ['javascript/promises', 'Promise order'],
+  ],
+  react: [
+    ['react/effects', 'Effect cleanup'],
+    ['react/lists', 'Lists and identity'],
+  ],
+  node: [
+    ['nodejs/event-loop', 'Event loop ordering'],
+    ['nodejs/streams', 'Streams and backpressure'],
+  ],
+  express: [['nodejs/http', 'HTTP response lifecycle']],
+  htmlcss: [
+    ['html-css/forms', 'Accessible forms'],
+    ['html-css/cascade', 'The CSS cascade'],
+  ],
+  sql: [
+    ['sql/left-joins', 'Keeping unmatched rows'],
+    ['sql/windows', 'Window functions'],
+  ],
+  python: [
+    ['python/lists', 'Lists and mutation'],
+    ['python/slicing', 'Slices and steps'],
+  ],
+  java: [
+    ['java/strings', 'Java string values'],
+    ['java/exceptions', 'Exceptions and cleanup'],
+  ],
+  dsa: [
+    ['dsa/binary-search', 'Binary search'],
+    ['dsa/stack', 'Bracket stack'],
+  ],
+  git: [['git/branches', 'Branches and merging']],
+  oops: [['java/polymorphism', 'Java polymorphism']],
+  qa: [['debugging/regression-tests', 'Prove a fix with regression tests']],
+}
+
+export function topicResources(topic) {
+  const guides = Object.hasOwn(topicGuides, topic) ? topicGuides[topic] : []
+  const lessons = Object.hasOwn(topicLessons, topic) ? topicLessons[topic] : []
+  return [
+    ...guides.map((slug) => ['/' + slug, readingLabels[slug]]),
+    ...lessons.map(([key, title]) => ['/learn/' + key, 'Lesson · ' + title]),
+  ]
+}

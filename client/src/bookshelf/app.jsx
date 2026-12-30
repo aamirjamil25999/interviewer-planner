@@ -36,6 +36,7 @@ import {
 } from './books.mjs'
 import { Library, Jacket } from './Bookshelf.jsx'
 import ThemePicker from '../ThemePicker'
+import SkipNavigation from '../appearance/SkipNavigation'
 import SiteFooter from '../appearance/SiteFooter'
 import './style.css'
 import './editor.css'
@@ -762,6 +763,7 @@ function App() {
   }, [catalog])
   return (
     <main>
+      <SkipNavigation />
       <Header
         path={path}
         openSearch={() => find(true)}
@@ -771,7 +773,7 @@ function App() {
         }}
       />
       {academy ? (
-        <Suspense fallback={<div className="wrap sub" role="status">Opening practice…</div>}>
+        <Suspense fallback={<div className="wrap sub ip-route-loading" role="status">Opening practice…</div>}>
           <Academy path={path} legacy={info} mergeLegacy={patch} />
           {page === '#/progress' && <Progress info={info} />}
         </Suspense>

@@ -13,6 +13,11 @@ export default function Workshop({ example, route }) {
     '/review-code': ['/learn/debugging/regression-tests', 'Write a regression test'],
     '/coding-practice': ['/learn/debugging/minimal-reproduction', 'Isolate a failing input'],
     '/javascript-event-loop': ['/learn/debugging/tracing-errors', 'Trace an error'],
+    '/python-visualizer': ['/learn/python/numbers', 'Practise division and remainders in Python'],
+    '/sql-visualizer': ['/learn/sql/left-joins', 'Keep unmatched rows with a LEFT JOIN'],
+    '/git-simulator': ['/learn/git/branches', 'Trace a branch merge in Git'],
+    '/dsa-sheet': ['/learn/dsa/sliding-window', 'Practise a sliding window'],
+    '/weekly-coding-contest': ['/learn/javascript/sets', 'Check for duplicates with a JavaScript Set'],
   }[route]
   return h('article', { className: 'ip-case', 'aria-labelledby': 'case-heading', id: 'worked-case', tabIndex: -1 },
     h('div', { className: 'ip-case-tag' }, 'Interview practice'),

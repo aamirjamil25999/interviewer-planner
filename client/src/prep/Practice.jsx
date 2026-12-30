@@ -1,9 +1,8 @@
-import { lazy, Suspense, useRef, useEffect, useState } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { batchSize, questionRanges } from './questionRanges.mjs'
 import { answerSources } from './answerSources.mjs'
-import { topicMeta } from '../roadmaps/meta.mjs'
 import { Mic, Video, Share2, Clock, Volume2, ChevronRight, Bookmark } from 'lucide-react'
-import { topicGuides, readingLabels } from '../learn/paths'
+import { topicResources } from '../learn/paths'
 import { topics, questions, hr, practice, findQuestion } from './catalog'
 import { track, check, daily, speechStats, record, read, save, stats } from './logic'
 
@@ -44,16 +43,20 @@ export function Share({ path, text = '', label = 'Challenge a friend', whatsapp 
     </>
   )
 }
-export function BookmarkButton({ id, initialSaved }) {
-  const [saved, set] = useState(() => initialSaved ?? read('saved').includes(id))
+export function BookmarkButton({ id, bookmarks, onBookmarksChange, describedBy }) {
+  const [localSaved, set] = useState(() => !bookmarks && read('saved').includes(id))
+  const saved = bookmarks ? bookmarks.has(id) : localSaved
   return (
     <button
       className="text-btn"
       aria-pressed={saved}
+      aria-describedby={describedBy}
       onClick={() => {
         const list = read('saved')
-        if (save('saved', saved ? list.filter((x) => x !== id) : [...new Set([...list, id])]))
-          set(!saved)
+        const updated = saved ? list.filter((x) => x !== id) : [...new Set([...list, id])]
+        if (!save('saved', updated)) return
+        if (onBookmarksChange) onBookmarksChange(new Set(updated))
+        else set(!saved)
       }}
     >
       <Bookmark size={16} fill={saved ? 'currentColor' : 'none'} />
@@ -66,7 +69,7 @@ function AnswerSource({ id }) {
   if (!source) return null
   return <p><a href={source[1]} target="_blank" rel="noreferrer">{source[0]} ↗</a></p>
 }
-export function QuestionList({ items, notes = false, numbered = false, bookmarks }) {
+export function QuestionList({ items, notes = false, numbered = false, bookmarks, onBookmarksChange }) {
   return (
     <div className="sheet lines">
       {items.map((q, i) => (
@@ -76,10 +79,15 @@ export function QuestionList({ items, notes = false, numbered = false, bookmarks
           className={notes ? 'question-with-notes' : undefined}
         >
           <a href={practice(q.id)}>
-            <strong>{numbered && (i + 1) + '. '}{q.topic}</strong>
+            <strong id={'topic-' + q.id}>{numbered && (i + 1) + '. '}{q.topic}</strong>
             <small>{q.prompt}</small>
           </a>
-          <BookmarkButton id={q.id} initialSaved={bookmarks?.has(q.id)} />
+          <BookmarkButton
+            id={q.id}
+            bookmarks={bookmarks}
+            onBookmarksChange={onBookmarksChange}
+            describedBy={'topic-' + q.id}
+          />
           {notes && (
             <details className="answer-notes">
               <summary>Answer notes for {q.topic}</summary>
@@ -105,16 +113,15 @@ export function QuestionList({ items, notes = false, numbered = false, bookmarks
     </div>
   )
 }
-const Scenario = lazy(() => import('../roadmaps/Scenario'))
-
 export function Library({ topic }) {
   const [term, set] = useState('')
   const [saved, show] = useState(false)
   const [limit, showMore] = useState(batchSize)
   const [status, setStatus] = useState('All')
   const [history] = useState(() => new Map(read('activity').map((item) => [item.id, item.score])))
-  const bookmarks = new Set(read('saved'))
+  const [bookmarks, setBookmarks] = useState(() => new Set(read('saved')))
   const pool = questions.filter((q) => !topic || q.skill === topic)
+  const resources = topicResources(topic)
   const tried = pool.filter((q) => history.has(q.id)).length
   const filtered = pool.filter(
     (q) =>
@@ -134,28 +141,41 @@ export function Library({ topic }) {
   const ranges = numbered ? questionRanges(pool.length) : []
   useEffect(() => {
     if (!topic || !/^#question-\d+$/.test(location.hash)) return
-    document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    // On a deep link the browser can first scroll the static article. Align
+    // the interactive question after the font and the new list have settled.
+    const hash = location.hash
+    const controller = new AbortController()
+    const cancel = () => controller.abort()
+    for (const event of ['pointerdown', 'wheel', 'keydown', 'touchstart']) {
+      window.addEventListener(event, cancel, { once: true, passive: true, signal: controller.signal })
+    }
+    async function alignQuestion() {
+      await new Promise(requestAnimationFrame)
+      await document.fonts?.ready
+      if (!controller.signal.aborted && location.hash === hash) {
+        document.getElementById(hash.slice(1))?.scrollIntoView()
+      }
+      cancel()
+    }
+    alignQuestion()
+    return cancel
   }, [topic])
   return (
     <>
-      {Object.hasOwn(topicMeta, topic) && (
-        <Suspense fallback={<p role="status">Opening the practice cases…</p>}>
-          <Scenario topic={topic} key={topic} />
-        </Suspense>
-      )}
-      <div className="bar">
+      <nav className="bar" aria-label="Question topics">
         {topic && <a href="/interview-questions">All topics</a>}
         <a href="/interview-planner">Interview planner</a>
         {topics.map((t) => (
           <a
             className={topic === t.id ? 'selected' : ''}
+            aria-current={topic === t.id ? 'page' : undefined}
             key={t.id}
             href={'/interview-questions/' + t.id}
           >
             {t.label}
           </a>
         ))}
-      </div>
+      </nav>
       <div className="row">
         <input
           type="search"
@@ -196,11 +216,11 @@ export function Library({ topic }) {
       )}
       {topic === 'sql' && <a href="/sql-lab">Run 100 SQL challenges with sample tables →</a>}
       {topic === 'python' && <a href="/coding-practice">Try Python in the coding playground →</a>}
-      {topicGuides[topic] && (
-        <nav className="row" aria-label="Related guides">
-          {topicGuides[topic].map((slug) => (
-            <a key={slug} href={'/' + slug}>
-              {readingLabels[slug]}
+      {resources.length > 0 && (
+        <nav className="row" aria-label="Related guides and lessons">
+          {resources.map(([href, label]) => (
+            <a key={href} href={href}>
+              {label}
             </a>
           ))}
         </nav>
@@ -218,6 +238,7 @@ export function Library({ topic }) {
             notes
             numbered={numbered}
             bookmarks={bookmarks}
+            onBookmarksChange={setBookmarks}
           />
           {!topic && limit < filtered.length && (
             <button className="btn" onClick={() => showMore((n) => n + batchSize)}>
@@ -363,8 +384,9 @@ export function Practice({ id, language = false }) {
           </a>
         ))}
         <p>
-          Repeat the questions with missing points in English. Compare your answer with the study
-          notes.
+          {round.every((item, i) => results[i] === item.concepts.length)
+            ? 'You covered all the cues. Try the next set or practise explaining your examples in English.'
+            : 'Retry the questions with missing cues in English and compare your answers with the study notes.'}
         </p>
         <div className="row">
           <button

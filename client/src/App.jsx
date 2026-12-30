@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { createInterview, currentUser, logout } from './api'
 import { loadSetup, rememberOpenInterview } from './setupStore'
 import { CodeXml } from 'lucide-react'
+import SkipNavigation from './appearance/SkipNavigation'
 import SiteFooter from './appearance/SiteFooter'
 import ThemePicker from './ThemePicker'
 const hasPracticeNote = import.meta.env.DEV || document.getElementById('root')?.hasAttribute('data-practice-note')
@@ -35,6 +36,15 @@ const Setup = lazy(() => import('./screens/Setup'))
 
 const STORAGE_KEY = 'interviewer-planner-session'
 const ADMIN_PATH = '/admin'
+
+function rememberScreen(value) {
+  try {
+    if (value) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+    else sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Storage is optional. Keep the interview available in React state.
+  }
+}
 
 function isAdminPath() {
   return window.location.pathname === ADMIN_PATH
@@ -81,16 +91,18 @@ export default function App() {
       screen === 'auth' ||
       screen === 'admin'
     ) {
-      sessionStorage.removeItem(STORAGE_KEY)
+      rememberScreen()
       return
     }
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ screen, interviewId }))
+    rememberScreen({ screen, interviewId })
   }, [screen, interviewId])
 
   useEffect(() => {
     function onPop() {
       if (publicRoute) {
-        if (launchSlug(route) && location.pathname.replace(/\/+$/, '') === route) return
+        // Native chapter links and browser history must not discard practice state.
+        const samePath = location.pathname.replace(/\/+$/, '') === route
+        if (samePath && (launchSlug(route) || route.startsWith('/interview-questions/'))) return
         window.location.reload()
         return
       }
@@ -103,7 +115,7 @@ export default function App() {
 
   function goHome() {
     if (publicRoute || isAdminPath() || location.search || location.hash) {
-      sessionStorage.removeItem(STORAGE_KEY)
+      rememberScreen()
       window.location.assign('/')
       return
     }
@@ -142,8 +154,10 @@ export default function App() {
       window.alert('Could not log out. Check your connection and retry.')
       return
     }
-    sessionStorage.removeItem('interviewer-planner-setup')
-    sessionStorage.removeItem('preview-guest')
+    try {
+      sessionStorage.removeItem('interviewer-planner-setup')
+      sessionStorage.removeItem('preview-guest')
+    } catch {}
     rememberOpenInterview('')
     setStarted(null)
     setUser(null)
@@ -201,6 +215,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <SkipNavigation />
       <header className="topbar planner-header">
         <button className="brand" aria-label="InterviewPlanner home" onClick={goHome} type="button">
           <span className="brand-mark">
@@ -243,7 +258,7 @@ export default function App() {
       )}
       <Suspense
         fallback={
-          <main className="wrap" role="status">
+          <main className="wrap ip-route-loading" role="status">
             Opening…
           </main>
         }

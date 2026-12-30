@@ -610,7 +610,7 @@ function Dashboard({ testing }) {
       say('This browser could not save your practice. Download the score card before leaving.')
     }
   }
-  if (!profile || (check && !round)) return <p role="status">Checking your practice record…</p>
+  if (!profile || (check && !round)) return <p className="la-wait" role="status">Checking your practice record…</p>
   const guest = !profile.signedIn
   return (
     <div className="pp-wrap" style={check ? { display: 'none' } : undefined}>

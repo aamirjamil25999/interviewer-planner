@@ -17,16 +17,18 @@ export function loadSetup() {
 }
 
 export function saveSetup(setup) {
-  sessionStorage.setItem(KEY, JSON.stringify(setup))
+  try { sessionStorage.setItem(KEY, JSON.stringify(setup)) } catch {}
 }
 
 export function loadOpenInterview() {
-  return localStorage.getItem(OPEN_KEY) || ''
+  try { return localStorage.getItem(OPEN_KEY) || '' } catch { return '' }
 }
 
 export function rememberOpenInterview(id) {
-  if (!id) localStorage.removeItem(OPEN_KEY)
-  else localStorage.setItem(OPEN_KEY, id)
+  try {
+    if (!id) localStorage.removeItem(OPEN_KEY)
+    else localStorage.setItem(OPEN_KEY, id)
+  } catch {}
 }
 
 export function loadProgress() {
@@ -54,7 +56,7 @@ export function rememberProgress(interview) {
     score: Math.round(interview.overallScore || 0),
     skills: bySkill,
   })
-  localStorage.setItem(PROGRESS_KEY, JSON.stringify(sessions.slice(-8)))
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(sessions.slice(-8))) } catch {}
 }
 
 export function guestTrend() {

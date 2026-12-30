@@ -1,3 +1,5 @@
+import { displayFeedback } from './evaluate.js'
+
 export function averageScore(questions) {
   const scores = questions.map((question) => question.score || 0)
   const mean = scores.reduce((sum, score) => sum + score, 0) / scores.length
@@ -45,7 +47,7 @@ export function publicInterview(interview) {
       refs: question.refs,
       answer: question.answer,
       score: question.score,
-      feedback: question.feedback,
+      feedback: displayFeedback(question, interview.round),
     })),
   }
 }

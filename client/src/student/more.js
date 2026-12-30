@@ -25,14 +25,14 @@ export const problems = [
   [
     'Arrays',
     'Zero sum pair',
-    'Can two different indices sum to zero?',
+    'Return true if the values at two distinct indices add up to zero. Otherwise return false.',
     [
       [[2, 4, -2], true],
       [[0], false],
       [[0, 0], true],
       [[], false],
     ],
-    'Look up the complement before inserting.',
+    'Look for the opposite value before saving the current one. A single 0 cannot pair with itself, but two zeros can form a pair.',
     'const s=new Set()\nfor(const v of input){if(s.has(-v))return true;s.add(v)}\nreturn false',
     'O(n) expected time and space',
   ],
@@ -53,21 +53,21 @@ export const problems = [
   [
     'Searching',
     'First nonnegative',
-    'Find the first index with value ≥ 0 in a sorted array, or -1.',
+    'In an array sorted from smallest to largest, return the first zero-based index whose value is at least 0. Return -1 if all values are negative or the array is empty.',
     [
       [[-3, 0, 0], 1],
       [[-3, -2], -1],
       [[], -1],
       [[1, 2], 0],
     ],
-    'Keep the high end exclusive.',
-    'let l=0,r=input.length\nwhile(l<r){let m=(l+r)>>1;if(input[m]<0)l=m+1;else r=m}\nreturn l===input.length?-1:l',
+    'Keep the upper bound exclusive. If the middle value is zero, search to its left for an earlier zero while keeping this index as a possible answer.',
+    'let left = 0, right = input.length\nwhile (left < right) {\n  const mid = Math.floor((left + right) / 2)\n  if (input[mid] < 0) left = mid + 1\n  else right = mid\n}\nreturn left === input.length ? -1 : left',
     'O(log n) time, O(1) space',
   ],
   [
     'Stack',
     'Balanced parentheses',
-    'Check a string containing only ( and ).',
+    'Return true if every closing parenthesis matches an earlier opening parenthesis and no opening parentheses remain unmatched. The input contains only ( and ). An empty string is balanced.',
     [
       ['(())', true],
       [')(', false],

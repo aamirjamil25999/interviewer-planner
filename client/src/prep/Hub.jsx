@@ -1,4 +1,6 @@
 import { companyPath } from '../roadmaps/meta.mjs'
+import { drills } from '../roadmaps/challenges.mjs'
+import Scenario from '../roadmaps/Scenario'
 import Example from '../learn/Example'
 import { ArrowUpRight } from 'lucide-react'
 import { route } from './Nav'
@@ -21,7 +23,14 @@ export function Hub(props) {
       </main>
     )
   const screens = {
-    'interview-questions': <Library topic={id} />,
+    // Keep the scenario in the same lazy route as the list. Loading it later
+    // moves the search controls and can push a linked question off screen.
+    'interview-questions': (
+      <>
+        {Object.hasOwn(drills, id) && <Scenario topic={id} key={id} />}
+        <Library topic={id} />
+      </>
+    ),
     practice: <Practice id={id} />,
     'daily-challenge': <Practice />,
     'hindi-mock-interview': <Practice language />,
