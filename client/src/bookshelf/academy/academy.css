@@ -683,3 +683,9 @@
     }
   }
 }
+.ac-answers ol {
+  padding-left: 20px;
+}
+.ac-answers li {
+  margin-bottom: 14px;
+}
