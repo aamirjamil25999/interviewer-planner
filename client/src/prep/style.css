@@ -599,3 +599,6 @@
 }
 .app .prep :is(.row,.bar) > a:not(.btn):hover, .app .prep a.backlink:hover {color:var(--ink)}
 .app .prep .intro .row > a:not(.btn):hover {color:var(--hp-gold)}
+.prep .tool-guide h2 {
+  margin-top: 18px;
+}

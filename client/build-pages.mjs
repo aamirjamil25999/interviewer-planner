@@ -15,6 +15,7 @@ import { referenceFor } from './src/learn/references.js'
 import { exercises, sqlExamples } from './src/learn/dataset.js'
 import { workbooks, resumes } from './src/student/downloads.js'
 import { examples } from './src/learn/examples.js'
+import { handbook } from './src/learn/handbook.js'
 import { planOptions, mockLabel, deadlineHint } from './src/prep/planOptions.js'
 import { createHash } from 'node:crypto'
 import { entryView } from './entry-view.mjs'
@@ -160,6 +161,12 @@ function sourceLinks(links) {
       .join('') +
     '</ul>'
   )
+}
+function toolGuide(path) {
+  const slug = path.slice(1)
+  if (!Object.hasOwn(handbook, slug)) return ''
+  return '<section>' + handbook[slug].map(([heading, text]) =>
+    '<h2>' + esc(heading) + '</h2><p>' + esc(text) + '</p>').join('') + '</section>'
 }
 function lessonDirectory() {
   return Object.keys(paths).map((track) => {
@@ -674,7 +681,7 @@ for (const [path, [title, description]] of Object.entries(pages)) {
         '</h1><p>' +
         esc(description) +
         '</p>' +
-        (searchEnhancements[path]?.staticHtml || '') + content(path) + workshop + practiceNote +
+        (searchEnhancements[path]?.staticHtml || '') + content(path) + toolGuide(path) + workshop + practiceNote +
         (path === '/opportunities' ? '<h2>Explore employer programmes</h2><p>' + esc(placementIntro) +
           '</p>' + sourceLinks(verifiedSources.map(([company, title, url]) => [company + ' ' + title, url])) : '') +
         (indexable(path) ? readingFooter : '') + '</main></div>',
