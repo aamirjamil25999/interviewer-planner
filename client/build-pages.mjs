@@ -35,6 +35,7 @@ import { books, href, languageNames, sections, total } from './src/bookshelf/boo
 import { questions as interviewDrills } from './src/bookshelf/interview.mjs'
 import { chapters, index } from './src/bookshelf/academy/catalog.mjs'
 import { chapterUrl, exerciseUrl, keyOf, paths, titleOf } from './src/bookshelf/academy/tracks.mjs'
+import { answerKey } from './src/bookshelf/academy/review.mjs'
 import { seed } from './src/bookshelf/sql.mjs'
 import { roadmapHtml, searchEnhancements } from './src/roadmaps/pages.mjs'
 import { launchPages } from './src/launch/content.mjs'
@@ -185,6 +186,10 @@ function lessonPage(chapter) {
     <h2>Interview practice</h2><p>${esc(interview)}</p>
     <details><summary>Compare your answer</summary><p>${esc(model)}</p></details>
     <p><a href="${study}/1">Start ${chapter.questions.length} practice questions</a> · <a href="${study}/talk">Mini interview</a></p>
+    <h2>Practice questions and answers</h2>
+    <p>Try each question before reading its answer. The interactive version checks your response and records your progress.</p>
+    <ol>${answerKey(chapter).map((q) => `<li><p>${esc(q.prompt)}</p>${q.snippet ? snippet(q.snippet) : ''}
+      ${q.block ? '<p><b>Answer</b></p>' + snippet(q.answer) : `<p><b>Answer</b> ${esc(q.answer)}</p>`}${q.reason ? `<p>${esc(q.reason)}</p>` : ''}</li>`).join('')}</ol>
     <noscript>Enable JavaScript for interactive exercises and progress tracking.</noscript>
     <h2>More in ${esc(titleOf(track))}</h2><ul>${adjacent.map((item) => link(chapterUrl(item))).join('')}</ul>
   </article>`

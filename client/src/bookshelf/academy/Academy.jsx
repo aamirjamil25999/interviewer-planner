@@ -47,6 +47,7 @@ import {
 } from './progress.mjs'
 import { Coding, Playground, ShareChallenge } from './Lab.jsx'
 import Sync from './Sync'
+import { answerKey } from './review.mjs'
 import { seed } from '../sql.mjs'
 import './academy.css'
 const Visualizer = lazy(() => import('./Visualizer'))
@@ -300,6 +301,27 @@ function Lesson({ p, c, legacy, mergeLegacy, change }) {
           </div>
           <h3>Common mistake</h3>
           <p>{c.pitfall}</p>
+          <details className="ac-answers">
+            <summary>Practice questions and answers</summary>
+            <p>Try each question before reading its answer.</p>
+            <ol>
+              {answerKey(c).map((q, i) => (
+                <li key={i}>
+                  <p>{q.prompt}</p>
+                  {q.snippet && <pre>{q.snippet}</pre>}
+                  {q.block ? (
+                    <>
+                      <p><b>Answer</b></p>
+                      <pre>{q.answer}</pre>
+                    </>
+                  ) : (
+                    <p><b>Answer</b> {q.answer}</p>
+                  )}
+                  {q.reason && <p>{q.reason}</p>}
+                </li>
+              ))}
+            </ol>
+          </details>
           <Notes {...{ p, change, id: key }} />
           <div className="ac-tools">
             {hasTrace.includes(c.slug) && (
