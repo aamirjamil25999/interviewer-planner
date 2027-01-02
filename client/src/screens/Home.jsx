@@ -1,3 +1,4 @@
+import { homeGuide } from '../learn/homeGuide'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { createInterview, getInterview, getProgress, listInterviews } from '../api'
 import { LEVELS, ROUNDS, SKILL_LABELS } from '../meta'
@@ -535,6 +536,16 @@ export default function Home({ booting, user, onStart, onEditProfile, onOpen, on
 
       </div>
       </details>
+      <div className="prep">
+        <section className="sheet tool-example tool-guide">
+          {homeGuide.map(([heading, text]) => (
+            <div key={heading}>
+              <h2>{heading}</h2>
+              <p>{text}</p>
+            </div>
+          ))}
+        </section>
+      </div>
     </main>
   )
 }

@@ -16,6 +16,7 @@ import { exercises, sqlExamples } from './src/learn/dataset.js'
 import { workbooks, resumes } from './src/student/downloads.js'
 import { examples } from './src/learn/examples.js'
 import { handbook } from './src/learn/handbook.js'
+import { homeGuide } from './src/learn/homeGuide.js'
 import { planOptions, mockLabel, deadlineHint } from './src/prep/planOptions.js'
 import { createHash } from 'node:crypto'
 import { entryView } from './entry-view.mjs'
@@ -164,8 +165,9 @@ function sourceLinks(links) {
 }
 function toolGuide(path) {
   const slug = path.slice(1)
-  if (!Object.hasOwn(handbook, slug)) return ''
-  return '<section>' + handbook[slug].map(([heading, text]) =>
+  const sections = path === '/' ? homeGuide : Object.hasOwn(handbook, slug) ? handbook[slug] : null
+  if (!sections) return ''
+  return '<section>' + sections.map(([heading, text]) =>
     '<h2>' + esc(heading) + '</h2><p>' + esc(text) + '</p>').join('') + '</section>'
 }
 function lessonDirectory() {
