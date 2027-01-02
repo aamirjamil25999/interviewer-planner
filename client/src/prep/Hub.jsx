@@ -110,7 +110,7 @@ export function Hub(props) {
           <a href="/interview-questions/hr">HR interview questions and answers</a>
         </details>
       )}
-      <Example slug={section} />
+      <Example slug={section} guide={!id} />
     </main>
   )
 }
