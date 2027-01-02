@@ -128,7 +128,7 @@ export default function Reader({ slug }) {
       {guide && <small>{info.note}</small>}
       {Object.hasOwn(practiceGuides, slug) && (
         <small className="guide-source">
-          By <a href="/about">InterviewPlanner.top</a> · AI-assisted example · Published and updated{' '}
+          By <a href="/about">Aamir Jamil</a>, InterviewPlanner.top · AI-assisted example · Published and updated{' '}
           <time dateTime="2026-12-16">16 Dec 2026</time>
         </small>
       )}
