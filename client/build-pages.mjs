@@ -432,7 +432,7 @@ function content(path) {
       : ''
     const sections = guides[type]?.[3] || information[type][2]
     return (
-      (practiceGuides[type] ? '<p>By <a href="/about">InterviewPlanner.top</a> · AI-assisted example · Published and updated <time datetime="2026-12-16">16 Dec 2026</time></p>' : '') +
+      (practiceGuides[type] ? '<p>By <a href="/about">Aamir Jamil</a>, InterviewPlanner.top · AI-assisted example · Published and updated <time datetime="2026-12-16">16 Dec 2026</time></p>' : '') +
       (traces[type] ? '<ol>' + traces[type].map(label => '<li>' + esc(label) + '</li>').join('') + '</ol>' : '') +
       (guides[type] ? '<p>' + esc(info.note) + '</p>' : '') +
       (type === 'tcs-interview-questions'

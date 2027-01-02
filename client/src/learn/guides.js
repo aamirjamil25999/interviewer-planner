@@ -394,8 +394,13 @@ export const information = {
         'Aamir Jamil founded InterviewPlanner.top to give students and first-time applicants a free place to rehearse before a real interview. Start with one question, explain a decision in your own words and compare it with a worked answer. You can practise in English or Hinglish without buying a course.',
       ],
       [
+        'About the founder',
+        'Aamir Jamil is an AI and machine learning engineer based in Delhi, India. He holds a Master of Computer Applications (MCA) and has about six years of software experience. Before moving into AI and machine learning he worked as a senior backend engineer. He started InterviewPlanner.top as his own product to guide students and working professionals through interview preparation.',
+        [['Aamir Jamil on LinkedIn', 'https://www.linkedin.com/in/aamir-jamil-4266401b5/']],
+      ],
+      [
         'Who writes the guides?',
-        'InterviewPlanner.top is the publishing author of the worked cases. We use AI assistance to draft fictional examples and explain their reasoning. Aamir Jamil runs the site and receives correction requests through Contact. Include the guide title and the step you want checked. Publication dates show when a case first appeared, and updates reflect edits to the case.',
+        'Aamir Jamil publishes the worked cases under InterviewPlanner.top. We use AI assistance to draft fictional examples and explain their reasoning. Aamir Jamil runs the site and receives correction requests through Contact. Include the guide title and the step you want checked. Publication dates show when a case first appeared, and updates reflect edits to the case.',
       ],
       [
         'Corrections and review policy',

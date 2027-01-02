@@ -88,7 +88,7 @@ export function casePage(item, template, meta, base, esc, pages) {
  <nav><a href="/">InterviewPlanner</a><a href="/study-guides">All study guides</a></nav>
  <article><b>${esc(category)} · Worked case</b>
  <h1>${esc(title)}</h1><p>${esc(description)}</p>
- <small>By <a href="/about">InterviewPlanner.top</a> · AI-assisted fictional example</small>
+ <small>By <a href="/about">Aamir Jamil</a>, InterviewPlanner.top · AI-assisted fictional example</small>
  <small>Published <time>${published}</time> · Updated <time>${updated}</time></small>
  <h2>The interview prompt</h2><p>${esc(intro)}</p>${body}
  <aside><h2>Your turn</h2><p>${esc(task)}</p><a href="${tool}">${esc(pages[tool][0])} →</a></aside>
